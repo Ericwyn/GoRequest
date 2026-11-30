@@ -152,14 +152,14 @@ func TestSeparateTitleBarLayoutAndActions(t *testing.T) {
 				}, 1024, 640)
 				tt.SetScale(2)
 				bar, ok := tt.Find("window-titlebar")
-				if !ok || bar.Y != 0 || bar.W != 1024 || math.Abs(float64(bar.H-40*scale)) > .1 {
+				if !ok || bar.Y != 0 || bar.W != 1024 || math.Abs(float64(bar.H-40)) > .1 {
 					t.Fatalf("bar not independent: %+v", bar)
 				}
 				body, _ := tt.Find("workbench")
 				if body.Y < bar.H {
 					t.Fatalf("bar overlaps workbench: %+v %+v", bar, body)
 				}
-				if !windowDragTarget(tt, 200*scale, 18*scale) {
+				if !windowDragTarget(tt, 200, 18) {
 					t.Fatal("title area is not a drag region")
 				}
 				for _, label := range []string{m.WindowMinimize, m.WindowMaximize, m.WindowClose} {
@@ -167,9 +167,28 @@ func TestSeparateTitleBarLayoutAndActions(t *testing.T) {
 						t.Fatalf("button %s drags", label)
 					}
 					r, _ := tt.Find(label)
+					// Window chrome is fixed in window DIPs, independent of
+					// content zoom and the monitor's physical pixel density.
+					if math.Abs(float64(r.W-24)) > .1 || math.Abs(float64(r.H-24)) > .1 {
+						t.Fatalf("button size at zoom %g: %+v, want 24 square", scale, r)
+					}
+					if math.Abs(float64(r.Y+r.H/2-bar.H/2)) > .1 {
+						t.Fatalf("button not vertically centered: %+v in %+v", r, bar)
+					}
 					if r.X < 0 || r.X+r.W > 1024 || r.Y+r.H > bar.H {
 						t.Fatalf("button outside titlebar: %+v", r)
 					}
+				}
+				minimize, _ := tt.Find(m.WindowMinimize)
+				maximize, _ := tt.Find(m.WindowMaximize)
+				close, _ := tt.Find(m.WindowClose)
+				for _, gap := range []float32{maximize.X - minimize.X - minimize.W, close.X - maximize.X - maximize.W} {
+					if math.Abs(float64(gap-6)) > .1 {
+						t.Fatalf("button gap at zoom %g = %g, want 6", scale, gap)
+					}
+				}
+				if math.Abs(float64(bar.W-close.X-close.W-12)) > .1 {
+					t.Fatalf("right inset changed with zoom: close=%+v bar=%+v", close, bar)
 				}
 				if err := tt.Click(m.WindowMinimize); err != nil || w.minimized != 1 {
 					t.Fatalf("minimize: %v", err)
@@ -184,6 +203,37 @@ func TestSeparateTitleBarLayoutAndActions(t *testing.T) {
 					t.Fatalf("close: %v", err)
 				}
 			})
+		}
+	}
+}
+
+// Changing the shared appearance zoom must resize content, never window chrome.
+func TestSeparateTitleBarStaysFixedDuringZoomChanges(t *testing.T) {
+	zoom := float32(1)
+	m := messagesFor(langEnglish)
+	w := &titleBarTestWindow{}
+	tt := ui.NewTester(func(c *ui.Context) {
+		c.SetZoom(zoom)
+		ui.Column(c).Fill().Children(func() {
+			renderWindowTitleBar(c, w, "Fixed title", m)
+			ui.Box(c).Size(100, 100).Label("zoomed-content")
+		})
+	}, 1024, 640)
+	baseline, _ := tt.Find(m.WindowClose)
+	title, _ := tt.Find("Fixed title")
+	for _, deviceScale := range []float32{1, 2} {
+		tt.SetScale(deviceScale)
+		for _, next := range interfaceScales {
+			zoom = next
+			tt.Frame()
+			button, _ := tt.Find(m.WindowClose)
+			text, _ := tt.Find("Fixed title")
+			content, _ := tt.Find("zoomed-content")
+			for _, delta := range []float32{button.X - baseline.X, button.Y - baseline.Y, button.W - baseline.W, button.H - baseline.H, text.H - title.H, content.W - 100*zoom, content.Y - 40} {
+				if math.Abs(float64(delta)) > .1 {
+					t.Fatalf("zoom %g / device scale %g: chrome=%+v title=%+v content=%+v", zoom, deviceScale, button, text, content)
+				}
+			}
 		}
 	}
 }

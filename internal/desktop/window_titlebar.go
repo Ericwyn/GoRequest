@@ -29,10 +29,14 @@ var (
 // native resize edges, unlike a frameless window.
 func renderWindowTitleBar(c *ui.Context, host window, title string, m *messages) {
 	controls, canControl := host.(titleBarWindow)
-	ui.Row(c).Height(40).Shrink(0).FillWidth().Background(ui.Hex("#101010")).
-		Padding(0, 12).Gap(8).AlignItems(ui.Center).Label("window-titlebar").Children(func() {
+	// Context zoom applies to the entire native view. Counter it in layout
+	// units (not a bitmap transform) so window chrome stays fixed in window
+	// DIPs while content zooms, still drawing sharply at the monitor's DPI.
+	unit := 1 / c.Zoom()
+	ui.Row(c).Height(40*unit).Shrink(0).FillWidth().Background(ui.Hex("#101010")).
+		Padding(0, 12*unit).Gap(6 * unit).AlignItems(ui.Center).Label("window-titlebar").Children(func() {
 		windowDragRegion(c).Grow(1).AlignSelf(ui.Stretch).Justify(ui.Center).Clip().Children(func() {
-			ui.Text(c, title).FontSize(12).FontWeight(600).TextColor(ui.Hex("#e8e8e8")).SingleLine()
+			ui.Text(c, title).FontSize(12 * unit).FixedLineHeight(16 * unit).Height(16 * unit).FontWeight(600).TextColor(ui.Hex("#e8e8e8")).SingleLine()
 		})
 		if titleBarButton(c, titleBarMinimizeIcon, m.WindowMinimize, ui.Hex("#e5b94f")).Disabled(!canControl).Clicked() && canControl {
 			controls.Minimize()
@@ -51,13 +55,14 @@ func renderWindowTitleBar(c *ui.Context, host window, title string, m *messages)
 }
 
 func titleBarButton(c *ui.Context, icon *ui.SVG, label string, color ui.Color) ui.Element {
-	b := uikit.ActionCursor(ui.ButtonBase(c).Size(28, 28).Center().Radius(999).
+	unit := 1 / c.Zoom()
+	b := uikit.ActionCursor(ui.ButtonBase(c).Size(24*unit, 24*unit).Center().Radius(999).
 		BorderWidth(0).Background(color).Label(label).Tooltip(label))
 	if b.Hovered() || b.Focused() {
-		b.BorderWidth(2).BorderColor(ui.Hex("#ffffff"))
+		b.BorderWidth(1.5 * unit).BorderColor(ui.Hex("#ffffff"))
 	}
 	b.Children(func() {
-		ui.Icon(c, icon).FontSize(13).TextColor(ui.Hex("#171717"))
+		ui.Icon(c, icon).FontSize(12 * unit).TextColor(ui.Hex("#171717"))
 	})
 	return b
 }
