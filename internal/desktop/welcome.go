@@ -179,9 +179,8 @@ func (w *welcomeState) view(c *ui.Context) {
 	w.mgr.updateModalFor(w.win, c, t)
 }
 
-// openSelected opens the recent project chosen in the list. A failure stays in
-// the welcome window with a recoverable message and clears the selection, since
-// no project became current.
+// openSelected activates the recent project chosen by pointer or keyboard.
+// The chooser is a launcher, not a persistent project selection.
 func (w *welcomeState) openSelected() {
 	id := w.sel
 	const prefix = "project:"
@@ -192,9 +191,13 @@ func (w *welcomeState) openSelected() {
 }
 
 func (w *welcomeState) openRecent(path string) {
+	// Sidebar.Changed only fires for a different ID. Consume the selection
+	// after every activation (including success), otherwise the retained
+	// chooser ignores a second click on the same project after its window
+	// closes. Keep this shared by pointer, keyboard and context-menu opens.
+	w.sel = ""
 	if err := w.mgr.openProject(path); err != nil {
 		w.status = translate(w.msg().OpenFailed, err.Error())
-		w.sel = ""
 	}
 }
 
