@@ -181,6 +181,7 @@ func (a *App) projectContents(c *ui.Context, t *ui.Theme) {
 	if ps == nil {
 		return
 	}
+	a.syncRequestSelection()
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	filtering := a.filtering()
@@ -252,27 +253,24 @@ func (a *App) projectContents(c *ui.Context, t *ui.Theme) {
 // are shown in the tooltip so two same-named requests stay distinguishable.
 func (a *App) requestRow(c *ui.Context, t *ui.Theme, ps *projectState, e *core.RequestEntry, depth, order int) {
 	id := "req:" + e.Request.ID
-	sel := ps.sel == id
+	sel := a.requestSelected(id)
 	p := uikit.PaletteFor(t)
 	tip := e.Request.ID
 	if e.Request.HTTP != nil {
 		tip = e.Request.HTTP.Method + " " + e.Request.HTTP.URL + "\n" + e.RelPath
 	}
 	row := ui.Row(c).Key(id).FillWidth().AlignItems(ui.Center).Height(30).
-		Padding(0, float32(8+depth*14)).Transition(rowTransition(order)).Clip().Tooltip(tip)
-	if row.Hovered() {
+		Padding(0, float32(8+depth*14)).Transition(rowTransition(order)).Clip().Tooltip(tip).Label("tree-row:" + id).Role(ui.RoleTreeItem).Checked(sel)
+	if sel {
+		row.Background(p.Selection)
+	} else if row.Hovered() {
 		row.Background(p.Hover)
-	} else if sel {
-		row.Background(p.Press)
 	}
 	if over, ok := ui.DragOver[draggedRequest](row); ok && over.id != e.Request.ID {
 		row.Background(p.Focus.Alpha(0.16))
 	}
 	if uikit.ActionCursor(row).Clicked() {
-		ps.sel = id
-		if err := ps.openSelection(id); err != nil {
-			a.status = err.Error()
-		}
+		a.selectRequestRow(id, row.ClickModifiers())
 	}
 	row.Children(func() {
 		a.drawTreeLabel(c, p, e, sel, id)
@@ -341,12 +339,16 @@ func (a *App) folderNode(c *ui.Context, t *ui.Theme, ps *projectState, n *core.C
 		if uikit.ActionCursor(b).Clicked() {
 			ps.expanded[n.RelPath] = !ps.expanded[n.RelPath]
 			ps.sel = selID
+			clear(ps.requestSelection)
+			ps.requestAnchor = ""
 		}
 		if row.Hovered() {
 			plus := uikit.IconButton(c, p, uikit.IconPlus, a.msg().NewRequest)
 			plus.Absolute().Right(6).Top(-2)
 			if plus.Clicked() {
 				ps.sel = selID
+				clear(ps.requestSelection)
+				ps.requestAnchor = ""
 				a.openNewRequest()
 			}
 		}
@@ -396,6 +398,8 @@ func (a *App) docRow(c *ui.Context, t *ui.Theme, ps *projectState, d *core.DocEn
 		})
 		b.Label(d.Name)
 		if uikit.ActionCursor(b).Clicked() {
+			clear(ps.requestSelection)
+			ps.requestAnchor = ""
 			ps.sel = id
 			if err := ps.openSelection(id); err != nil {
 				a.status = err.Error()

@@ -64,8 +64,15 @@ type projectState struct {
 
 	// renaming is the tree row being renamed in place (§3), and renameText
 	// its draft name.
-	renaming   string
-	renameText string
+	renaming            string
+	renameText          string
+	renameInput         ui.Handle
+	renameHadFocus      bool
+	renameBlurAttempted bool
+	// Multi-selection belongs to the project and never opens request tabs.
+	requestSelection     map[string]bool
+	requestAnchor        string
+	requestSelectionLead string
 }
 
 func newProjectState(root string, p *core.Project) *projectState {

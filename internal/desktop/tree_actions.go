@@ -108,15 +108,23 @@ func (a *App) beginRenameTreeRow() {
 // beginRename starts in-place editing of the given tree row selection id.
 func (a *App) beginRename(sel string) {
 	ps := a.ps
-	if ps == nil || ps.project == nil {
+	if ps == nil || ps.project == nil || ps.renaming == sel {
 		return
 	}
 	name, ok := a.treeRowName(ps, sel)
 	if !ok {
 		return
 	}
+	if ps.renaming != "" && ps.renaming != sel {
+		a.commitRename()
+		if ps.renaming != "" {
+			return
+		}
+	}
 	ps.renaming = sel
 	ps.renameText = name
+	ps.renameHadFocus = false
+	ps.renameBlurAttempted = false
 	if a.win != nil {
 		a.win.Update(func() {})
 	}
@@ -145,15 +153,6 @@ func (a *App) treeRowName(ps *projectState, sel string) (string, bool) {
 		return d.Name, true
 	}
 	return "", false
-}
-
-// cancelRename abandons the in-place edit without changing anything.
-func (a *App) cancelRename() {
-	if a.ps == nil {
-		return
-	}
-	a.ps.renaming = ""
-	a.ps.renameText = ""
 }
 
 // commitRename applies the in-place edit to the request, folder or document it
@@ -189,7 +188,6 @@ func (a *App) commitRename() {
 				tab.Baseline = e.BaselineDigest
 			}
 		}
-		ps.sel = sel
 		a.status = ""
 		done()
 	case strings.HasPrefix(sel, "folder:"):
@@ -205,7 +203,9 @@ func (a *App) commitRename() {
 			return
 		}
 		a.rekeyExpanded(ps, oldRel, renamed.RelPath)
-		ps.sel = "folder:" + renamed.RelPath
+		if ps.sel == sel {
+			ps.sel = "folder:" + renamed.RelPath
+		}
 		a.status = ""
 		done()
 	case strings.HasPrefix(sel, "doc:"):
@@ -225,7 +225,9 @@ func (a *App) commitRename() {
 				tab.Title = d.Name
 			}
 		}
-		ps.sel = "doc:" + d.RelPath
+		if ps.sel == sel {
+			ps.sel = "doc:" + d.RelPath
+		}
 		a.status = ""
 		done()
 	default:
@@ -262,8 +264,15 @@ func (a *App) treeRowLabel(c *ui.Context, sel string, spans []ui.Span) {
 		ui.RichText(c, spans...).Grow(1)
 		return
 	}
-	in := folderNameInput(c, &ps.renameText, a.msg().Rename, "").Grow(1).AutoFocus()
-	if folderNameSubmit(in, a.cancelRename) {
+	in := folderNameInput(c, &ps.renameText, a.msg().Rename, "").Grow(1).AutoFocus().Bind(&ps.renameInput)
+	in.OnTextKey(func(k ui.TextKey) bool {
+		if k.Key == ui.KeyEscape {
+			a.commitRename()
+			return true
+		}
+		return false
+	})
+	if in.Submitted() {
 		a.commitRename()
 	}
 }
@@ -635,4 +644,31 @@ func (a *App) clearSelectionIfGone(ps *projectState) {
 			ps.sel = ""
 		}
 	}
+}
+
+// Run after the whole frame, so clicks in later-built regions (including
+// non-focusable blank areas and overlays) have already updated focus. Handles
+// query committed identity even if filtering or switching panes hid the row.
+func (a *App) finishTreeRename(c *ui.Context) {
+	ps := a.ps
+	if ps == nil || ps.renaming == "" {
+		return
+	}
+	in := c.Resolve(ps.renameInput)
+	if ps.renameInput.Focused(c) {
+		ps.renameHadFocus = true
+		ps.renameBlurAttempted = false
+		return
+	}
+	if !ps.renameHadFocus || ps.renameBlurAttempted {
+		return
+	}
+	if in.Valid() && in.Composing() {
+		return
+	}
+	ps.renameBlurAttempted = true
+	a.commitRename()
+	// Feedback is built earlier in App.View. Repaint successful row labels
+	// and validation/conflict errors without waiting for another user event.
+	c.Invalidate()
 }

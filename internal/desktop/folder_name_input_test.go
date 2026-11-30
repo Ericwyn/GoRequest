@@ -12,8 +12,8 @@ import (
 // These tests drive the real new-folder dialog and the in-place tree rename
 // through the rendered view. They cover the Unicode/IME path that a Chinese
 // display name takes: composition stays virtual until the input method commits
-// it, Enter then confirms the name once, Escape cancels, a rejected name keeps
-// the field and its text, and a successful rename persists and reloads.
+// it, Enter then confirms the name once, Escape saves inline edits, a rejected
+// name keeps its text, and a successful rename persists and reloads.
 
 // TestNewFolderDialogFocusesNameField proves the dialog puts the caret in its
 // name field and that the field accepts Unicode text without an input method.
@@ -197,9 +197,8 @@ func TestRenameRequestChineseThroughIME(t *testing.T) {
 	}
 }
 
-// TestRenameEscapeCancels proves Escape abandons the edit and leaves the row
-// unchanged.
-func TestRenameEscapeCancels(t *testing.T) {
+// TestRenameEscapeSaves proves Escape commits the inline name edit.
+func TestRenameEscapeSaves(t *testing.T) {
 	a, ps := openTestProject(t, "RenameCancel")
 	e, err := ps.project.NewRequest("", "Alpha")
 	if err != nil {
@@ -216,14 +215,14 @@ func TestRenameEscapeCancels(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 
-	if e.Request.Name != "Alpha" {
-		t.Fatalf("Escape changed the name: %q", e.Request.Name)
+	if e.Request.Name != "Beta" {
+		t.Fatalf("Escape did not save the name: %q", e.Request.Name)
 	}
 	if ps.renaming != "" || ps.renameText != "" {
 		t.Fatalf("Escape left the field open: renaming=%q text=%q", ps.renaming, ps.renameText)
 	}
-	if !tt.HasText("Alpha") {
-		t.Fatalf("row lost its name; texts=%v", tt.Texts())
+	if !tt.HasText("Beta") {
+		t.Fatalf("row lost its saved name; texts=%v", tt.Texts())
 	}
 }
 

@@ -10,8 +10,8 @@ import "github.com/egoist/mygo/ui"
 // MyGo routes the keys pressed while an input method composes to the input
 // method itself (see ui.Element.Composing), so Submitted reports the Enter
 // that confirms the name, not the Enter that picks a Pinyin candidate. The two
-// call sites share this helper so the label, Escape handling and submit rule
-// cannot drift apart.
+// call sites share the IME-safe input. The new-folder dialog uses Escape to
+// cancel, while inline rename deliberately saves on Escape and blur.
 
 // folderNameInput draws a single-line folder-name field bound to value. label
 // is its accessible name; placeholder shows while the field is empty.

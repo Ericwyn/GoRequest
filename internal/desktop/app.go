@@ -251,6 +251,7 @@ func (a *App) View(c *ui.Context) {
 	}
 	a.drainFeedback(c)
 	a.renderFeedbackViewport(c, t)
+	a.finishTreeRename(c)
 }
 
 func (a *App) settingsModal(c *ui.Context, t *ui.Theme) {
