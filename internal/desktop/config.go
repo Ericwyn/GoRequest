@@ -33,6 +33,12 @@ type recentProject struct {
 // absent and take their defaults (see restoreLastEnabled).
 type appConfig struct {
 	Appearance string `json:"appearance,omitempty"`
+	// InterfaceScale is independent of the monitor's pixel density. Zero and
+	// unsupported values from older/edited configs mean the default 1×.
+	InterfaceScale float32 `json:"interfaceScale,omitempty"`
+	// SeparateTitleBar is a creation-time preference: existing windows keep
+	// their decoration until reopened, preserving their unsaved state.
+	SeparateTitleBar bool `json:"separateTitleBar,omitempty"`
 	// Language is the interface language ("zh-CN" or "en"). An absent value (a
 	// new install or a config written by an older build) defaults to Simplified
 	// Chinese, so old configs keep loading with no migration needed.
@@ -84,6 +90,8 @@ type historyPrefs struct {
 type configStore struct {
 	path string
 	cfg  appConfig
+	// Called on the UI thread so all open windows pick up the shared zoom.
+	onScaleChanged func()
 }
 
 // configFilePath returns the default config file under the OS config dir, or ""

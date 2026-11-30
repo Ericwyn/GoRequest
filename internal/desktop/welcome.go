@@ -31,11 +31,12 @@ const (
 // the personal workspace entry, a Settings entry and a status line. It
 // deliberately does not build the request editor workspace.
 type welcomeState struct {
-	mgr          *Manager
-	win          window
-	status       string
-	sel          string // sidebar selection id ("project:<root>")
-	showSettings bool
+	mgr              *Manager
+	win              window
+	status           string
+	sel              string // sidebar selection id ("project:<root>")
+	showSettings     bool
+	separateTitleBar bool // frozen when the native window is created
 
 	// recentFilter narrows the recent list by name or path. Pinned projects are
 	// ordered first (see Manager.recentEntries).
@@ -68,11 +69,15 @@ func (w *welcomeState) wire() {
 // view builds one frame of the welcome window.
 func (w *welcomeState) view(c *ui.Context) {
 	mgr := w.mgr
+	c.SetZoom(mgr.cfg.interfaceScale())
 	applyAppearance(c, mgr.cfg)
 	t := c.Theme()
 	m := w.msg()
 
 	ui.Column(c).Fill().Children(func() {
+		if w.separateTitleBar {
+			renderWindowTitleBar(c, w.win, "GoRequest", m)
+		}
 		// Brand block. The logo goes to the left of the existing wordmark and
 		// tagline; it is a small, single decorative image, not a replacement
 		// for any functional icon or a backdrop behind the whole window. The

@@ -402,21 +402,30 @@ type messages struct {
 	HistoryOutcomeTimeout        string
 
 	// Settings sheet.
-	SettingsTitle       string
-	AppearanceLabel     string
-	AppearanceSystem    string
-	AppearanceLight     string
-	AppearanceDark      string
-	LanguageLabel       string
-	StartupLabel        string
-	RestoreLast         string
-	VersionLabel        string
-	PlatformLabel       string
-	GoLabel             string
-	ConfigFileLabel     string
-	RecentProjectsLabel string
-	SecretNote          string
-	InMemoryConfig      string
+	SettingsTitle          string
+	InterfaceScaleLabel    string
+	InterfaceScaleHint     string
+	SeparateTitleBarLabel  string
+	SeparateTitleBarToggle string
+	SeparateTitleBarHint   string
+	WindowMinimize         string
+	WindowMaximize         string
+	WindowRestore          string
+	WindowClose            string
+	AppearanceLabel        string
+	AppearanceSystem       string
+	AppearanceLight        string
+	AppearanceDark         string
+	LanguageLabel          string
+	StartupLabel           string
+	RestoreLast            string
+	VersionLabel           string
+	PlatformLabel          string
+	GoLabel                string
+	ConfigFileLabel        string
+	RecentProjectsLabel    string
+	SecretNote             string
+	InMemoryConfig         string
 
 	// Workbench preferences (B02).
 	EditorSection         string
@@ -782,21 +791,30 @@ var messagesZh = messages{
 	HistoryOutcomeCanceled:       "已取消",
 	HistoryOutcomeTimeout:        "超时",
 
-	SettingsTitle:       "设置",
-	AppearanceLabel:     "外观",
-	AppearanceSystem:    "跟随系统",
-	AppearanceLight:     "浅色",
-	AppearanceDark:      "深色",
-	LanguageLabel:       "语言",
-	StartupLabel:        "启动",
-	RestoreLast:         "启动时恢复上次打开的项目",
-	VersionLabel:        "版本",
-	PlatformLabel:       "平台",
-	GoLabel:             "Go",
-	ConfigFileLabel:     "配置文件",
-	RecentProjectsLabel: "最近项目",
-	SecretNote:          "密钥值来自名为 GOREQUEST_SECRET_<NAME> 的环境变量；项目文件只保留 {{secret.name}} 引用。",
-	InMemoryConfig:      "内存中（无配置目录）",
+	SettingsTitle:          "设置",
+	InterfaceScaleLabel:    "界面缩放",
+	InterfaceScaleHint:     "立即应用到所有窗口；1× 恢复默认大小。",
+	SeparateTitleBarLabel:  "窗口标题栏",
+	SeparateTitleBarToggle: "启用独立标题栏",
+	SeparateTitleBarHint:   "黑色标题栏与彩色窗口按钮；新窗口或重启后生效。",
+	WindowMinimize:         "最小化窗口",
+	WindowMaximize:         "最大化窗口",
+	WindowRestore:          "还原窗口",
+	WindowClose:            "关闭窗口",
+	AppearanceLabel:        "外观",
+	AppearanceSystem:       "跟随系统",
+	AppearanceLight:        "浅色",
+	AppearanceDark:         "深色",
+	LanguageLabel:          "语言",
+	StartupLabel:           "启动",
+	RestoreLast:            "启动时恢复上次打开的项目",
+	VersionLabel:           "版本",
+	PlatformLabel:          "平台",
+	GoLabel:                "Go",
+	ConfigFileLabel:        "配置文件",
+	RecentProjectsLabel:    "最近项目",
+	SecretNote:             "密钥值来自名为 GOREQUEST_SECRET_<NAME> 的环境变量；项目文件只保留 {{secret.name}} 引用。",
+	InMemoryConfig:         "内存中（无配置目录）",
 
 	EditorSection:         "编辑器",
 	FontSizeLabel:         "字号",
@@ -1159,21 +1177,30 @@ var messagesEn = messages{
 	HistoryOutcomeCanceled:       "Canceled",
 	HistoryOutcomeTimeout:        "Timed out",
 
-	SettingsTitle:       "Settings",
-	AppearanceLabel:     "Appearance",
-	AppearanceSystem:    "System",
-	AppearanceLight:     "Light",
-	AppearanceDark:      "Dark",
-	LanguageLabel:       "Language",
-	StartupLabel:        "Startup",
-	RestoreLast:         "Restore last opened project on startup",
-	VersionLabel:        "Version",
-	PlatformLabel:       "Platform",
-	GoLabel:             "Go",
-	ConfigFileLabel:     "Config file",
-	RecentProjectsLabel: "Recent projects",
-	SecretNote:          "Secret values come from environment variables named GOREQUEST_SECRET_<NAME>; project files keep only {{secret.name}} references.",
-	InMemoryConfig:      "in-memory (no config directory)",
+	SettingsTitle:          "Settings",
+	InterfaceScaleLabel:    "Interface zoom",
+	InterfaceScaleHint:     "Applies to all windows immediately; 1× restores the default size.",
+	SeparateTitleBarLabel:  "Window title bar",
+	SeparateTitleBarToggle: "Use a separate title bar",
+	SeparateTitleBarHint:   "Black bar with colored window buttons. Applies to new windows or after restarting.",
+	WindowMinimize:         "Minimize window",
+	WindowMaximize:         "Maximize window",
+	WindowRestore:          "Restore window",
+	WindowClose:            "Close window",
+	AppearanceLabel:        "Appearance",
+	AppearanceSystem:       "System",
+	AppearanceLight:        "Light",
+	AppearanceDark:         "Dark",
+	LanguageLabel:          "Language",
+	StartupLabel:           "Startup",
+	RestoreLast:            "Restore last opened project on startup",
+	VersionLabel:           "Version",
+	PlatformLabel:          "Platform",
+	GoLabel:                "Go",
+	ConfigFileLabel:        "Config file",
+	RecentProjectsLabel:    "Recent projects",
+	SecretNote:             "Secret values come from environment variables named GOREQUEST_SECRET_<NAME>; project files keep only {{secret.name}} references.",
+	InMemoryConfig:         "in-memory (no config directory)",
 
 	EditorSection:         "Editor",
 	FontSizeLabel:         "Font size",

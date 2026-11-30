@@ -148,40 +148,77 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 	winW, winH := c.Size()
 	g := settingsGeometryFor(winW, winH)
 
-	root := ui.Column(c).Gap(12).Width(g.width).Height(g.height)
+	compact := winH < 280
+	gap := float32(12)
+	if compact {
+		// At 2× the minimum chooser is only 180 logical DIPs tall.
+		// Share the title/Done row and reduce the outer margin so the
+		// settings viewport never collapses to zero height.
+		g.height = max(float32(1), winH-settingsModalChrome-16)
+		gap = 6
+	}
+	root := ui.Column(c).Gap(gap).Width(g.width).Height(g.height)
 	selected := ui.Local(root, settingsSelectionKey{}, func() int { return int(settingsCategoryAppearance) })
 	// The update dialog's Settings button asks for About, where updates live.
 	if up != nil && host != nil && up.aboutHost == host {
 		up.aboutHost = nil
 		*selected = int(settingsCategoryAbout)
 	}
+	doneButton := func() {
+		done := uikit.ActionCursor(uikit.PrimaryButton(c, ""))
+		done.Label(m.Done)
+		done.Children(func() {
+			if settingsIconDone != nil {
+				ui.Icon(c, settingsIconDone).FontSize(14).TextColor(p.OnAccent).Shrink(0)
+			}
+			ui.Text(c, m.Done).TextColor(p.OnAccent).SingleLine()
+		})
+		if done.Clicked() {
+			*open = false
+		}
+	}
 	root.Children(func() {
-		ui.Text(c, m.SettingsTitle).FontSize(17).FontWeight(700).TextColor(p.Text).Shrink(0)
+		if compact {
+			ui.Row(c).Gap(8).FillWidth().AlignItems(ui.Center).Shrink(0).Children(func() {
+				ui.Text(c, m.SettingsTitle).FontSize(17).FontWeight(700).TextColor(p.Text).Grow(1).SingleLine()
+				doneButton()
+			})
+		} else {
+			ui.Text(c, m.SettingsTitle).FontSize(17).FontWeight(700).TextColor(p.Text).Shrink(0)
+		}
 
-		ui.Row(c).Gap(12).FillWidth().Grow(1).Clip().Children(func() {
-			settingsCategoryRail(c, p, titles, selected, g.leftW)
-			ui.Scroll(c).Grow(1).FillHeight().Children(func() {
+		content := func() {
+			ui.Scroll(c).Grow(1).FillWidth().FillHeight().Label("settings-content-scroll").Children(func() {
 				uikit.TabContent(c, *selected, func(int) {
 					ui.Column(c).Gap(10).FillWidth().Padding(0, 2).Children(func() {
 						settingsCategoryContentWithUpdates(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus)
 					})
 				})
 			})
-		})
-
-		ui.Row(c).Gap(8).Justify(ui.End).Shrink(0).Children(func() {
-			done := uikit.ActionCursor(uikit.PrimaryButton(c, ""))
-			done.Label(m.Done)
-			done.Children(func() {
-				if settingsIconDone != nil {
-					ui.Icon(c, settingsIconDone).FontSize(14).TextColor(p.OnAccent).Shrink(0)
+		}
+		if g.width < 420 {
+			// At high zoom on a small window, a fixed rail would leave no
+			// usable control area. Keep zoom reset and Done reachable.
+			choice := titles[*selected]
+			if uikit.ActionCursor(uikit.Select(c, &choice, titles, nil)).FillWidth().Changed() {
+				for i, title := range titles {
+					if title == choice {
+						*selected = i
+						break
+					}
 				}
-				ui.Text(c, m.Done).TextColor(p.OnAccent).SingleLine()
-			})
-			if done.Clicked() {
-				*open = false
 			}
-		})
+			ui.Column(c).FillWidth().Grow(1).Clip().Children(content)
+		} else {
+			ui.Row(c).Gap(12).FillWidth().Grow(1).Clip().Children(func() {
+				settingsCategoryRail(c, p, titles, selected, g.leftW)
+				content()
+			})
+		}
+
+		if !compact {
+			ui.Row(c).Gap(8).Justify(ui.End).Shrink(0).Children(doneButton)
+		}
 	})
 }
 
@@ -258,6 +295,8 @@ func settingsCategoryContentWithUpdates(c *ui.Context, p uikit.Palette, m *messa
 				}
 			}
 		})
+
+		appearanceExtraSettings(c, p, m, cfg)
 
 	case settingsCategoryLanguage:
 		settingsGroup(c, p, m.LanguageLabel, func() {

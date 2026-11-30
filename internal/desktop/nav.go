@@ -86,7 +86,7 @@ func (a *App) nav(c *ui.Context, t *ui.Theme) {
 func (a *App) navHeader(c *ui.Context, p uikit.Palette) {
 	top, bottom, height := float32(8), float32(6), float32(52)
 	left, right := float32(14), float32(12)
-	if runtime.GOOS == "darwin" {
+	if runtime.GOOS == "darwin" && !a.separateTitleBar {
 		top, bottom = c.TitleBar().Height, 0
 		left, right = 12, 14
 		height = max(height, top+30)

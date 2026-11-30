@@ -119,6 +119,7 @@ func NewManager(explicitProject string) *Manager {
 		explicit:    explicitProject,
 		secretStore: platform.NewSecretStore("", nil),
 	}
+	m.cfg.onScaleChanged = m.invalidateWindows
 	m.update = newRealUpdateController(m)
 	return m
 }
@@ -233,15 +234,16 @@ func (m *Manager) openProject(path string) error {
 	// Restore the last used build/response split (§7).
 	ps.buildPct = m.cfg.buildPct()
 	winW, winH := m.cfg.windowSize()
-	app := &App{mgr: m, ps: ps, navWidth: m.cfg.navWidth()}
+	app := &App{mgr: m, ps: ps, navWidth: m.cfg.navWidth(), separateTitleBar: m.cfg.separateTitleBar()}
 	app.win = m.newWindow(windowSpec{
-		Title:     "GoRequest — " + ps.name(),
-		Width:     winW,
-		Height:    winH,
-		MinWidth:  1024,
-		MinHeight: 640,
-		Chrome:    true,
-		View:      app.View,
+		Title:            "GoRequest — " + ps.name(),
+		Width:            winW,
+		Height:           winH,
+		MinWidth:         1024,
+		MinHeight:        640,
+		Chrome:           true,
+		SeparateTitleBar: app.separateTitleBar,
+		View:             app.View,
 	})
 	app.wire()
 	var syncErr error
@@ -348,15 +350,16 @@ func (m *Manager) showWelcome(status string) {
 		}
 		return
 	}
-	w := &welcomeState{mgr: m, status: status}
+	w := &welcomeState{mgr: m, status: status, separateTitleBar: m.cfg.separateTitleBar()}
 	m.welcome = w
 	w.win = m.newWindow(windowSpec{
-		Title:     "GoRequest",
-		Width:     720,
-		Height:    640,
-		MinWidth:  560,
-		MinHeight: 360,
-		View:      w.view,
+		Title:            "GoRequest",
+		Width:            720,
+		Height:           640,
+		MinWidth:         560,
+		MinHeight:        360,
+		View:             w.view,
+		SeparateTitleBar: w.separateTitleBar,
 	})
 	w.wire()
 	w.win.Show()

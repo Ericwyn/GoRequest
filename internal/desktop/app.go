@@ -36,12 +36,13 @@ type closeGuard struct {
 // closing one never discards another's edits, and a background request result
 // is posted to the window that started it.
 type App struct {
-	git      *gitController
-	gitView  bool
-	mgr      *Manager
-	win      window
-	ps       *projectState
-	navWidth float32
+	git              *gitController
+	gitView          bool
+	mgr              *Manager
+	win              window
+	ps               *projectState
+	navWidth         float32
+	separateTitleBar bool // frozen when the native window is created
 
 	// navScroll keeps the sidebar tree's scroll position so the hard scroll edge
 	// can show while content is scrolled under the rail header.
@@ -181,6 +182,7 @@ func (a *App) View(c *ui.Context) {
 			}
 		}
 	}
+	c.SetZoom(a.mgr.cfg.interfaceScale())
 	a.applyTheme(c)
 	t := c.Theme()
 	a.registerShortcuts(c)
@@ -204,6 +206,13 @@ func (a *App) View(c *ui.Context) {
 		a.filterFocus = true
 	})
 	ui.Column(c).Fill().Children(func() {
+		if a.separateTitleBar {
+			title := "GoRequest — " + a.ps.name()
+			if a.isGlobal {
+				title = "GoRequest — " + a.msg().GlobalWorkspaceTitle
+			}
+			renderWindowTitleBar(c, a.win, title, a.msg())
+		}
 		if a.sidebarHidden {
 			a.workspace(c, t)
 		} else {

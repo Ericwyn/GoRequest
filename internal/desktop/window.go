@@ -47,8 +47,9 @@ type windowSpec struct {
 	// bar is hidden (the view draws its own top bar under the traffic lights)
 	// and the sidebar shows the system's sidebar vibrancy behind it. Off for the
 	// lightweight launcher.
-	Chrome bool
-	View   func(*ui.Context)
+	Chrome           bool
+	SeparateTitleBar bool
+	View             func(*ui.Context)
 }
 
 // windowFactory creates a window for a spec. The default builds a MyGo native
@@ -76,8 +77,8 @@ func (r *realWindow) nativeWindow() *mygo.Window               { return r.w }
 func (r *realWindow) Size() (int, int)          { return r.w.Size() }
 func (r *realWindow) OnResize(fn func()) func() { return r.w.OnResize(fn) }
 
-// newRealWindow builds a real MyGo native UI window from a spec.
-func newRealWindow(s windowSpec) window {
+// nativeWindowOptions keeps native decoration and the view's title bar in sync.
+func nativeWindowOptions(s windowSpec) mygo.WindowOptions {
 	opts := mygo.WindowOptions{
 		Title:     s.Title,
 		Width:     s.Width,
@@ -90,7 +91,16 @@ func newRealWindow(s windowSpec) window {
 		opts.TitleBarStyle = mygo.TitleBarHidden
 		opts.Vibrancy = mygo.VibrancySidebar
 	}
-	w := mygo.NewWindow(opts)
+	if s.SeparateTitleBar {
+		opts.TitleBarStyle = mygo.TitleBarHidden
+		opts.HideWindowButtons = true
+	}
+	return opts
+}
+
+// newRealWindow builds a real MyGo native UI window from a spec.
+func newRealWindow(s windowSpec) window {
+	w := mygo.NewWindow(nativeWindowOptions(s))
 	// WindowOptions has no icon field, so apply the embedded logo right after
 	// construction. MyGo v0.7.4's SetIcon shows it in the title bar / taskbar
 	// on Linux and Windows and is a documented no-op on macOS windows; the mac
