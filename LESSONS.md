@@ -343,3 +343,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `fix(desktop): unify search focus and align header rows` 功能提交；搜索使用无装饰 TextInputBase，由外层 FocusWithin 绘制完整语义焦点边框；拖动柄移至 Value 后的操作区，表格复选框与自动头部总开关共用左锚点，表头与输入列同步对齐。
 - Done right: 原生聚焦图检查图标与输入区只有一个完整外框，采样原内框位置保持同一底色，真实输入筛选/Esc 清空；14/20 字号、浅深色和 1×/1.3×/2× 验证 caret 不裁切、主/行复选框 X 相等、Key/Value 表头和已填/空白行同宽，保留键盘表格导航与拖动区域。
 - Seen 1× (2026-11-30).
+
+**原生 Linux 打包要显式声明 dlopen 依赖，并以真实 deb 内容而非仅脚本语法验收。**
+- 本轮新增 build-deb.sh（无既有发布 commit）：MyGo 原生 GTK/Pango 依赖由 purego 动态加载，不能从静态 Go 程序的 ldd 输出推断“无需运行库”；初版 smoke test 又假设 go version -m 会保留 -trimpath 构建的 linker 命令，导致已注入版本的包被误报，已改查实际编译产物中的版本值。
+- 修复 commit：本条所在的 `build: add native Linux deb packaging scripts` 功能提交；显式列出 GTK/Pango/Cairo/epoxy/secret/CA 依赖，无 root 私有目录构建、root-owner-group 归档、版本严格校验和预发布排序，编译失败不替换成功包；WebKit 为 MyGo 按需加载，当前原生应用不强制依赖。
+- Done right: 真正打包 amd64/arm64，dpkg-deb 检查控制字段、文件路径与所有权，解包校验 launcher/icon/license，amd64 执行 -h，含空格路径与 checkout 外调用、非法参数及编译失败保留旧包；不把交叉编译成功说成已在 ARM 桌面运行或执行了系统安装。
+- Seen 1× (2026-11-30).

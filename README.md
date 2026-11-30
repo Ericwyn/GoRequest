@@ -97,7 +97,7 @@
 | macOS 12+ | Apple Silicon / Intel | 含 `GoRequest.app` 的 `.dmg` |
 | Windows | x64 / ARM64 | `.exe` 安装器、`.zip` 便携版 |
 
-macOS 使用 ad-hoc 签名，Windows 未配置代码签名，首次打开时系统可能提示来源验证。实际可用版本与附件以 Releases 页面为准；如果尚无可用附件，可以按下面的方式从源码运行。目前不提供 Linux 发行包。
+macOS 使用 ad-hoc 签名，Windows 未配置代码签名，首次打开时系统可能提示来源验证。实际可用版本与附件以 Releases 页面为准；如果尚无可用附件，可以按下面的方式从源码运行。发布工作流暂不提供 Linux 附件；Debian/Ubuntu 用户可使用下方脚本自行构建 `.deb`。
 
 <details>
 <summary>从源码体验</summary>
@@ -124,6 +124,25 @@ go run ./examples/demo-server -addr 127.0.0.1:4010
 go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
 ./bin/gorequest-desktop -project examples/sample-project
 ```
+
+### Linux 构建 .deb
+
+在 Linux 上安装 Go，以及打包工具 `dpkg-dev`、`python3`，然后运行：
+
+```bash
+sh scripts/build-deb.sh
+# 默认：bin/gorequest_0.1.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
+sudo apt install ./bin/gorequest_0.1.0_amd64.deb
+
+# 可选：指定版本、架构和输出目录
+sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
+```
+
+脚本无需 root，只生成安装包，不自动安装或上传。支持 `amd64` 和 `arm64`；
+交叉构建得到的包需在对应架构的 Linux 桌面验证。包内含程序、桌面启动项、图标和许可证，
+安装时由 apt 解析 GTK 3、Pango、Cairo 等运行依赖；原生界面不依赖 WebKit。
+预发布版本会转换为 Debian 排序格式（如 `1.2.3~beta.1`），应用内仍显示原始版本。
+输出目录默认位于已被 Git 忽略的 `bin/`。环境变量与完整参数见 `sh scripts/build-deb.sh --help`。
 
 </details>
 
