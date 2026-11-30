@@ -327,18 +327,12 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 			var urlInput ui.Element
 			grp.Children(func() {
 				a.b03MethodPicker(c, p, tab)
-				// R4: the old 22-high Hairline (7% alpha) was nearly invisible
-				// against the URL input's surface, so the method segment and the
-				// URL read as one field. A full-height step of the existing Faint
-				// neutral from the same palette makes the boundary clear without
-				// adding a color token.
-				ui.Box(c).Width(1).Height(40).Background(methodURLDividerColor(p)).
+				// A short inset separator divides method and URL without
+				// joining the outer frame. The input has its own breathing room.
+				ui.Box(c).Width(1).Height(24).Shrink(0).Background(methodURLDividerColor(p)).
 					Label("method separator")
-				// Keep the URL's existing Sidebar surface and padding, but draw
-				// them on a plain row instead of a TextInput, whose border would
-				// otherwise turn accent-colored on focus.
-				urlBox := ui.Row(c).Grow(1).Padding(6, 10).AlignItems(ui.Center).
-					Radius(8).Background(p.Sidebar)
+				urlBox := ui.Row(c).Grow(1).MinWidth(0).Height(28).Padding(0, 10).Margin(0, 8).AlignItems(ui.Center).
+					Radius(6).Background(p.Sidebar).Label("request URL surface")
 				urlBox.Children(func() {
 					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font("monospace").Label("request URL")
 					urlInput.OnShortcut(0, ui.KeyEnter, func() { a.trySend(tab) })
@@ -399,22 +393,7 @@ func methodURLDividerColor(p uikit.Palette) ui.Color { return p.Faint }
 // methodPicker draws the colored HTTP-method selector (§5, D6): the method in
 // its functional color as a pop-up button whose menu lists every method with a
 // check on the current one.
-func (a *App) methodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
-	row := ui.Row(c).Width(108).Height(40).Padding(0, 10).Gap(4).AlignItems(ui.Center)
-	row.Children(func() {
-		ui.Text(c, tab.Method).Font("monospace").FontWeight(700).FontSize(13).
-			TextColor(uikit.MethodColor(tab.Method, p)).SingleLine()
-		ui.Icon(c, uikit.IconChevron).FontSize(11).TextColor(p.Muted)
-	})
-	uikit.ActionCursor(row).PopoverMenuButton(func(mm *ui.Menu) {
-		for _, meth := range methods {
-			if mm.Item(meth).Checked(meth == tab.Method).Chosen() {
-				tab.Method = meth
-				tab.Dirty = true
-			}
-		}
-	})
-}
+func (a *App) methodPicker(c *ui.Context, p uikit.Palette, tab *Tab) { a.b03MethodPicker(c, p, tab) }
 
 // saveControl is the active tab's manual save entry in the workspace header
 // (§8). It appears only while the active tab has unsaved changes — request tabs

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
@@ -176,23 +177,7 @@ func (a *App) renderBodyEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 		return
 	}
 
-	modeLabels := []string{
-		bm.ModeNone,
-		bm.ModeJSON,
-		bm.ModeXML,
-		bm.ModeText,
-		bm.ModeURLEncoded,
-		bm.ModeMultipart,
-		bm.ModeBinary,
-	}
-	ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-		ui.Text(c, m.BodyType).FontSize(12).TextColor(p.Muted)
-		if uikit.NativeSegmented(c, &bs.modeIdx, modeLabels...).Changed() {
-			tab.bodyEditor = nil
-			bs.builtEditorKey = ""
-			bs.markMutated(tab)
-		}
-	})
+	a.bodyConfigurationBar(c, p, tab, bs, m, bm)
 
 	if len(bs.unknownKeys) > 0 {
 		ui.Text(c, fmt.Sprintf(bm.UnknownFieldsWarning, strings.Join(bs.unknownKeys, ", "))).
@@ -216,6 +201,45 @@ func (a *App) renderBodyEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 	case core.BodyBinary:
 		a.renderBinaryBody(c, t, p, bm, tab, bs)
 	}
+}
+
+// bodyConfigurationBar keeps metadata subordinate to the payload. Related
+// groups stay on one line when possible, and wrap as units on narrow panes.
+// Density redline informed by unslop by Damir Sokolovsky (@heydamir), CC BY 4.0;
+// retain GoRequest's palette and native interaction semantics.
+func (a *App) bodyConfigurationBar(c *ui.Context, p uikit.Palette, tab *Tab, bs *tabBodyState, m *messages, bm *bodyMessages) {
+	labels := []string{bm.ModeNone, bm.ModeJSON, bm.ModeXML, bm.ModeText, bm.ModeURLEncoded, bm.ModeMultipart, bm.ModeBinary}
+	ui.Row(c).Wrap().FillWidth().Gap(12).AlignItems(ui.Center).Padding(0, 0, 4, 0).Label("body-configuration").Children(func() {
+		ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Label("body-type-group").Children(func() {
+			ui.Text(c, m.BodyType).FontSize(12).TextColor(p.Muted).SingleLine()
+			selected := labels[uiBodyModeIndex(bs.currentKind())]
+			if uikit.Select(c, &selected, labels, nil).Width(160).Height(28).Radius(6).Label("body-type-select").Changed() {
+				if index := slices.Index(labels, selected); index >= 0 && index != bs.modeIdx {
+					bs.modeIdx = index
+					tab.bodyEditor = nil
+					bs.builtEditorKey = ""
+					bs.markMutated(tab)
+				}
+			}
+		})
+		kind := bs.currentKind()
+		if kind == core.BodyJSON || kind == core.BodyXML || kind == core.BodyText || kind == core.BodyBinary {
+			ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Label("body-source-group").Children(func() {
+				ui.Text(c, bm.SourceLabel).FontSize(12).TextColor(p.Muted).SingleLine()
+				source := &bs.textSource
+				choices := []string{bm.SourceInline, bm.SourceProjectFile, bm.SourceLocalFile}
+				if kind == core.BodyBinary {
+					source = &bs.binSource
+					choices = choices[1:]
+				}
+				if uikit.CompactSegmented(c, p, source, choices...).Label("body-source-select").Changed() {
+					tab.bodyEditor = nil
+					bs.builtEditorKey = ""
+					bs.markMutated(tab)
+				}
+			})
+		}
+	})
 }
 
 func (a *App) renderUnsupportedBodyCard(c *ui.Context, p uikit.Palette, danger ui.Color, bm *bodyMessages, tab *Tab, bs *tabBodyState) {
@@ -254,16 +278,6 @@ func (a *App) renderUnsupportedBodyCard(c *ui.Context, p uikit.Palette, danger u
 }
 
 func (a *App) renderTextLikeBody(c *ui.Context, t *ui.Theme, p uikit.Palette, bm *bodyMessages, tab *Tab, bs *tabBodyState, kind string) {
-	srcLabels := []string{bm.SourceInline, bm.SourceProjectFile, bm.SourceLocalFile}
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, bm.SourceLabel).FontSize(12).TextColor(p.Muted)
-		if uikit.NativeSegmented(c, &bs.textSource, srcLabels...).Changed() {
-			tab.bodyEditor = nil
-			bs.builtEditorKey = ""
-			bs.markMutated(tab)
-		}
-	})
-
 	switch bs.textSource {
 	case bodySourceProjectFile:
 		a.renderProjectFileControl(c, p, bm, tab, bs, &bs.projectFile)
@@ -292,7 +306,7 @@ func (a *App) renderTextLikeBody(c *ui.Context, t *ui.Theme, p uikit.Palette, bm
 			*bufPtr = s
 			bs.markMutated(tab)
 		}
-		editor.View(c, tab.bodyEditor).Grow(1).FillWidth()
+		editor.View(c, tab.bodyEditor).Grow(1).FillWidth().Label("body-payload-editor")
 		a.renderTemplateVarPreview(c, p, tab, *bufPtr)
 	}
 }
@@ -400,7 +414,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 		} else {
 			ui.Box(c).Grow(1)
 		}
-		if uikit.NativeSegmented(c, &bs.formViewMode, m.KeyValueMode, bm.BatchTextMode, bm.RawEncodedMode).Changed() {
+		if uikit.CompactSegmented(c, p, &bs.formViewMode, m.KeyValueMode, bm.BatchTextMode, bm.RawEncodedMode).Changed() {
 			if prevMode != 0 && bs.formErr != "" {
 				// Keep raw draft visible until syntax error is fixed so text is never lost.
 				bs.formViewMode = prevMode
@@ -558,7 +572,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 			if ui.TextInput(c, &row.Name).Width(150).Placeholder(m.Key).Changed() {
 				bs.markMutated(tab)
 			}
-			if uikit.NativeSegmented(c, &row.PartSource, bm.PartKindText, bm.PartKindProjectFile, bm.PartKindLocalFile).Changed() {
+			if uikit.CompactSegmented(c, p, &row.PartSource, bm.PartKindText, bm.PartKindProjectFile, bm.PartKindLocalFile).Changed() {
 				bs.markMutated(tab)
 			}
 			if ui.Autocomplete(c, &row.ContentType, filterSuggestions(contentTypeSuggestions, row.ContentType)).
@@ -651,11 +665,6 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 func (a *App) renderBinaryBody(c *ui.Context, t *ui.Theme, p uikit.Palette, bm *bodyMessages, tab *Tab, bs *tabBodyState) {
 	_ = t
 	ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-		ui.Text(c, bm.SourceLabel).FontSize(12).TextColor(p.Muted)
-		if uikit.NativeSegmented(c, &bs.binSource, bm.SourceProjectFile, bm.SourceLocalFile).Changed() {
-			bs.markMutated(tab)
-		}
-		ui.Box(c).Width(12)
 		ui.Text(c, "Content-Type").FontSize(12).TextColor(p.Muted)
 		if ui.Autocomplete(c, &bs.binContentType, filterSuggestions(contentTypeSuggestions, bs.binContentType)).
 			Grow(1).Placeholder("application/octet-stream").Changed() {

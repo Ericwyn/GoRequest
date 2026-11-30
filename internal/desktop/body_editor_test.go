@@ -123,6 +123,9 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 	tt.Frame()
 
 	// 1. Form URL-Encoded mode: paste raw encoded string with duplicates, empty value, and secret template
+	if err := tt.Click("body-type-select"); err != nil {
+		t.Fatal(err)
+	}
 	if err := tt.Click("Form URL-Encoded"); err != nil {
 		t.Fatalf("switch to Form URL-Encoded: %v", err)
 	}
@@ -168,6 +171,9 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 	}
 
 	// 2. Multipart form-data mode: text part + project file + local mapped file + engine boundary override
+	if err := tt.Click("body-type-select"); err != nil {
+		t.Fatal(err)
+	}
 	if err := tt.Click("Multipart"); err != nil {
 		t.Fatalf("switch to Multipart: %v", err)
 	}
@@ -248,6 +254,9 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 	}
 
 	// 3. Binary mode with local file mapping + custom Content-Type
+	if err := tt.Click("body-type-select"); err != nil {
+		t.Fatal(err)
+	}
 	if err := tt.Click("Binary"); err != nil {
 		t.Fatalf("switch to Binary: %v", err)
 	}

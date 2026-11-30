@@ -77,7 +77,7 @@ func (a *App) b03MethodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
 	if len(tab.Method) > 7 {
 		width = 128
 	}
-	row := ui.Row(c).Width(width).Height(40).Padding(0, 10).Gap(4).AlignItems(ui.Center)
+	row := ui.Row(c).Width(width).Shrink(0).Height(40).Padding(0, 12).Gap(8).AlignItems(ui.Center).Label("request method picker")
 	// R4: a hovered method segment gets the existing Press wash (a stronger
 	// neutral than Hover, which would blend into the URL input's surface), so
 	// the segment stays distinct from the URL on hover as well as at rest.
@@ -85,9 +85,9 @@ func (a *App) b03MethodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
 		row = row.Background(p.Press)
 	}
 	row.Children(func() {
-		ui.Text(c, tab.Method).Font("monospace").FontWeight(700).FontSize(13).
-			TextColor(uikit.MethodColor(tab.Method, p)).SingleLine()
-		ui.Icon(c, uikit.IconChevron).FontSize(11).TextColor(p.Muted)
+		ui.Text(c, tab.Method).Font("monospace").FontWeight(600).FontSize(13).
+			TextColor(uikit.MethodColor(tab.Method, p)).SingleLine().Grow(1).MinWidth(0)
+		ui.Icon(c, uikit.IconChevron).Size(12, 12).TextColor(p.Muted).Shrink(0).Label("request method chevron")
 	})
 	uikit.ActionCursor(row).PopoverMenuButton(func(mm *ui.Menu) {
 		for _, meth := range methods {
