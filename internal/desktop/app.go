@@ -44,8 +44,8 @@ type App struct {
 	navWidth         float32
 	separateTitleBar bool // frozen when the native window is created
 
-	// navScroll keeps the sidebar tree's scroll position so the hard scroll edge
-	// can show while content is scrolled under the rail header.
+	// navScroll tracks overflow so sidebar edge hairlines only appear where
+	// more content is hidden beyond the viewport.
 	navScroll ui.ScrollState
 
 	status       string

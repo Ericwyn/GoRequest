@@ -295,3 +295,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `style(desktop): compact body controls and refine request URL bar` 功能提交；按用户确认的方向将正文类型收敛为 28 DIP 下拉、来源为 28 DIP 分段控件，宽屏同行窄屏按组换行；Method 箭头距右 12 DIP，分隔线 24 DIP 居中，URL 灰底距线 8 DIP，不改变全局 NativeSegmented 或状态边框语义。
 - Done right: 真实类型菜单/来源点击与键盘导航后断言草稿、保存重载和原有发送端到端结果；覆盖双语言、浅深色、1×/1.3×/1.5×/2×、常规及长自定义 Method 的几何/原生渲染。菜单交互测试窗口要容纳所测弹层，本轮首次仅 300 DIP 高的夹具在缩放下将屏外 PATCH 项误测为控件失效，改用足够窗口且继续检查目标几何。
 - Seen 1× (2026-11-30).
+
+**侧栏滚动提示不能复用内容区底色的磨砂色带。**
+- `1a43c8a3` 在灰色侧栏上下叠加 18 DIP 的 `glass.ScrollEdge{Hard: true, Background: p.BG}`，实际重放白色内容区并额外调亮；2026-11-30 用户滚动截图显示列表与设置之间出现白条，真实树滚动像素回归在浅/深色、1×/1.3×/2× 均复现底色偏移。
+- 修复 commit：本条所在的 `fix(desktop): remove contrasting sidebar scroll bands` 功能提交；去除磨砂色带，以中性 1 DIP hairline 提示上下溢出，不占布局、不遮挡列表、不拦截输入，并保留已有滚动状态与淡入淡出。
+- Done right: 用真实滚轮到顶部/中间/底部/返回顶部、过滤为不溢出列表；采样侧栏空白 gutter 在上下 18 DIP 范围与 `p.Sidebar` 完全一致，同时检查边界提示显隐、pointer pass-through、设置入口和空闲不持续重绘；导出实际原生树渲染，而非仅测 ScrollState 数值。
+- Seen 1× (2026-11-30).
