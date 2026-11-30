@@ -556,11 +556,11 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 		return
 	}
 
-	// The table: rounded, hairline-edged, scrolling, hover-washed rows, and a
+	// The table: borderless outer viewport, scrolling, hover-washed rows, and a
 	// trailing ghost row to type into. Its height follows the row count (§6)
-	// rather than filling the pane, so no bordered blank is left behind; past
+	// rather than filling the pane, so no large blank is left behind; past
 	// the ceiling the Scroll inside scrolls.
-	ui.Box(c).Height(kvPanelHeight(len(rows))).FillWidth().Radius(10).BorderWidth(1).BorderColor(p.Hairline).Clip().Children(func() {
+	ui.Box(c).Height(kvPanelHeight(len(rows))).FillWidth().Clip().Label("kv-table").Children(func() {
 		ui.Scroll(c).Grow(1).FillWidth().Children(func() {
 			ui.Column(c).FillWidth().Children(func() {
 				prev := ""

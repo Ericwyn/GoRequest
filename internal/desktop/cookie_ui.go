@@ -279,7 +279,7 @@ func (a *App) responseCookiesView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.
 				nm.CookieJarTitle, jar.Count())).
 				FontSize(12).FontFeatures("tnum").TextColor(p.Muted)
 			ui.Box(c).Grow(1)
-			if uikit.ActionCursor(ui.Button(c, nm.OpenCookieJarBtn)).Clicked() {
+			if uikit.ActionCursor(ui.Button(c, nm.OpenCookieJarBtn)).Height(28).Padding(0, 10).FontSize(uikit.UIFontSize(c, 12)).Clicked() {
 				a.openCookieJarModal(ps)
 			}
 		})

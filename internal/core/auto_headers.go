@@ -12,7 +12,7 @@ import (
 func ValidateDisabledAutoHeaders(names []string) error {
 	for _, name := range names {
 		switch strings.ToLower(strings.TrimSpace(name)) {
-		case "user-agent", "accept-encoding", "content-length":
+		case "user-agent", "accept-encoding", "content-length", "content-type":
 		default:
 			return configErrorf("automatic header %q cannot be disabled (Host is required)", name)
 		}
@@ -88,4 +88,13 @@ func AutomaticHeaders(plan *Plan, disableDecompress bool) [][2]string {
 		out = append(out, [2]string{"User-Agent", "Go-http-client/1.1"})
 	}
 	return out
+}
+
+// Body metadata is automatic only when not explicitly supplied. Suppression
+// skips inference, never a user header (including a custom media type).
+func plannedBodyContentType(headers [][2]string, body *EncodedBody, disabled []string) [][2]string {
+	if body.HasBody && body.ContentType != "" && !AutoHeaderDisabled(disabled, "Content-Type") {
+		return applyBodyContentType(headers, body.ContentType, body.ForceContentType)
+	}
+	return headers
 }

@@ -520,9 +520,7 @@ func BuildTrackedPlanWithOptions(ctx context.Context, req *Request, vars map[str
 	if err != nil {
 		return nil, red, red.RedactError(err)
 	}
-	if encoded.HasBody && encoded.ContentType != "" {
-		headers = applyBodyContentType(headers, encoded.ContentType, encoded.ForceContentType)
-	}
+	headers = plannedBodyContentType(headers, encoded, req.HTTP.DisabledAutoHeaders)
 
 	timeout := DefaultTimeout
 	timeoutExplicit := false

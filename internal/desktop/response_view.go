@@ -216,10 +216,10 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 				}
 			}
 			if tab.Resp != nil && !tab.Sending && tab.RespErr == "" {
-				uikit.NativeSegmented(c, &tab.RespSection, m.BodySection, m.HeadersSection,
-					cookieSectionLabel(nm, jar.Count()), nm.NetworkSection)
+				uikit.CompactSegmented(c, p, &tab.RespSection, m.BodySection, m.HeadersSection,
+					cookieSectionLabel(nm, jar.Count()), nm.NetworkSection).Label("response-section-select")
 				if tab.RespSection == 0 && !tab.Resp.IsBinary {
-					if b := uikit.IconButton(c, p, uikit.IconSearch, m.FindPlaceholder).Label(m.FindPlaceholder).Cursor(ui.CursorPointer); b.Clicked() {
+					if b := uikit.IconButton(c, p, uikit.IconSearch, m.FindPlaceholder).Label(m.FindPlaceholder).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
 						tab.respFindOpen = !tab.respFindOpen
 						if tab.respFindOpen {
 							tab.respFindFocus = true
@@ -227,22 +227,22 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 					}
 				}
 				ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
-					if b := uikit.IconButton(c, p, uikit.IconCopy, m.CopyResponse).Label(m.CopyResponse).Cursor(ui.CursorPointer); b.Clicked() {
+					if b := uikit.IconButton(c, p, uikit.IconCopy, m.CopyResponse).Label(m.CopyResponse).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
 						a.copyToClipboard(c, responseBodyText(tab.Resp, tab.RespRawIdx == 1))
 					}
-					if b := uikit.IconButton(c, p, uikit.IconFile, m.SaveResponse).Label(m.SaveResponse).Cursor(ui.CursorPointer); b.Clicked() {
+					if b := uikit.IconButton(c, p, uikit.IconFile, m.SaveResponse).Label(m.SaveResponse).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
 						a.saveResponse(tab)
 					}
 				})
 				if tab.RespSection == 0 && !tab.Resp.IsBinary && tab.Resp.Stream == nil {
 					ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Margin(0, 0, 0, ui.Auto).Children(func() {
 						if responseBodyIsJSON(tab.Resp) && tab.Resp.BodySize <= largeResponseThreshold {
-							uikit.NativeSegmented(c, &tab.RespRawIdx, m.Pretty, m.Raw, nm.TreeMode)
+							uikit.CompactSegmented(c, p, &tab.RespRawIdx, m.Pretty, m.Raw, nm.TreeMode).Label("response-format-select")
 						} else {
 							if tab.RespRawIdx > 1 {
 								tab.RespRawIdx = 0
 							}
-							uikit.NativeSegmented(c, &tab.RespRawIdx, m.Pretty, m.Raw)
+							uikit.CompactSegmented(c, p, &tab.RespRawIdx, m.Pretty, m.Raw).Label("response-format-select")
 						}
 					})
 				}

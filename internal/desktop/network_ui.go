@@ -1103,7 +1103,7 @@ func (a *App) responseNetworkView(c *ui.Context, t *ui.Theme, tab *Tab, res *cor
 			BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Children(func() {
 			ui.Text(c, nm.NetworkSection).FontSize(12).FontWeight(600).TextColor(p.Text)
 			ui.Box(c).Grow(1)
-			if uikit.ActionCursor(ui.Button(c, nm.NetworkBtn)).Clicked() {
+			if uikit.ActionCursor(ui.Button(c, nm.NetworkBtn)).Height(28).Padding(0, 10).FontSize(uikit.UIFontSize(c, 12)).Clicked() {
 				a.openNetworkSettingsModal(ps)
 			}
 		})

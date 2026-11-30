@@ -239,6 +239,19 @@ func (a *App) bodyConfigurationBar(c *ui.Context, p uikit.Palette, tab *Tab, bs 
 				}
 			})
 		}
+		if kind == core.BodyJSON || kind == core.BodyXML {
+			ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Children(func() {
+				for _, compact := range []bool{false, true} {
+					label, key := bm.FormatBody, "body-format"
+					if compact {
+						label, key = bm.CompactBody, "body-minify"
+					}
+					if uikit.ActionCursor(ui.Button(c, label)).Height(28).Padding(0, 8).FontSize(uikit.UIFontSize(c, 12)).Label(key).Tooltip(bm.FormatBodyHint).Disabled(bs.textSource != bodySourceInline).Clicked() {
+						a.transformInlineBody(tab, bs, compact)
+					}
+				}
+			})
+		}
 	})
 }
 

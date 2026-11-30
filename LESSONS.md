@@ -331,3 +331,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `fix(desktop): align workspace and sidebar header separators` 功能提交；共用 workbenchHeaderHeight，右侧含底边框为共享高度加 1 DIP，保留 macOS 控制区适配与原有侧栏位置，不挪动左侧列表。
 - Done right: 真实 App.View 比较侧栏分隔线底边与右侧顶栏底边，覆盖全部界面缩放、14/20 字号、浅深色、独立标题栏开关及注入的原生控制区高度；断言面包屑控件居中且标签栏无重叠，再导出原生视图核对。
 - Seen 1× (2026-11-30).
+
+**自动头部预览应覆盖正文媒体类型，紧凑工具栏要同时验收窄屏换行和状态切换。**
+- `5ea3809` 的自动头部弹窗只列四个传输默认字段，遗漏实际发送已有的 JSON/XML Content-Type；2026-11-30 用户反馈缺失。结果面板沿用 NativeSegmented，密度大于正文来源控件；本轮替换为 28 DIP CompactSegmented 初版又因旁边 32 DIP 图标仅正文可见导致窄屏切换时上下跳动，真实 UI03 回归捕获。
+- 修复 commit：本条所在的 `feat(desktop): refine response controls and body tools` 功能提交；结果切换、格式切换及关联操作统一紧凑高度，移除参数/头部表格外框但保留单元格与行间距；正文来源后加入可撤销 JSON/XML 格式化与压缩；Content-Type 默认展示并端到端可禁用，手动头部保留，文件来源不被格式化按钮修改。
+- Done right: 实际点击切换/格式化/压缩/撤销/自动头部复选并保存重载，回归无效正文不丢稿，JSON 大整数与模板原样、XML namespace/CDATA/混合内容/xml:space 保留；普通与 tracked builder、本地服务和 307 校验媒体类型及显式覆盖。窄屏状态只要求阅读顺序，不要求换行后的控件 X 大于上一行状态胶囊；工具栏新增操作后允许三行布局，但逐项检查控件可达和 payload 未被覆盖。
+- Seen 1× (2026-11-30).

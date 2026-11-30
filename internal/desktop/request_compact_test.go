@@ -65,7 +65,7 @@ func TestRequestCompactConfigurationGeometry(t *testing.T) {
 					if width == 1280 && zoom == 1 && math.Abs(float64(typeSelect.Y-source.Y)) > .5 {
 						t.Fatal("wide pane should put type and source on one line")
 					}
-					if bar.H > 72*zoom {
+					if bar.H > 112*zoom {
 						t.Fatalf("configuration not compact: %+v", bar)
 					}
 					payload, ok := tt.Find("body-payload-editor")

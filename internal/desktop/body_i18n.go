@@ -13,10 +13,11 @@ type bodyMessages struct {
 	ModeMultipart  string
 	ModeBinary     string
 
-	SourceLabel       string
-	SourceInline      string
-	SourceProjectFile string
-	SourceLocalFile   string
+	FormatBody, CompactBody, FormatBodyHint string
+	SourceLabel                             string
+	SourceInline                            string
+	SourceProjectFile                       string
+	SourceLocalFile                         string
 
 	ProjectFileLabel       string
 	ProjectFilePlaceholder string
@@ -60,6 +61,7 @@ type bodyMessages struct {
 }
 
 var bodyMessagesZh = bodyMessages{
+	FormatBody: "格式化", CompactBody: "压缩", FormatBodyHint: "仅支持内联 JSON / XML；不会修改来源文件",
 	ModeNone:       "无",
 	ModeJSON:       "JSON",
 	ModeXML:        "XML",
@@ -115,6 +117,7 @@ var bodyMessagesZh = bodyMessages{
 }
 
 var bodyMessagesEn = bodyMessages{
+	FormatBody: "Format", CompactBody: "Minify", FormatBodyHint: "Inline JSON / XML only; source files are never modified",
 	ModeNone:       "None",
 	ModeJSON:       "JSON",
 	ModeXML:        "XML",

@@ -42,21 +42,31 @@ func setAutoHeaderEnabled(tab *Tab, name string, enabled bool) {
 	tab.Dirty = true
 }
 
+// Derive the optional row without resolving variables, files, or credentials.
+func (a *App) autoHeaderNames(tab *Tab) []string {
+	names := []string{"Host", "Content-Length", "Accept-Encoding", "User-Agent"}
+	if isGraphQLTab(tab) || tab != nil && ensureBodyState(tab, a).currentKind() != core.BodyNone {
+		names = append(names, "Content-Type")
+	}
+	return names
+}
+
 func (a *App) autoHeadersSummary(c *ui.Context, p uikit.Palette, tab *Tab) {
-	enabled := 4
-	for _, name := range []string{"Accept-Encoding", "User-Agent", "Content-Length"} {
+	names := a.autoHeaderNames(tab)
+	enabled := len(names)
+	for _, name := range names {
 		if core.AutoHeaderDisabled(tab.DisabledAutoHeaders, name) {
 			enabled--
 		}
 	}
 	ui.Row(c).Height(28).Gap(4).AlignItems(ui.Center).Label("auto-headers-toolbar").Children(func() {
-		all := enabled == 4
+		all := enabled == len(names)
 		toggleTip := "启用自动头部（Host 必需）"
 		if a.mgr.cfg.language() == langEnglish {
 			toggleTip = "Enable automatic headers (Host required)"
 		}
 		if uikit.ActionCursor(kvCheckbox(c, p, &all)).Label("auto-headers-enable").Tooltip(toggleTip).Changed() {
-			for _, name := range []string{"Accept-Encoding", "User-Agent", "Content-Length"} {
+			for _, name := range names {
 				setAutoHeaderEnabled(tab, name, all)
 			}
 		}
@@ -65,7 +75,7 @@ func (a *App) autoHeadersSummary(c *ui.Context, p uikit.Palette, tab *Tab) {
 			b.Background(p.Hover)
 		}
 		b.Children(func() {
-			ui.Text(c, fmt.Sprintf(a.autoHeaderMsg().Summary, enabled, 4)).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
+			ui.Text(c, fmt.Sprintf(a.autoHeaderMsg().Summary, enabled, len(names))).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
 			ui.Icon(c, uikit.IconChevron).Size(10, 10).TextColor(p.Muted)
 		})
 		if b.Clicked() {
@@ -78,6 +88,17 @@ func (a *App) autoHeadersSummary(c *ui.Context, p uikit.Palette, tab *Tab) {
 func (a *App) autoHeaderValues(tab *Tab) [][2]string {
 	m := a.autoHeaderMsg()
 	values := [][2]string{{"Host", m.Unknown}, {"Content-Length", m.Unknown}, {"Accept-Encoding", "gzip, deflate"}, {"User-Agent", "Go-http-client/1.1"}}
+	if slices.Contains(a.autoHeaderNames(tab), "Content-Type") {
+		contentType := m.Unknown
+		if isGraphQLTab(tab) {
+			contentType = "application/json"
+		} else if bs := ensureBodyState(tab, a); bs != nil {
+			if inferred := map[string]string{core.BodyJSON: "application/json", core.BodyXML: "application/xml", core.BodyText: "text/plain; charset=utf-8", core.BodyURLEncoded: "application/x-www-form-urlencoded"}[bs.currentKind()]; inferred != "" {
+				contentType = inferred
+			}
+		}
+		values = append(values, [2]string{"Content-Type", contentType})
+	}
 	// Only build a plan when the user opens details. Do not perform a network
 	// call, OAuth refresh, or copy arbitrary credential header values to this UI.
 	request, err := requestFromTab(tab)
@@ -94,6 +115,7 @@ func (a *App) autoHeaderValues(tab *Tab) [][2]string {
 	originalHeaders := request.HTTP.Headers
 	httpPreview := *request.HTTP
 	httpPreview.Headers = nil
+	httpPreview.DisabledAutoHeaders = nil
 	request.HTTP = &httpPreview
 	plan, red, err := core.BuildTrackedPlanWithOptions(context.Background(), request, a.resolveTabVars(tab), a.mgrSecrets(), nil, nil, core.PlanOptions{ProjectRoot: project.Dir, LocalFiles: a.localFilesFor(tab.Owner), MaxUploadBytes: core.DefaultMaxUploadBytes, AllowGraphQL: true})
 	if err != nil {
@@ -109,7 +131,13 @@ func (a *App) autoHeaderValues(tab *Tab) [][2]string {
 			values[1][1] = "0"
 		}
 	}
-	for _, h := range core.AutomaticHeaders(plan, false) {
+	defaults := core.AutomaticHeaders(plan, false)
+	for _, h := range plan.Headers {
+		if strings.EqualFold(h[0], "Content-Type") {
+			defaults = append(defaults, [2]string{"Content-Type", red.RedactString(h[1])})
+		}
+	}
+	for _, h := range defaults {
 		for i := range values {
 			if values[i][0] == h[0] {
 				values[i][1] = h[1]

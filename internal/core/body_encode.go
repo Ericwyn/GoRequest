@@ -586,9 +586,7 @@ func BuildPlanWithOptions(ctx context.Context, req *Request, vars map[string]str
 	if err != nil {
 		return nil, err
 	}
-	if encBody.HasBody && encBody.ContentType != "" {
-		headers = applyBodyContentType(headers, encBody.ContentType, encBody.ForceContentType)
-	}
+	headers = plannedBodyContentType(headers, encBody, req.HTTP.DisabledAutoHeaders)
 
 	timeout := DefaultTimeout
 	timeoutExplicit := false

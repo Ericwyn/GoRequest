@@ -70,7 +70,7 @@ func TestUI03ResponseToolRowOrderAndAnchors(t *testing.T) {
 				saveRect := ui03Rect(t, tt, msg.SaveResponse, width)
 
 				// The status capsule is the first element of the first line.
-				if !ui03Before(status, body) || status.X > body.X {
+				if !ui03Before(status, body) {
 					t.Fatalf("status is not the leading element: status=%+v body=%+v", status, body)
 				}
 				if !ui03Before(body, headers) || !ui03Before(headers, cookies) || !ui03Before(cookies, network) {

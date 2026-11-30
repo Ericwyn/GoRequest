@@ -462,7 +462,9 @@ func deriveGraphQLHTTPRequest(req *Request, method string) *Request {
 	}
 	httpDef.Headers = setEnabledHeader(httpDef.Headers, "Accept", graphQLAccept)
 	if method == http.MethodPost {
-		httpDef.Headers = setEnabledHeader(httpDef.Headers, "Content-Type", "application/json")
+		if !AutoHeaderDisabled(httpDef.DisabledAutoHeaders, "Content-Type") {
+			httpDef.Headers = setEnabledHeader(httpDef.Headers, "Content-Type", "application/json")
+		}
 	}
 	d.HTTP = httpDef
 	return &d

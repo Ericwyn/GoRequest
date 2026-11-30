@@ -151,7 +151,7 @@ documentation:
   - docs/authentication.md
 ```
 
-请求的 `http.disabledAutoHeaders` 可选列表控制客户端自动补充的头部，省略表示全部保持默认；支持 `User-Agent`、`Accept-Encoding`、`Content-Length`。手动启用的同名 `http.headers` 项优先，不会被此设置删除。`Host` 是 HTTP 必需信息，不能禁用。关闭 `Content-Length` 后由传输层安全分帧（HTTP/1.1 有正文时使用 chunked）；关闭 `Accept-Encoding` 不会同时关闭响应自动解压。该选项保存在请求 YAML 中，CLI、桌面发送及重定向均遵守。
+请求的 `http.disabledAutoHeaders` 可选列表控制客户端自动补充的头部，省略表示全部保持默认；支持 `User-Agent`、`Accept-Encoding`、`Content-Length`、`Content-Type`。手动启用的同名 `http.headers` 项优先，不会被此设置删除。`Host` 是 HTTP 必需信息，不能禁用。关闭 `Content-Length` 后由传输层安全分帧（HTTP/1.1 有正文时使用 chunked）；关闭 `Accept-Encoding` 不会同时关闭响应自动解压。该选项保存在请求 YAML 中，CLI、桌面发送及重定向均遵守。
 
 `collections/users/me.request.yaml`：
 
