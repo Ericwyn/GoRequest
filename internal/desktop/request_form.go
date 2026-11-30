@@ -517,10 +517,10 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 
 	// Column headers — shown once.
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).Children(func() {
-		ui.Box(c).Width(14)
-		ui.Box(c).Width(16)
+		ui.Box(c).Width(16).Shrink(0)
 		ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Width(200)
 		ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Grow(1)
+		ui.Box(c).Width(14).Shrink(0)
 		ui.Box(c).Width(28).Shrink(0)
 	})
 
@@ -593,18 +593,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 		r.Background(p.Hover)
 	}
 	r.Children(func() {
-		// Drag handle: only in the default table view (kvRow is never called in
-		// text mode), so autocomplete/text views never offer drag (per spec rule).
-		if blank {
-			ui.Box(c).Width(14).Shrink(0)
-		} else {
-			g := ui.Box(c).Width(14).Shrink(0).Height(24).Center()
-			g.Children(func() {
-				ui.Icon(c, uikit.IconMore).FontSize(12).TextColor(p.Faint)
-			})
-			g.Drag(kvDrag{kind: kind, id: row.ID}).Tooltip(m.DragTip)
-		}
-		if uikit.ActionCursor(kvCheckbox(c, p, &row.Enabled)).Changed() {
+		if uikit.ActionCursor(kvCheckbox(c, p, &row.Enabled)).Label("kv-enable:" + row.ID).Changed() {
 			tab.Dirty = true
 		}
 		keyPh, valPh := kvCellPlaceholders(m, blank)
@@ -642,6 +631,18 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 		}
 		// Enter in the value jumps to the next row's key (D8 keyboard flow).
 		valEl.OnShortcut(0, ui.KeyEnter, func() { tab.kvFocusNextRowKey(nextID) })
+		// Keep the drag handle in the trailing actions gutter so the row
+		// checkbox aligns with the automatic-header master checkbox. This is
+		// only present in table mode, never the text/batch editor.
+		if blank {
+			ui.Box(c).Width(14).Shrink(0)
+		} else {
+			g := ui.Box(c).Width(14).Shrink(0).Height(24).Center()
+			g.Children(func() {
+				ui.Icon(c, uikit.IconMore).FontSize(12).TextColor(p.Faint)
+			})
+			g.Label("kv-drag:" + row.ID).Drag(kvDrag{kind: kind, id: row.ID}).Tooltip(m.DragTip)
+		}
 		if blank {
 			ui.Box(c).Width(28).Shrink(0)
 		} else if uikit.ActionCursor(ui.Button(c, "✕")).Width(28).Height(28).Padding(0).Shrink(0).Label("kv-delete:" + row.ID).Clicked() {

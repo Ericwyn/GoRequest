@@ -112,10 +112,10 @@ func (a *App) navHeader(c *ui.Context, p uikit.Palette) {
 func (a *App) filterBox(c *ui.Context, p uikit.Palette, m *messages) {
 	ui.Column(c).Padding(4, 10, 6, 10).Children(func() {
 		r := ui.Row(c).Height(32).Radius(9).BorderWidth(1).BorderColor(p.Hairline).
-			Background(p.Sidebar).AlignItems(ui.Center).Padding(0, 8).Gap(6)
+			Background(p.Sidebar).AlignItems(ui.Center).Padding(0, 8).Gap(6).Label("sidebar-search")
 		r.Children(func() {
 			ui.Icon(c, uikit.IconSearch).FontSize(14).TextColor(p.Muted)
-			in := ui.TextInput(c, &a.filterQuery).Grow(1).Placeholder(m.FilterPlaceholder)
+			in := ui.TextInputBase(c, &a.filterQuery).Grow(1).MinWidth(0).Padding(0).AlignSelf(ui.Stretch).Placeholder(m.FilterPlaceholder).Label("sidebar-search-input")
 			if a.filterFocus {
 				in.Focus()
 				a.filterFocus = false
@@ -125,6 +125,9 @@ func (a *App) filterBox(c *ui.Context, p uikit.Palette, m *messages) {
 				ui.Text(c, strconv.Itoa(a.matchCount())).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 			}
 		})
+		if r.FocusWithin() {
+			r.BorderColor(p.Focus)
+		}
 	})
 }
 
