@@ -82,6 +82,9 @@ func validateRequest(r *Request, path string, p *Project) []Issue {
 		add("http-missing", "request has no http block")
 		return issues
 	}
+	if err := ValidateDisabledAutoHeaders(r.HTTP.DisabledAutoHeaders); err != nil {
+		add("auto-headers", err.Error())
+	}
 	if websocket {
 		// The shared HTTPDef.Method field only carries the "WS" display tag for
 		// WebSocket requests; it is never sent as an HTTP method.

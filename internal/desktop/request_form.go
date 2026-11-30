@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"fmt"
-	"net/url"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -406,22 +405,6 @@ func textToRows(text string, kind kvKind) ([]*KVRow, error) {
 	return rows, nil
 }
 
-// autoHeadersFor lists the headers MyGo / net/http add for a request, shown
-// read-only at the top of the Headers tab so the user can see what actually
-// ships. Host and Content-Length come from the URL and body; the rest are the
-// client defaults.
-func autoHeadersFor(tab *Tab) [][2]string {
-	var out [][2]string
-	if u, err := url.Parse(strings.TrimSpace(tab.URL)); err == nil && u.Host != "" {
-		out = append(out, [2]string{"Host", u.Host})
-	}
-	if n := len([]byte(strings.TrimSpace(tab.BodyText))); n > 0 {
-		out = append(out, [2]string{"Content-Length", strconv.Itoa(n)})
-	}
-	out = append(out, [2]string{"Accept-Encoding", "gzip"}, [2]string{"User-Agent", "Go-http-client/1.1"})
-	return out
-}
-
 // rowsToRawQuery serializes query rows into raw URL-encoded query syntax
 // ("a=1&b=hello+world&a=2&empty="), keeping {{templates}} intact and disabled
 // rows prefixed with "# ".
@@ -485,6 +468,9 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 
 	// Keep the view switch separate from the table headings.
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).Children(func() {
+		if kind == kvHeader && !isWebSocketTab(tab) {
+			a.autoHeadersSummary(c, p, tab)
+		}
 		ui.Box(c).Grow(1)
 		idx := curMode
 		labels := []string{m.KeyValueMode, m.TextMode}
@@ -533,22 +519,10 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).Children(func() {
 		ui.Box(c).Width(14)
 		ui.Box(c).Width(16)
-		ui.Text(c, m.Key).FontSize(12).FontWeight(600).TextColor(p.Muted).Width(200)
-		ui.Text(c, m.Value).FontSize(12).FontWeight(600).TextColor(p.Muted).Grow(1)
-		ui.Box(c).Width(28)
+		ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Width(200)
+		ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Grow(1)
+		ui.Box(c).Width(28).Shrink(0)
 	})
-
-	if kind == kvHeader {
-		for _, h := range autoHeadersFor(tab) {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).Height(30).Children(func() {
-				ui.Box(c).Width(14)
-				ui.Box(c).Width(16)
-				ui.Icon(c, uikit.IconLock).FontSize(12).TextColor(p.Faint)
-				ui.Text(c, h[0]).FontSize(12).TextColor(p.Faint).Width(188)
-				ui.Text(c, h[1]).FontSize(12).TextColor(p.Faint).Grow(1).SingleLine()
-			}).Tooltip(m.AutoHeaderTip)
-		}
-	}
 
 	curMode = tab.kvViewMode(kind)
 	if curMode != 0 {
@@ -574,7 +548,7 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 			}
 		})
 		if tab.kvErr != "" {
-			ui.Text(c, tab.kvErr).FontSize(12).TextColor(uikit.MethodColor("DELETE", p)).Padding(2, 8)
+			ui.Text(c, tab.kvErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(uikit.MethodColor("DELETE", p)).Padding(2, 8)
 		}
 		if kind == kvQuery {
 			a.renderQueryURLPreview(c, t, tab)
@@ -603,7 +577,7 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 	})
 
 	if err := validateRowsFor(m, rows); err != nil {
-		ui.Text(c, err.Error()).FontSize(12).TextColor(uikit.MethodColor("DELETE", p)).Padding(2, 8)
+		ui.Text(c, err.Error()).FontSize(uikit.UIFontSize(c, 12)).TextColor(uikit.MethodColor("DELETE", p)).Padding(2, 8)
 	}
 	if kind == kvQuery {
 		a.renderQueryURLPreview(c, t, tab)
@@ -614,7 +588,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	blank := row.isBlank()
-	r := ui.Row(c).Key(row.ID).Height(36).Gap(8).AlignItems(ui.Center).FillWidth().Padding(0, 8)
+	r := ui.Row(c).Key(row.ID).Label("kv-row:"+row.ID).Height(36).Gap(8).AlignItems(ui.Center).FillWidth().Padding(0, 8)
 	if r.Hovered() {
 		r.Background(p.Hover)
 	}
@@ -622,9 +596,9 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 		// Drag handle: only in the default table view (kvRow is never called in
 		// text mode), so autocomplete/text views never offer drag (per spec rule).
 		if blank {
-			ui.Box(c).Width(14)
+			ui.Box(c).Width(14).Shrink(0)
 		} else {
-			g := ui.Box(c).Width(14).Height(24).Center()
+			g := ui.Box(c).Width(14).Shrink(0).Height(24).Center()
 			g.Children(func() {
 				ui.Icon(c, uikit.IconMore).FontSize(12).TextColor(p.Faint)
 			})
@@ -634,7 +608,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.Dirty = true
 		}
 		keyPh, valPh := kvCellPlaceholders(m, blank)
-		keyEl := ui.Autocomplete(c, &row.Name, suggestionsFor(kind)).Width(200).Placeholder(keyPh)
+		keyEl := ui.Autocomplete(c, &row.Name, suggestionsFor(kind)).Width(200).Shrink(0).Placeholder(keyPh).Label("kv-key:" + row.ID)
 		if tab.kvFocusID == row.ID && !tab.kvFocusVal {
 			keyEl.Focus()
 			tab.kvFocusID = ""
@@ -651,7 +625,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.ensureTrailingBlank(kind)
 		}
 		vals := filterSuggestions(valueSuggestions(row.Name, kind), row.Value)
-		valEl := ui.Autocomplete(c, &row.Value, vals).Grow(1).Placeholder(valPh)
+		valEl := ui.Autocomplete(c, &row.Value, vals).Grow(1).MinWidth(0).Placeholder(valPh).Label("kv-value:" + row.ID)
 		if tab.kvFocusID == row.ID && tab.kvFocusVal {
 			valEl.Focus()
 			tab.kvFocusID = ""
@@ -669,8 +643,8 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 		// Enter in the value jumps to the next row's key (D8 keyboard flow).
 		valEl.OnShortcut(0, ui.KeyEnter, func() { tab.kvFocusNextRowKey(nextID) })
 		if blank {
-			ui.Box(c).Width(28)
-		} else if uikit.ActionCursor(ui.Button(c, "✕")).Clicked() {
+			ui.Box(c).Width(28).Shrink(0)
+		} else if uikit.ActionCursor(ui.Button(c, "✕")).Width(28).Height(28).Padding(0).Shrink(0).Label("kv-delete:" + row.ID).Clicked() {
 			tab.removeRow(kind, row.ID)
 			tab.ensureTrailingBlank(kind)
 			tab.Dirty = true

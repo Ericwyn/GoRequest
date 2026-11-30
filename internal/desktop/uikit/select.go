@@ -73,7 +73,7 @@ func Select(c *ui.Context, selected *string, options []string, iconFor SelectIco
 		Background(bg).BorderWidth(1).BorderColor(p.Hairline).
 		Justify(ui.SpaceBetween)
 	trigger.Children(func() {
-		ui.Text(c, *selected).FontSize(13).TextColor(textColor).SingleLine()
+		ui.Text(c, *selected).FontSize(UIFontSize(c, 13)).TextColor(textColor).SingleLine()
 		dropdownChevron(c, open, iconColor)
 	})
 
@@ -101,7 +101,7 @@ func Select(c *ui.Context, selected *string, options []string, iconFor SelectIco
 					}
 				}
 				ui.Icon(c, ic).FontSize(IconSizeDefault).TextColor(rowIcon)
-				ui.Text(c, option).FontSize(13).TextColor(rowText).SingleLine().Grow(1)
+				ui.Text(c, option).FontSize(UIFontSize(c, 13)).TextColor(rowText).SingleLine().Grow(1)
 				if option == *selected {
 					ui.Icon(c, IconCheck).FontSize(IconSizeDefault).TextColor(rowCheck)
 				} else {

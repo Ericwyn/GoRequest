@@ -118,14 +118,14 @@ func (a *App) b03CustomMethodModal(c *ui.Context, t *ui.Theme) {
 	bm := a.bodyMsg()
 	modal := ui.Modal(c, &st.open, func() {
 		ui.Column(c).Width(380).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, bm.CustomMethodTitle).Bold().FontSize(16)
-			ui.Text(c, bm.CustomMethodHint).FontSize(12).TextColor(t.TextMuted)
+			ui.Text(c, bm.CustomMethodTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+			ui.Text(c, bm.CustomMethodHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			inp := ui.TextInput(c, &st.draft).FillWidth().Font(a.codeFont()).Placeholder(bm.CustomMethodPlaceholder)
 			if inp.Submitted() {
 				a.submitCustomMethodDialog()
 			}
 			if st.errMsg != "" {
-				ui.Text(c, st.errMsg).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, st.errMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
@@ -206,7 +206,7 @@ func (a *App) renderQueryURLPreview(c *ui.Context, t *ui.Theme, tab *Tab) {
 	p := uikit.PaletteFor(t)
 	bm := a.bodyMsg()
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Padding(2, 8).FillWidth().Children(func() {
-		ui.Text(c, bm.ResolvedURLWithParamsLabel+":").FontSize(11).FontWeight(600).TextColor(p.Muted)
+		ui.Text(c, bm.ResolvedURLWithParamsLabel+":").FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(p.Muted)
 		ui.Text(c, full.ResolvedURL).Font(a.codeFont()).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
 	})
 }

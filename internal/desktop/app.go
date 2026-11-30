@@ -236,6 +236,7 @@ func (a *App) View(c *ui.Context) {
 	a.historyClearModal(c, t)
 	a.historyDetailModal(c, t)
 	a.formsModals(c, t)
+	a.autoHeadersModal(c, t)
 	a.transferModal(c, t)
 	a.b03CustomMethodModal(c, t)
 	a.InteropModals(c, t)

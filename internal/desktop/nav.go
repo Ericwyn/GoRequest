@@ -92,7 +92,7 @@ func (a *App) navHeader(c *ui.Context, p uikit.Palette) {
 		height = max(height, top+30)
 	}
 	ui.Column(c).Padding(top, right, bottom, left).Gap(1).Height(height).Justify(ui.Center).Children(func() {
-		ui.Text(c, "GoRequest").Bold().FontSize(17).TextColor(p.Text).SingleLine()
+		ui.Text(c, "GoRequest").Bold().FontSize(uikit.UIFontSize(c, 17)).TextColor(p.Text).SingleLine()
 		windowDragBrand(c, left)
 	})
 }
@@ -112,7 +112,7 @@ func (a *App) filterBox(c *ui.Context, p uikit.Palette, m *messages) {
 			}
 			in.OnShortcut(0, ui.KeyEscape, func() { a.filterQuery = "" })
 			if a.filtering() {
-				ui.Text(c, strconv.Itoa(a.matchCount())).FontSize(11).TextColor(p.Faint).SingleLine()
+				ui.Text(c, strconv.Itoa(a.matchCount())).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 			}
 		})
 	})

@@ -286,8 +286,8 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 			// One empty state only (§7/D9): icon + one line + shortcut hint.
 			ui.Column(c).Grow(1).Center().Gap(8).Children(func() {
 				ui.Icon(c, uikit.IconSend).FontSize(28).TextColor(p.Faint)
-				ui.Text(c, m.NoResponseHint).FontSize(13).TextColor(p.Muted)
-				ui.Text(c, m.SendShortcutHint).FontSize(12).TextColor(p.Faint)
+				ui.Text(c, m.NoResponseHint).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted)
+				ui.Text(c, m.SendShortcutHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
 			a.cookieJarModal(c, t, tab)
 			a.networkSettingsModal(c, t, tab)
@@ -421,12 +421,12 @@ func (a *App) responseFindBar(c *ui.Context, t *ui.Theme, tab *Tab) {
 				FontFeatures("tnum").TextColor(p.Faint)
 			if capped {
 				ui.Text(c, fmt.Sprintf(nm.SearchCappedNote, core.MaxResponseSearchMatches)).
-					FontSize(11).TextColor(p.Muted)
+					FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			}
 		} else {
 			tab.respFindIdx = 0
 			if tab.respFindQuery != "" {
-				ui.Text(c, m.FindNone).FontSize(11).TextColor(p.Faint)
+				ui.Text(c, m.FindNone).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 			}
 		}
 		if b := uikit.IconButton(c, p, uikit.IconClose, m.Cancel).Label(m.Cancel).Cursor(ui.CursorPointer); b.Clicked() {
@@ -498,18 +498,18 @@ func (a *App) responseStatus(c *ui.Context, tab *Tab, m *messages, p uikit.Palet
 	case tab.Sending && tab.sse != nil && tab.sse.opened:
 		// The stream is connected and events are arriving: show progress by
 		// event count instead of the generic sending label.
-		ui.Text(c, translate(sm.StreamingFmt, tab.sse.eventCount)).FontSize(12).TextColor(p.Info)
+		ui.Text(c, translate(sm.StreamingFmt, tab.sse.eventCount)).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Info)
 	case tab.Sending:
-		ui.Text(c, m.SendingLabel).FontSize(12).TextColor(p.Muted)
+		ui.Text(c, m.SendingLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 	case tab.RespErr != "":
 		if isCanceledErr(tab.RespErr) {
-			ui.Text(c, m.CanceledLabel).FontSize(12).TextColor(p.Muted)
+			ui.Text(c, m.CanceledLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		} else {
-			ui.Text(c, m.ErrorLabel).FontSize(12).TextColor(uikit.MethodColor("DELETE", p))
+			ui.Text(c, m.ErrorLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(uikit.MethodColor("DELETE", p))
 		}
 	case tab.Resp != nil:
 		uikit.StatusPill(c, p, tab.Resp.Status)
-		ui.Text(c, tab.Resp.Proto).FontSize(12).TextColor(p.Muted)
+		ui.Text(c, tab.Resp.Proto).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		// Duration and size roll to their new values (§6.4).
 		host := ui.Box(c).Width(0).Height(0)
 		durMs := host.AnimateTo("resp-dur", float32(tab.Resp.Duration.Microseconds())/1000.0, uikit.SpringNumber)
@@ -517,21 +517,21 @@ func (a *App) responseStatus(c *ui.Context, tab *Tab, m *messages, p uikit.Palet
 		ui.Textf(c, "%s · %s", formatDurationMs(float64(durMs)), formatByteSize(int64(sizeB))).
 			FontSize(12).FontFeatures("tnum").TextColor(p.Muted)
 		if summary := transferSizeSummary(tab.Resp, nm); summary != "" {
-			ui.Text(c, summary).FontSize(11).FontFeatures("tnum").TextColor(p.Muted)
+			ui.Text(c, summary).FontSize(uikit.UIFontSize(c, 11)).FontFeatures("tnum").TextColor(p.Muted)
 		}
 		if len(tab.Resp.Redirects) > 0 {
 			ui.Text(c, fmt.Sprintf(nm.RedirectsBadgeFmt, len(tab.Resp.Redirects))).
-				FontSize(11).FontFeatures("tnum").TextColor(p.Info)
+				FontSize(uikit.UIFontSize(c, 11)).FontFeatures("tnum").TextColor(p.Info)
 		}
 		if tab.Resp.Trace != nil && tab.Resp.Trace.TLSInsecureSkipVerify {
 			ui.Text(c, nm.TLSInsecureBadge).
-				FontSize(11).FontWeight(600).TextColor(uikit.MethodColor("DELETE", p))
+				FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(uikit.MethodColor("DELETE", p))
 		}
 		if tab.Resp.Truncated && tab.Resp.Stream == nil {
-			ui.Text(c, m.TruncatedNotice).FontSize(12).TextColor(uikit.MethodColor("POST", p))
+			ui.Text(c, m.TruncatedNotice).FontSize(uikit.UIFontSize(c, 12)).TextColor(uikit.MethodColor("POST", p))
 		}
 		if tab.Resp.Stream != nil {
-			ui.Text(c, streamPhaseText(sm, tab.Resp.Stream)).FontSize(11).
+			ui.Text(c, streamPhaseText(sm, tab.Resp.Stream)).FontSize(uikit.UIFontSize(c, 11)).
 				TextColor(streamPhaseColor(tab.Resp.Stream.Phase, p))
 		}
 	default:
@@ -599,7 +599,7 @@ func (a *App) responseStreamNotice(c *ui.Context, tab *Tab, p uikit.Palette) {
 		text, col = sm.Truncated, uikit.MethodColor("POST", p)
 	}
 	ui.Row(c).FillWidth().Padding(4, 10).Children(func() {
-		ui.Text(c, text).FontSize(11).TextColor(col)
+		ui.Text(c, text).FontSize(uikit.UIFontSize(c, 11)).TextColor(col)
 	})
 }
 
@@ -607,7 +607,7 @@ func (a *App) responseStreamNotice(c *ui.Context, tab *Tab, p uikit.Palette) {
 // dialog and never a red-tinted panel.
 func (a *App) responseError(c *ui.Context, t *ui.Theme, tab *Tab, m *messages, p uikit.Palette) {
 	ui.Column(c).Grow(1).FillWidth().Center().Gap(12).Children(func() {
-		ui.Text(c, tab.RespErr).FontSize(13).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
+		ui.Text(c, tab.RespErr).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
 		if b := uikit.PillButton(c, p, uikit.PillPrimary, m.Retry, uikit.IconRetry).Cursor(ui.CursorPointer); b.Clicked() {
 			a.send(tab)
 		}
@@ -627,7 +627,7 @@ func (a *App) responseBodyArea(c *ui.Context, t *ui.Theme, tab *Tab, m *messages
 			// Connected but the server has not pushed an event yet: say so
 			// instead of claiming the response body is empty.
 			ui.Column(c).Grow(1).Center().Children(func() {
-				ui.Text(c, a.sseMsg().Waiting).FontSize(12).TextColor(p.Muted)
+				ui.Text(c, a.sseMsg().Waiting).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			})
 			return
 		}
@@ -638,7 +638,7 @@ func (a *App) responseBodyArea(c *ui.Context, t *ui.Theme, tab *Tab, m *messages
 	}
 	if tab.Resp != nil && tab.Resp.BodySize > largeResponseThreshold {
 		ui.Row(c).Padding(4, 10).Children(func() {
-			ui.Text(c, m.LargeResponseNote).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, m.LargeResponseNote).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		})
 	} else if tab.Resp != nil && tab.RespRawIdx == 2 && responseBodyIsJSON(tab.Resp) {
 		a.responseJSONTreeView(c, t, tab, p)
@@ -664,18 +664,18 @@ func (a *App) responseBinaryView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.P
 
 	ui.Column(c).Grow(1).FillWidth().Padding(10, 12).Gap(8).Children(func() {
 		ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
-			ui.Text(c, nm.BinaryPayloadTitle).FontSize(13).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, nm.BinaryPayloadTitle).FontSize(uikit.UIFontSize(c, 13)).FontWeight(600).TextColor(p.Text)
 			ui.Box(c).Grow(1)
 			if uikit.PrimaryButton(c, nm.SaveBinaryBtn).Cursor(ui.CursorPointer).Clicked() {
 				a.saveResponse(tab)
 			}
 		})
 		ui.Text(c, fmt.Sprintf(nm.BinaryInfoFmt, mimeLabel, formatByteSize(res.BodySize), shaHex)).
-			FontSize(11).Font(a.codeFont()).FontFeatures("tnum").Selectable().TextColor(p.Muted)
+			FontSize(uikit.UIFontSize(c, 11)).Font(a.codeFont()).FontFeatures("tnum").Selectable().TextColor(p.Muted)
 		if hexDump != "" {
-			ui.Text(c, nm.BinaryPreviewLabel).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, nm.BinaryPreviewLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			ui.Scroll(c).Grow(1).FillWidth().BorderWidth(1).BorderColor(p.Hairline).Radius(6).Padding(6, 8).Children(func() {
-				ui.Text(c, hexDump).FontSize(11).Font(a.codeFont()).Selectable().TextColor(p.Text)
+				ui.Text(c, hexDump).FontSize(uikit.UIFontSize(c, 11)).Font(a.codeFont()).Selectable().TextColor(p.Text)
 			})
 		}
 	})
@@ -725,7 +725,7 @@ func (a *App) responseJSONTreeView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit
 			}
 			if ts.jsonTreeTrunc {
 				ui.Text(c, fmt.Sprintf(nm.TreeTruncatedNote, core.MaxJSONTreeNodes)).
-					FontSize(11).TextColor(uikit.MethodColor("POST", p))
+					FontSize(uikit.UIFontSize(c, 11)).TextColor(uikit.MethodColor("POST", p))
 			}
 		})
 
@@ -771,14 +771,14 @@ func (a *App) responseJSONTreeView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit
 						}
 
 						if n.Key != "" {
-							ui.Text(c, n.Key+":").FontSize(12).Font(a.codeFont()).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
+							ui.Text(c, n.Key+":").FontSize(uikit.UIFontSize(c, 12)).Font(a.codeFont()).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
 						}
 						valColor := jsonKindColor(n.Kind, p)
 						if row.Matched {
 							valColor = p.Focus
 						}
-						ui.Text(c, n.Value).FontSize(12).Font(a.codeFont()).SingleLine().Selectable().TextColor(valColor)
-						ui.Text(c, n.Path).FontSize(10).Font(a.codeFont()).SingleLine().TextColor(p.Faint)
+						ui.Text(c, n.Value).FontSize(uikit.UIFontSize(c, 12)).Font(a.codeFont()).SingleLine().Selectable().TextColor(valColor)
+						ui.Text(c, n.Path).FontSize(uikit.UIFontSize(c, 10)).Font(a.codeFont()).SingleLine().TextColor(p.Faint)
 						ui.Box(c).Grow(1)
 
 						if ui.Button(c, nm.CopyJSONPathBtn).Cursor(ui.CursorPointer).Clicked() {
@@ -867,19 +867,19 @@ func (a *App) responseHeaders(c *ui.Context, t *ui.Theme, res *core.ExecResult, 
 		return
 	}
 	ui.Row(c).Gap(12).Padding(4, 10).Children(func() {
-		ui.Text(c, m.Key).FontSize(12).FontWeight(600).Width(200).TextColor(p.Muted)
-		ui.Text(c, m.Value).FontSize(12).FontWeight(600).TextColor(p.Muted)
+		ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).Width(200).TextColor(p.Muted)
+		ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted)
 	})
 	ui.Scroll(c).Grow(1).FillWidth().Children(func() {
 		ui.Column(c).Gap(2).FillWidth().Children(func() {
 			for i, h := range rows {
 				ui.Row(c).Key(i).Gap(12).FillWidth().AlignItems(ui.Center).Children(func() {
-					ui.Text(c, h.Name).Width(200).FontSize(12).SingleLine().Selectable().TextColor(p.Text)
+					ui.Text(c, h.Name).Width(200).FontSize(uikit.UIFontSize(c, 12)).SingleLine().Selectable().TextColor(p.Text)
 					col := p.Text
 					if h.Sensitive {
 						col = p.Muted
 					}
-					ui.Text(c, h.Value).Grow(1).FontSize(12).Selectable().TextColor(col)
+					ui.Text(c, h.Value).Grow(1).FontSize(uikit.UIFontSize(c, 12)).Selectable().TextColor(col)
 				})
 			}
 		})

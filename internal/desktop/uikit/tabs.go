@@ -73,9 +73,9 @@ func tabSet(c *ui.Context, p Palette, selected *int, entries []TabEntry) (ui.Ele
 				if entry.Icon != nil {
 					ui.Icon(c, entry.Icon).FontSize(14).TextColor(col)
 				}
-				ui.Text(c, entry.Label).FontSize(13).FontWeight(weight).TextColor(col).SingleLine()
+				ui.Text(c, entry.Label).FontSize(UIFontSize(c, 13)).FontWeight(weight).TextColor(col).SingleLine()
 				if entry.Badge != "" {
-					ui.Text(c, entry.Badge).FontSize(11).TextColor(p.Faint).SingleLine()
+					ui.Text(c, entry.Badge).FontSize(UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 				}
 			})
 			b.Label(entry.Label)
@@ -191,9 +191,9 @@ func segmentSet(c *ui.Context, p Palette, selected *int, entries []TabEntry, sli
 				if entry.Icon != nil {
 					ui.Icon(c, entry.Icon).FontSize(14)
 				}
-				ui.Text(c, entry.Label).FontSize(13).FontWeight(weight).SingleLine()
+				ui.Text(c, entry.Label).FontSize(UIFontSize(c, 13)).FontWeight(weight).SingleLine()
 				if entry.Badge != "" {
-					ui.Text(c, entry.Badge).FontSize(11).TextColor(p.Faint).SingleLine()
+					ui.Text(c, entry.Badge).FontSize(UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 				}
 			})
 			s.Label(entry.Label)

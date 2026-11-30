@@ -92,7 +92,11 @@ func (a *App) folderMatch(n *core.CollectionEntry) bool {
 // nameSpans turns a label into rich-text spans, highlighting the matched filter
 // substring with an accent wash (§3).
 func (a *App) nameSpans(p uikit.Palette, text string, weight int, col ui.Color) []ui.Span {
-	base := ui.Span{Text: text, Size: 13, Weight: weight, Color: col}
+	size := float32(13)
+	if a != nil && a.mgr != nil {
+		size = float32(a.mgr.cfg.interfaceFontSize()) * 13 / uikit.DefaultUIFontSize()
+	}
+	base := ui.Span{Text: text, Size: size, Weight: weight, Color: col}
 	q := strings.TrimSpace(a.filterQuery)
 	if q == "" {
 		return []ui.Span{base}
@@ -107,16 +111,16 @@ func (a *App) nameSpans(p uikit.Palette, text string, weight int, col ui.Color) 
 		}
 		j += i
 		if j > i {
-			spans = append(spans, ui.Span{Text: text[i:j], Size: 13, Weight: weight, Color: col})
+			spans = append(spans, ui.Span{Text: text[i:j], Size: size, Weight: weight, Color: col})
 		}
 		spans = append(spans, ui.Span{
-			Text: text[j : j+len(q)], Size: 13, Weight: weight, Color: col,
+			Text: text[j : j+len(q)], Size: size, Weight: weight, Color: col,
 			Background: p.Selection, Radius: 2,
 		})
 		i = j + len(q)
 	}
 	if i < len(text) {
-		spans = append(spans, ui.Span{Text: text[i:], Size: 13, Weight: weight, Color: col})
+		spans = append(spans, ui.Span{Text: text[i:], Size: size, Weight: weight, Color: col})
 	}
 	if len(spans) == 0 {
 		return []ui.Span{base}
@@ -156,7 +160,7 @@ func (a *App) sectionHeader(c *ui.Context, p uikit.Palette, title, key string, a
 				rot = -90
 			}
 			chev.AnimatePose(ui.Pose{Rotate: rot}, ui.Snappy)
-			ui.Text(c, title).FontSize(11).FontWeight(600).TextColor(p.Muted).SingleLine()
+			ui.Text(c, title).FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(p.Muted).SingleLine()
 		})
 		b.Label("section:" + title)
 		if uikit.ActionCursor(b).Clicked() {
@@ -216,7 +220,7 @@ func (a *App) projectContents(c *ui.Context, t *ui.Theme) {
 				}
 			}
 			if !filtering && len(ps.project.Requests) == 0 {
-				ui.Text(c, m.NoRequests).FontSize(12).TextColor(p.Muted).Padding(2, 10)
+				ui.Text(c, m.NoRequests).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Padding(2, 10)
 			}
 		}
 
@@ -238,27 +242,35 @@ func (a *App) projectContents(c *ui.Context, t *ui.Theme) {
 				}
 			}
 			if !filtering && len(ps.project.Docs) == 0 {
-				ui.Text(c, m.NoDocuments).FontSize(12).TextColor(p.Muted).Padding(2, 10)
+				ui.Text(c, m.NoDocuments).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Padding(2, 10)
 			}
 		}
 
 		if filtering && reqShown+folderShown+docShown == 0 {
-			ui.Text(c, m.NoMatch).FontSize(12).TextColor(p.Faint).Padding(2, 10)
+			ui.Text(c, m.NoMatch).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint).Padding(2, 10)
 		}
 	})
 }
 
+func requestRowTooltip(e *core.RequestEntry) string {
+	if e == nil || e.Request == nil {
+		return ""
+	}
+	tip := e.Request.Name + "\n-------\n"
+	if e.Request.HTTP != nil {
+		return tip + e.Request.HTTP.Method + " " + e.Request.HTTP.URL
+	}
+	return tip + e.Request.ID
+}
+
 // requestRow draws one request as a row: hover/selection background, a
-// method-colored tag and the name (filter hits highlighted). The method and path
-// are shown in the tooltip so two same-named requests stay distinguishable.
+// method-colored tag and single-line name (filter hits highlighted). Hover
+// reveals the full name followed by a separator and the method/request URL.
 func (a *App) requestRow(c *ui.Context, t *ui.Theme, ps *projectState, e *core.RequestEntry, depth, order int) {
 	id := "req:" + e.Request.ID
 	sel := a.requestSelected(id)
 	p := uikit.PaletteFor(t)
-	tip := e.Request.ID
-	if e.Request.HTTP != nil {
-		tip = e.Request.HTTP.Method + " " + e.Request.HTTP.URL + "\n" + e.RelPath
-	}
+	tip := requestRowTooltip(e)
 	row := ui.Row(c).Key(id).FillWidth().AlignItems(ui.Center).Height(30).
 		Padding(0, float32(8+depth*14)).Transition(rowTransition(order)).Clip().Tooltip(tip).Label("tree-row:" + id).Role(ui.RoleTreeItem).Checked(sel)
 	if sel {
@@ -293,7 +305,7 @@ func (a *App) drawTreeLabel(c *ui.Context, p uikit.Palette, e *core.RequestEntry
 	}
 	if e.Request.HTTP != nil && e.Request.HTTP.Method != "" {
 		ui.Text(c, e.Request.HTTP.Method).Font("monospace").FontWeight(700).FontSize(11).
-			TextColor(uikit.MethodColor(e.Request.HTTP.Method, p)).Width(42).SingleLine()
+			TextColor(uikit.MethodColor(e.Request.HTTP.Method, p)).Width(42).Shrink(0).SingleLine()
 	}
 	a.treeRowLabel(c, selID, a.nameSpans(p, e.Request.Name, weight, col))
 }

@@ -110,6 +110,13 @@ func TestAutoHeadersShown(t *testing.T) {
 	tab.BodyText = "hello"
 	tt := ui.NewTester(a.View, 1100, 820)
 	tt.Frame()
+	if tt.HasText("Host") {
+		t.Fatal("automatic header rows should be collapsed")
+	}
+	if err := tt.Click("auto-headers-summary"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
 	for _, want := range []string{"Host", "Accept-Encoding", "Content-Length"} {
 		if !tt.HasText(want) {
 			t.Fatalf("auto header %q missing; texts=%v", want, tt.Texts())

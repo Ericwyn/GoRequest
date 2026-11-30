@@ -87,11 +87,12 @@ const (
 // variable resolution, auth and persistence paths stay identical; Method is
 // then only the "WS" display tag.
 type HTTPDef struct {
-	Method  string `yaml:"method"`
-	URL     string `yaml:"url"`
-	Query   []KV   `yaml:"query,omitempty"`
-	Headers []KV   `yaml:"headers,omitempty"`
-	Body    *Body  `yaml:"body,omitempty"`
+	Method              string   `yaml:"method"`
+	URL                 string   `yaml:"url"`
+	Query               []KV     `yaml:"query,omitempty"`
+	Headers             []KV     `yaml:"headers,omitempty"`
+	Body                *Body    `yaml:"body,omitempty"`
+	DisabledAutoHeaders []string `yaml:"disabledAutoHeaders,omitempty"`
 }
 
 // WSDef holds the WebSocket-specific options of a request with

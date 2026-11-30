@@ -88,8 +88,8 @@ func (w *welcomeState) view(c *ui.Context) {
 					ui.Image(c, logo).Size(48, 48)
 				}
 				ui.Column(c).Gap(6).Children(func() {
-					ui.Text(c, "GoRequest").FontSize(24).Bold().SingleLine()
-					ui.Text(c, m.WelcomeTagline).FontSize(12).TextColor(t.TextMuted).SingleLine()
+					ui.Text(c, "GoRequest").FontSize(uikit.UIFontSize(c, 24)).Bold().SingleLine()
+					ui.Text(c, m.WelcomeTagline).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).SingleLine()
 				})
 			})
 		})
@@ -116,7 +116,7 @@ func (w *welcomeState) view(c *ui.Context) {
 		// Recent projects: searchable, independently scrollable, with per-row
 		// open/pin/remove actions.
 		ui.Row(c).Padding(12, 24, 4, 24).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, m.RecentProjects).FontSize(11).Bold().TextColor(t.TextMuted).SingleLine()
+			ui.Text(c, m.RecentProjects).FontSize(uikit.UIFontSize(c, 11)).Bold().TextColor(t.TextMuted).SingleLine()
 			ui.Box(c).Grow(1)
 			in := ui.TextInput(c, &w.recentFilter).Width(220).Placeholder(m.RecentSearchPlaceholder)
 			in.OnShortcut(0, ui.KeyEscape, func() { w.recentFilter = "" })
@@ -129,7 +129,7 @@ func (w *welcomeState) view(c *ui.Context) {
 				if strings.TrimSpace(w.recentFilter) != "" {
 					empty = m.RecentNoMatch
 				}
-				ui.Text(c, empty).FontSize(12).TextColor(t.TextMuted).Padding(2, 8)
+				ui.Text(c, empty).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).Padding(2, 8)
 				return
 			}
 			for _, rp := range projects {
@@ -169,7 +169,7 @@ func (w *welcomeState) view(c *ui.Context) {
 		// Status feedback (open errors, outcomes).
 		if w.status != "" {
 			ui.Row(c).Padding(6, 24).Clip().BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-				ui.Text(c, w.status).FontSize(12).TextColor(t.TextMuted).SingleLine()
+				ui.Text(c, w.status).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).SingleLine()
 			})
 		}
 	})
@@ -282,12 +282,12 @@ func (w *welcomeState) newProjectModal(c *ui.Context, t *ui.Theme) {
 		winW, winH := c.Size()
 		width, height := newProjectGeometryFor(winW, winH)
 		ui.Column(c).Gap(12).Width(width).Height(height).Children(func() {
-			ui.Text(c, m.NewProjectTitle).FontSize(16).Bold().TextColor(p.Text).Shrink(0)
-			ui.Text(c, m.NewProjectHint).FontSize(12).TextColor(p.Muted).Shrink(0)
+			ui.Text(c, m.NewProjectTitle).FontSize(uikit.UIFontSize(c, 16)).Bold().TextColor(p.Text).Shrink(0)
+			ui.Text(c, m.NewProjectHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Shrink(0)
 
 			ui.Scroll(c).Grow(1).FillWidth().MinHeight(0).Children(func() {
 				ui.Column(c).Gap(12).FillWidth().Children(func() {
-					ui.Text(c, pm.ModeSection).FontSize(11).FontWeight(600).TextColor(p.Muted).SingleLine()
+					ui.Text(c, pm.ModeSection).FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(p.Muted).SingleLine()
 					ui.Row(c).Gap(10).FillWidth().AlignItems(ui.Stretch).Children(func() {
 						w.projectModeCard(c, p, newProjectIndependent, uikit.IconFolder,
 							pm.ModeIndependent, pm.ModeIndependentDesc)
@@ -297,13 +297,13 @@ func (w *welcomeState) newProjectModal(c *ui.Context, t *ui.Theme) {
 
 					w.newProjectFields(c, p, m, pm)
 					w.newProjectPathPreview(c, p, pm)
-					ui.Text(c, pm.KeyboardHint).FontSize(11).TextColor(p.Faint)
+					ui.Text(c, pm.KeyboardHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 
 					if w.newProjErr != "" {
-						ui.Text(c, w.newProjErr).FontSize(12).TextColor(t.Danger)
+						ui.Text(c, w.newProjErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 					}
 					if w.newProjOpenPath != "" {
-						ui.Text(c, pm.ProjectExistsHint).FontSize(11).TextColor(p.Muted)
+						ui.Text(c, pm.ProjectExistsHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 					}
 				})
 			})
@@ -353,12 +353,12 @@ func (w *welcomeState) projectModeCard(c *ui.Context, p uikit.Palette, mode newP
 				if icon != nil {
 					ui.Icon(c, icon).FontSize(18).TextColor(p.Text)
 				}
-				ui.Text(c, title).FontSize(13).FontWeight(600).TextColor(p.Text).SingleLine().Grow(1)
+				ui.Text(c, title).FontSize(uikit.UIFontSize(c, 13)).FontWeight(600).TextColor(p.Text).SingleLine().Grow(1)
 				if selected {
 					ui.Icon(c, uikit.IconCheck).FontSize(14).TextColor(p.Focus)
 				}
 			})
-			ui.Text(c, desc).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, desc).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		})
 	})
 	if card.Clicked() {
@@ -375,7 +375,7 @@ func (w *welcomeState) projectModeCard(c *ui.Context, p uikit.Palette, mode newP
 func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messages, pm *welcomeProjectMessages) {
 	if w.newProjMode == newProjectExisting {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, pm.ExistingLocationLabel).FontSize(12).TextColor(p.Muted).Width(88).Shrink(0)
+			ui.Text(c, pm.ExistingLocationLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(88).Shrink(0)
 			ui.TextInput(c, &w.newProjDir).Grow(1).SingleLine().Font("monospace")
 			if uikit.ActionCursor(ui.Button(c, m.Browse)).Clicked() {
 				w.mgr.pickDirectory(w.win, pm.ChooseExistingLocation, pm.ChooseExistingLocationMsg, func(path string) {
@@ -388,21 +388,21 @@ func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messa
 				})
 			}
 		})
-		ui.Text(c, pm.ExistingLocationHint).FontSize(11).TextColor(p.Faint)
+		ui.Text(c, pm.ExistingLocationHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 		if dir := strings.TrimSpace(w.newProjDir); dir != "" {
 			ui.Text(c, translate(pm.ExistingNameHint, filepath.Base(dir))).
-				FontSize(11).TextColor(p.Muted).SingleLine()
+				FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine()
 		}
 		return
 	}
 
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, m.NameLabel).FontSize(12).TextColor(p.Muted).Width(88).Shrink(0)
+		ui.Text(c, m.NameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(88).Shrink(0)
 		ui.TextInput(c, &w.newProjName).Grow(1).SingleLine().
 			Placeholder(m.ProjectNamePlaceholder).AutoFocus()
 	})
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, m.ProjectLocationLabel).FontSize(12).TextColor(p.Muted).Width(88).Shrink(0)
+		ui.Text(c, m.ProjectLocationLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(88).Shrink(0)
 		ui.TextInput(c, &w.newProjParent).Grow(1).SingleLine().Font("monospace")
 		if uikit.ActionCursor(ui.Button(c, m.Browse)).Clicked() {
 			w.mgr.pickDirectory(w.win, m.ChooseProjectLocation, m.ChooseProjectLocationMsg, func(path string) {
@@ -410,7 +410,7 @@ func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messa
 			})
 		}
 	})
-	ui.Text(c, m.NewProjectFolderHint).FontSize(11).TextColor(p.Faint)
+	ui.Text(c, m.NewProjectFolderHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 }
 
 // newProjectPathPreview shows exactly where .gorequest will be written. It is
@@ -420,7 +420,7 @@ func (w *welcomeState) newProjectPathPreview(c *ui.Context, p uikit.Palette, pm 
 	path := w.newProjectFinalPath(pm)
 	ui.Column(c).Gap(3).FillWidth().Padding(8, 10).Radius(8).
 		Background(p.Sidebar).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
-		ui.Text(c, pm.FinalPathLabel).FontSize(11).FontWeight(600).TextColor(p.Muted).SingleLine()
+		ui.Text(c, pm.FinalPathLabel).FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(p.Muted).SingleLine()
 		ui.Text(c, path).Font("monospace").FontSize(12).TextColor(p.Text).SingleLine().Tooltip(path)
 	})
 }

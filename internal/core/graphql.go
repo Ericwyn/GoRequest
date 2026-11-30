@@ -458,6 +458,7 @@ func deriveGraphQLHTTPRequest(req *Request, method string) *Request {
 	if req.HTTP != nil {
 		httpDef.Query = append([]KV(nil), req.HTTP.Query...)
 		httpDef.Headers = append([]KV(nil), req.HTTP.Headers...)
+		httpDef.DisabledAutoHeaders = append([]string(nil), req.HTTP.DisabledAutoHeaders...)
 	}
 	httpDef.Headers = setEnabledHeader(httpDef.Headers, "Accept", graphQLAccept)
 	if method == http.MethodPost {

@@ -217,6 +217,9 @@ func fillTabFromRequest(tab *Tab, entry *core.RequestEntry, p *core.Project) {
 	tab.Timeout = req.Timeout
 	tab.QueryRows = nil
 	tab.HeaderRows = nil
+	tab.DisabledAutoHeaders = nil
+	tab.autoHeadersOpen = false
+	tab.autoHeaderPreview = nil
 	tab.BodyIdx = 0
 	tab.BodyText = ""
 	if req.HTTP != nil {
@@ -224,6 +227,7 @@ func fillTabFromRequest(tab *Tab, entry *core.RequestEntry, p *core.Project) {
 		tab.URL = req.HTTP.URL
 		tab.QueryRows = rowsFromKV(req.HTTP.Query)
 		tab.HeaderRows = rowsFromKV(req.HTTP.Headers)
+		tab.DisabledAutoHeaders = append([]string(nil), req.HTTP.DisabledAutoHeaders...)
 		if req.HTTP.Body != nil {
 			tab.BodyIdx = indexOf(bodyTypes, req.HTTP.Body.Type)
 			tab.BodyText = core.BodyEditText(req.HTTP.Body)

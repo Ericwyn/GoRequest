@@ -51,11 +51,11 @@ func (a *App) workspaceHeader(c *ui.Context, t *ui.Theme, ps *projectState) {
 		// then the active tab's save control. The save control is drawn only
 		// while the active tab has unsaved changes, so it sits right of the
 		// environment selector and disappears once the save succeeds.
-		ui.Text(c, m.EnvLabel).FontSize(12).TextColor(p.Muted).SingleLine().Width(32).Shrink(0)
+		ui.Text(c, m.EnvLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine().Width(32).Shrink(0)
 		a.envMenu(c, ps)
 		a.saveControl(c, p, ps.activeTab())
 		if !ps.canEditEnv() {
-			ui.Text(c, m.SelectEnvHint).FontSize(11).TextColor(p.Faint).SingleLine().Shrink(0)
+			ui.Text(c, m.SelectEnvHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine().Shrink(0)
 		}
 		// Far right: the one new-entry drop-down. The icon-only trigger keeps
 		// the original menu, its keyboard model and its drawn popover; the
@@ -368,7 +368,7 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 			// resolved preview sit between the URL and the section tabs.
 			a.renderTimeoutBadge(c, t, tab)
 			if n := len(a.undefinedFor(tab)); n > 0 && !tab.Sending {
-				ui.Text(c, translate(m.UndefinedVars, n)).FontSize(12).
+				ui.Text(c, translate(m.UndefinedVars, n)).FontSize(uikit.UIFontSize(c, 12)).
 					TextColor(uikit.MethodColor("DELETE", p)).SingleLine()
 			}
 			if tab.Sending {
@@ -416,7 +416,7 @@ func (a *App) saveControl(c *ui.Context, p uikit.Palette, tab *Tab) {
 // emptyTabHint shows a centered faint line for a build tab with no content yet.
 func (a *App) emptyTabHint(c *ui.Context, p uikit.Palette, msg string) {
 	ui.Column(c).Grow(1).FillWidth().Center().Children(func() {
-		ui.Text(c, msg).FontSize(13).TextColor(p.Muted)
+		ui.Text(c, msg).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted)
 	})
 }
 

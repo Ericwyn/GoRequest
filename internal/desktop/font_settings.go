@@ -3,6 +3,7 @@ package desktop
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -63,6 +64,30 @@ func (f fontCatalog) choices(code bool, defaultLabel string) []string {
 		}
 	}
 	return out
+}
+
+var interfaceFontSizes = []int{11, 12, 13, 14, 15, 16, 18, 20}
+
+func (s *configStore) interfaceFontSize() int {
+	if s == nil || !slices.Contains(interfaceFontSizes, s.cfg.InterfaceFontSize) {
+		return int(uikit.DefaultUIFontSize())
+	}
+	return s.cfg.InterfaceFontSize
+}
+func (s *configStore) setInterfaceFontSize(size int) error {
+	if size != 0 && !slices.Contains(interfaceFontSizes, size) {
+		return fmt.Errorf("invalid interface font size: %d", size)
+	}
+	previous := s.cfg.InterfaceFontSize
+	s.cfg.InterfaceFontSize = size
+	if err := s.save(); err != nil {
+		s.cfg.InterfaceFontSize = previous
+		return err
+	}
+	if s.onFontsChanged != nil {
+		s.onFontsChanged()
+	}
+	return nil
 }
 
 func (s *configStore) interfaceFont() string {
@@ -150,7 +175,7 @@ func fontSettingsGroup(c *ui.Context, p uikit.Palette, cfg *configStore, setStat
 					label, key, requested, family = m.Code, "code-font-select", cfg.cfg.CodeFont, cfg.codeFont()
 				}
 				ui.Column(c).Key(key).FillWidth().Gap(4).Children(func() {
-					ui.Text(c, label).FontSize(12).TextColor(p.Muted)
+					ui.Text(c, label).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 					choice := requested
 					if choice == "" {
 						choice = m.Default
@@ -170,16 +195,51 @@ func fontSettingsGroup(c *ui.Context, p uikit.Palette, cfg *configStore, setStat
 						}
 					}
 					if requested != "" && catalog.resolve(requested, "") == "" {
-						ui.Text(c, fmt.Sprintf(m.Missing, requested)).FontSize(11).TextColor(p.Muted).FillWidth()
+						ui.Text(c, fmt.Sprintf(m.Missing, requested)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).FillWidth()
 					}
 					sample := m.SampleUI
 					if code {
 						sample = m.SampleCode
 					}
-					ui.Text(c, sample).Font(family).FontSize(13).SingleLine().FillWidth().Clip().Label(key + "-preview").TextColor(p.Text)
+					previewSize := float32(13)
+					if !code {
+						previewSize = uikit.UIFontSize(c, 13)
+					}
+					ui.Text(c, sample).Font(family).FontSize(previewSize).SingleLine().FillWidth().Clip().Label(key + "-preview").TextColor(p.Text)
 				})
 			}
-			ui.Text(c, m.Note).FontSize(11).TextColor(p.Muted).FillWidth()
+			sizeLabel := "界面字号"
+			hint := "仅调整界面文字，不改变整体缩放或代码字号"
+			if cfg.language() == langEnglish {
+				sizeLabel = "Interface font size"
+				hint = "Changes interface text only, independently of zoom and code font size"
+			}
+			ui.Column(c).FillWidth().Gap(4).Children(func() {
+				ui.Text(c, sizeLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+				options := []string{m.Default}
+				for _, size := range interfaceFontSizes {
+					options = append(options, strconv.Itoa(size)+" px")
+				}
+				choice := m.Default
+				if cfg.cfg.InterfaceFontSize != 0 {
+					choice = strconv.Itoa(cfg.interfaceFontSize()) + " px"
+				}
+				if uikit.Select(c, &choice, options, uikit.SameIcon(uikit.IconType)).Height(30).Width(140).Label("interface-font-size").Changed() {
+					size := 0
+					if choice != m.Default {
+						size, _ = strconv.Atoi(strings.TrimSuffix(choice, " px"))
+					}
+					if err := cfg.setInterfaceFontSize(size); err != nil {
+						if setStatus != nil {
+							setStatus(err.Error())
+						}
+					} else {
+						c.Invalidate()
+					}
+				}
+				ui.Text(c, hint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).FillWidth()
+			})
+			ui.Text(c, m.Note).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).FillWidth()
 		})
 	})
 }

@@ -24,7 +24,7 @@ func CompactSegmented(c *ui.Context, p Palette, selected *int, labels ...string)
 				face, ink = p.Hover, p.Text
 			}
 			segment.Background(face)
-			segment.Children(func() { ui.Text(c, label).FontSize(12).TextColor(ink).SingleLine() })
+			segment.Children(func() { ui.Text(c, label).FontSize(UIFontSize(c, 12)).TextColor(ink).SingleLine() })
 		}
 	})
 	return track

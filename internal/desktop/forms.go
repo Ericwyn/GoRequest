@@ -124,14 +124,14 @@ func (a *App) newRequestModal(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
 	ui.Modal(c, &a.newReqOpen, func() {
 		ui.Column(c).Width(360).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.NewRequestTitle).Bold().FontSize(16)
-			ui.Text(c, translate(m.TargetFolder, folderLabel(a.newReqFolder))).FontSize(12).TextColor(t.TextMuted)
-			ui.Text(c, m.NameLabel).FontSize(12).TextColor(t.TextMuted)
+			ui.Text(c, m.NewRequestTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+			ui.Text(c, translate(m.TargetFolder, folderLabel(a.newReqFolder))).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
+			ui.Text(c, m.NameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			if ui.TextInput(c, &a.newReqName).FillWidth().Placeholder(m.RequestNamePlaceholder).Submitted() {
 				a.submitNewRequest()
 			}
 			if a.formErr != "" {
-				ui.Text(c, a.formErr).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, a.formErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
@@ -152,16 +152,16 @@ func (a *App) newFolderModal(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
 	ui.Modal(c, &a.newFolderOpen, func() {
 		ui.Column(c).Width(360).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.NewFolderTitle).Bold().FontSize(16)
-			ui.Text(c, translate(m.ParentFolder, folderLabel(a.newFolderParent))).FontSize(12).TextColor(t.TextMuted)
-			ui.Text(c, m.NameLabel).FontSize(12).TextColor(t.TextMuted)
+			ui.Text(c, m.NewFolderTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+			ui.Text(c, translate(m.ParentFolder, folderLabel(a.newFolderParent))).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
+			ui.Text(c, m.NameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			in := folderNameInput(c, &a.newFolderName, m.FolderNamePlaceholder, m.FolderNamePlaceholder)
 			in.FillWidth().AutoFocus()
 			if folderNameSubmit(in, func() { a.newFolderOpen = false }) {
 				a.submitNewFolder()
 			}
 			if a.formErr != "" {
-				ui.Text(c, a.formErr).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, a.formErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
@@ -187,11 +187,11 @@ func (a *App) moveModal(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
 	ui.Modal(c, &a.moveOpen, func() {
 		ui.Column(c).Width(400).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.MoveTitle).Bold().FontSize(16)
-			ui.Text(c, m.MoveHint).FontSize(12).TextColor(t.TextMuted)
+			ui.Text(c, m.MoveTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+			ui.Text(c, m.MoveHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			uikit.ActionCursor(uikit.Select(c, &a.moveTarget, folderChoices(ps.project), uikit.SameIcon(uikit.IconFolder))).FillWidth()
 			if a.moveErr != "" {
-				ui.Text(c, a.moveErr).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, a.moveErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
@@ -224,10 +224,10 @@ func (a *App) closeModal(c *ui.Context, t *ui.Theme) {
 	msgs := a.msg()
 	m := ui.Modal(c, &a.closeModalOpen, func() {
 		ui.Column(c).Width(420).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, msgs.UnsavedChangesTitle).Bold().FontSize(16)
-			ui.Text(c, translate(msgs.UnsavedChangesMsg, f.dirty.Title)).FontSize(12).TextColor(t.TextMuted)
+			ui.Text(c, msgs.UnsavedChangesTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+			ui.Text(c, translate(msgs.UnsavedChangesMsg, f.dirty.Title)).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			if f.err != "" {
-				ui.Text(c, f.err).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, f.err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, msgs.Cancel)).Clicked() {

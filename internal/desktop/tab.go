@@ -21,11 +21,14 @@ type Tab struct {
 	Owner *projectState
 
 	// request editing state
-	Entry      *core.RequestEntry
-	Method     string
-	URL        string
-	QueryRows  []*KVRow
-	HeaderRows []*KVRow
+	Entry               *core.RequestEntry
+	Method              string
+	URL                 string
+	QueryRows           []*KVRow
+	HeaderRows          []*KVRow
+	DisabledAutoHeaders []string
+	autoHeadersOpen     bool
+	autoHeaderPreview   [][2]string
 	// KV batch-edit state (key:value text mode & raw query mode) per section.
 	queryText       bool
 	queryRawEncoded bool
@@ -159,10 +162,11 @@ func requestFromTab(tab *Tab) (*core.Request, error) {
 		// auth) but never carry an HTTP body or method. Protocol + ws options are
 		// the only protocol-specific data written to disk.
 		httpDef := &core.HTTPDef{
-			Method:  core.WebSocketMethod,
-			URL:     tab.URL,
-			Query:   query,
-			Headers: headers,
+			Method:              core.WebSocketMethod,
+			URL:                 tab.URL,
+			Query:               query,
+			Headers:             headers,
+			DisabledAutoHeaders: append([]string(nil), tab.DisabledAutoHeaders...),
 		}
 		base.Protocol = core.ProtocolWebSocket
 		base.HTTP = httpDef
@@ -176,10 +180,11 @@ func requestFromTab(tab *Tab) (*core.Request, error) {
 		// variables live only in the graphql block. http.body is never written,
 		// so the document cannot be duplicated or flattened by the Body editor.
 		httpDef := &core.HTTPDef{
-			Method:  tab.gqlMethod(),
-			URL:     tab.URL,
-			Query:   query,
-			Headers: headers,
+			Method:              tab.gqlMethod(),
+			URL:                 tab.URL,
+			Query:               query,
+			Headers:             headers,
+			DisabledAutoHeaders: append([]string(nil), tab.DisabledAutoHeaders...),
 		}
 		base.Protocol = core.ProtocolGraphQL
 		base.HTTP = httpDef
@@ -190,10 +195,11 @@ func requestFromTab(tab *Tab) (*core.Request, error) {
 		return &base, nil
 	}
 	httpDef := &core.HTTPDef{
-		Method:  tab.Method,
-		URL:     tab.URL,
-		Query:   query,
-		Headers: headers,
+		Method:              tab.Method,
+		URL:                 tab.URL,
+		Query:               query,
+		Headers:             headers,
+		DisabledAutoHeaders: append([]string(nil), tab.DisabledAutoHeaders...),
 	}
 	body, err := bodyFromTab(tab)
 	if err != nil {

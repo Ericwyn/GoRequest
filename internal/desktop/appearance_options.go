@@ -68,7 +68,7 @@ func appearanceExtraSettings(c *ui.Context, p uikit.Palette, m *messages, cfg *c
 					}
 				}
 			}
-			ui.Text(c, m.InterfaceScaleHint).FontSize(12).TextColor(p.Muted).FillWidth()
+			ui.Text(c, m.InterfaceScaleHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).FillWidth()
 		})
 	})
 	settingsGroup(c, p, m.SeparateTitleBarLabel, func() {
@@ -78,9 +78,9 @@ func appearanceExtraSettings(c *ui.Context, p uikit.Palette, m *messages, cfg *c
 				if uikit.Switch(c, &enabled).Label(m.SeparateTitleBarToggle).Changed() {
 					cfg.setSeparateTitleBar(enabled)
 				}
-				ui.Text(c, m.SeparateTitleBarToggle).FontSize(13).TextColor(p.Text).Grow(1)
+				ui.Text(c, m.SeparateTitleBarToggle).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Text).Grow(1)
 			})
-			ui.Text(c, m.SeparateTitleBarHint).FontSize(12).TextColor(p.Muted).FillWidth()
+			ui.Text(c, m.SeparateTitleBarHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).FillWidth()
 		})
 	})
 }

@@ -139,9 +139,9 @@ func TabItemWithActions(c *ui.Context, p Palette, key any, s TabSpec, closeLabel
 				ui.Text(c, s.Method).Font("monospace").FontWeight(700).FontSize(11).
 					TextColor(color).Width(38).SingleLine()
 			}
-			ui.Text(c, s.Title).FontSize(13).TextColor(titleColor).Grow(1).SingleLine()
+			ui.Text(c, s.Title).FontSize(UIFontSize(c, 13)).TextColor(titleColor).Grow(1).SingleLine()
 			if s.Badge != "" {
-				ui.Text(c, s.Badge).FontSize(11).TextColor(p.Faint).SingleLine()
+				ui.Text(c, s.Badge).FontSize(UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 			}
 		})
 		act.Label(label)

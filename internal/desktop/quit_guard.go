@@ -104,46 +104,47 @@ type wsDraftSnap struct {
 }
 
 type tabDraftSnapshot struct {
-	Kind            string           `json:"kind"`
-	Title           string           `json:"title"`
-	Baseline        string           `json:"baseline"`
-	Method          string           `json:"method"`
-	URL             string           `json:"url"`
-	QueryRows       []kvRowSnap      `json:"queryRows,omitempty"`
-	HeaderRows      []kvRowSnap      `json:"headerRows,omitempty"`
-	QueryText       bool             `json:"queryText"`
-	QueryRawEncoded bool             `json:"queryRawEncoded"`
-	QueryRaw        string           `json:"queryRaw"`
-	HeaderText      bool             `json:"headerText"`
-	HeaderRaw       string           `json:"headerRaw"`
-	KVErr           string           `json:"kvErr"`
-	BodyIdx         int              `json:"bodyIdx"`
-	BodyText        string           `json:"bodyText"`
-	BodyEditor      string           `json:"bodyEditor,omitempty"`
-	BodyState       *bodyStateSnap   `json:"bodyState,omitempty"`
-	AuthMode        string           `json:"authMode"`
-	AuthIdx         int              `json:"authIdx"`
-	AuthRefID       string           `json:"authRefId"`
-	AuthToken       string           `json:"authToken"`
-	AuthUser        string           `json:"authUser"`
-	AuthPass        string           `json:"authPass"`
-	AuthKeyName     string           `json:"authKeyName"`
-	AuthKeyIn       string           `json:"authKeyIn"`
-	AuthKeyInIdx    int              `json:"authKeyInIdx"`
-	AuthKeyValue    string           `json:"authKeyValue"`
-	AuthInlineVer   int              `json:"authInlineVer"`
-	AuthInlineID    string           `json:"authInlineId"`
-	AuthKeyInOmit   bool             `json:"authKeyInOmit"`
-	AuthPassthrough *core.AuthRef    `json:"authPassthrough,omitempty"`
-	Timeout         string           `json:"timeout"`
-	DocRel          string           `json:"docRel"`
-	DocBuffer       string           `json:"docBuffer,omitempty"`
-	WS              *wsDraftSnap     `json:"ws,omitempty"`
-	GraphQL         *core.GraphQLDef `json:"graphql,omitempty"`
-	SavedReq        *core.Request    `json:"savedReq,omitempty"`
-	SaveErr         string           `json:"saveErr,omitempty"`
-	FallbackReq     *core.Request    `json:"fallbackReq,omitempty"`
-	EditedYAML      string           `json:"editedYAML,omitempty"`
+	Kind                string           `json:"kind"`
+	Title               string           `json:"title"`
+	Baseline            string           `json:"baseline"`
+	Method              string           `json:"method"`
+	URL                 string           `json:"url"`
+	QueryRows           []kvRowSnap      `json:"queryRows,omitempty"`
+	DisabledAutoHeaders []string         `json:"disabledAutoHeaders,omitempty"`
+	HeaderRows          []kvRowSnap      `json:"headerRows,omitempty"`
+	QueryText           bool             `json:"queryText"`
+	QueryRawEncoded     bool             `json:"queryRawEncoded"`
+	QueryRaw            string           `json:"queryRaw"`
+	HeaderText          bool             `json:"headerText"`
+	HeaderRaw           string           `json:"headerRaw"`
+	KVErr               string           `json:"kvErr"`
+	BodyIdx             int              `json:"bodyIdx"`
+	BodyText            string           `json:"bodyText"`
+	BodyEditor          string           `json:"bodyEditor,omitempty"`
+	BodyState           *bodyStateSnap   `json:"bodyState,omitempty"`
+	AuthMode            string           `json:"authMode"`
+	AuthIdx             int              `json:"authIdx"`
+	AuthRefID           string           `json:"authRefId"`
+	AuthToken           string           `json:"authToken"`
+	AuthUser            string           `json:"authUser"`
+	AuthPass            string           `json:"authPass"`
+	AuthKeyName         string           `json:"authKeyName"`
+	AuthKeyIn           string           `json:"authKeyIn"`
+	AuthKeyInIdx        int              `json:"authKeyInIdx"`
+	AuthKeyValue        string           `json:"authKeyValue"`
+	AuthInlineVer       int              `json:"authInlineVer"`
+	AuthInlineID        string           `json:"authInlineId"`
+	AuthKeyInOmit       bool             `json:"authKeyInOmit"`
+	AuthPassthrough     *core.AuthRef    `json:"authPassthrough,omitempty"`
+	Timeout             string           `json:"timeout"`
+	DocRel              string           `json:"docRel"`
+	DocBuffer           string           `json:"docBuffer,omitempty"`
+	WS                  *wsDraftSnap     `json:"ws,omitempty"`
+	GraphQL             *core.GraphQLDef `json:"graphql,omitempty"`
+	SavedReq            *core.Request    `json:"savedReq,omitempty"`
+	SaveErr             string           `json:"saveErr,omitempty"`
+	FallbackReq         *core.Request    `json:"fallbackReq,omitempty"`
+	EditedYAML          string           `json:"editedYAML,omitempty"`
 }
 
 type envVarRowSnap struct {
@@ -265,39 +266,40 @@ func tabDraftFingerprint(ps *projectState, tab *Tab) string {
 		}
 	}
 	snap := tabDraftSnapshot{
-		Kind:            tab.Kind,
-		Title:           tab.Title,
-		Baseline:        tab.Baseline,
-		Method:          tab.Method,
-		URL:             tab.URL,
-		QueryText:       tab.queryText,
-		QueryRawEncoded: tab.queryRawEncoded,
-		QueryRaw:        tab.queryRaw,
-		HeaderText:      tab.headerText,
-		HeaderRaw:       tab.headerRaw,
-		KVErr:           tab.kvErr,
-		BodyIdx:         tab.BodyIdx,
-		BodyText:        tab.BodyText,
-		AuthMode:        tab.AuthMode,
-		AuthIdx:         tab.AuthIdx,
-		AuthRefID:       tab.AuthRefID,
-		AuthToken:       tab.AuthToken,
-		AuthUser:        tab.AuthUser,
-		AuthPass:        tab.AuthPass,
-		AuthKeyName:     tab.AuthKeyName,
-		AuthKeyIn:       tab.AuthKeyIn,
-		AuthKeyInIdx:    tab.AuthKeyInIdx,
-		AuthKeyValue:    tab.AuthKeyValue,
-		AuthInlineVer:   tab.authInlineVer,
-		AuthInlineID:    tab.authInlineID,
-		AuthKeyInOmit:   tab.authKeyInOmitted,
-		AuthPassthrough: core.CloneAuthRef(tab.authPassthrough),
-		Timeout:         tab.Timeout,
-		DocRel:          tab.DocRel,
-		SavedReq:        savedReq,
-		SaveErr:         saveErr,
-		FallbackReq:     fallbackReq,
-		EditedYAML:      editedYAML,
+		Kind:                tab.Kind,
+		Title:               tab.Title,
+		Baseline:            tab.Baseline,
+		Method:              tab.Method,
+		URL:                 tab.URL,
+		QueryText:           tab.queryText,
+		QueryRawEncoded:     tab.queryRawEncoded,
+		QueryRaw:            tab.queryRaw,
+		HeaderText:          tab.headerText,
+		HeaderRaw:           tab.headerRaw,
+		DisabledAutoHeaders: append([]string(nil), tab.DisabledAutoHeaders...),
+		KVErr:               tab.kvErr,
+		BodyIdx:             tab.BodyIdx,
+		BodyText:            tab.BodyText,
+		AuthMode:            tab.AuthMode,
+		AuthIdx:             tab.AuthIdx,
+		AuthRefID:           tab.AuthRefID,
+		AuthToken:           tab.AuthToken,
+		AuthUser:            tab.AuthUser,
+		AuthPass:            tab.AuthPass,
+		AuthKeyName:         tab.AuthKeyName,
+		AuthKeyIn:           tab.AuthKeyIn,
+		AuthKeyInIdx:        tab.AuthKeyInIdx,
+		AuthKeyValue:        tab.AuthKeyValue,
+		AuthInlineVer:       tab.authInlineVer,
+		AuthInlineID:        tab.authInlineID,
+		AuthKeyInOmit:       tab.authKeyInOmitted,
+		AuthPassthrough:     core.CloneAuthRef(tab.authPassthrough),
+		Timeout:             tab.Timeout,
+		DocRel:              tab.DocRel,
+		SavedReq:            savedReq,
+		SaveErr:             saveErr,
+		FallbackReq:         fallbackReq,
+		EditedYAML:          editedYAML,
 	}
 	for _, r := range tab.QueryRows {
 		if r != nil {

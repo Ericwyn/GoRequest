@@ -30,12 +30,13 @@ const DefaultMaxBody int64 = 32 << 20
 // separates variable/auth resolution (which can fail as a config error before
 // any network call) from execution.
 type Plan struct {
-	Method  string
-	URL     string
-	Headers [][2]string
-	Query   [][2]string
-	Body    []byte
-	Timeout time.Duration
+	Method              string
+	URL                 string
+	Headers             [][2]string
+	DisabledAutoHeaders []string
+	Query               [][2]string
+	Body                []byte
+	Timeout             time.Duration
 	// TimeoutExplicit reports that Timeout came from the request or device
 	// configuration rather than the built-in default. Streaming responses use it
 	// to keep the default deadline from cutting a healthy SSE connection while
@@ -250,9 +251,7 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 	// explicit Accept-Encoding header and auto-decompression is enabled.
 	wireHeaders := make([][2]string, len(currentHeaders))
 	copy(wireHeaders, currentHeaders)
-	if !opts.DisableAutoDecompress && !hasHeaderKey(wireHeaders, "Accept-Encoding") {
-		wireHeaders = append(wireHeaders, [2]string{"Accept-Encoding", "gzip, deflate"})
-	}
+	wireHeaders = addAutomaticEncoding(wireHeaders, plan.DisabledAutoHeaders, !opts.DisableAutoDecompress)
 
 	tc, clientTrace := newTraceCollector()
 	traceCtx := httptrace.WithClientTrace(ctx, clientTrace)
@@ -272,6 +271,9 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 		}
 	}
 	applyHeadersToHTTPRequest(req, wireHeaders)
+	if err := applyAutomaticHeaderPolicy(req, plan.DisabledAutoHeaders); err != nil {
+		return nil, redactErr(err)
+	}
 
 	var (
 		execClient http.Client
@@ -281,6 +283,18 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 
 	if opts.Client != nil {
 		execClient = *opts.Client
+		if AutoHeaderDisabled(plan.DisabledAutoHeaders, "Accept-Encoding") {
+			transport := execClient.Transport
+			if transport == nil {
+				transport = http.DefaultTransport
+			}
+			if tr, ok := transport.(*http.Transport); ok {
+				clone := tr.Clone()
+				clone.DisableCompression = true
+				execClient.Transport = clone
+				defer clone.CloseIdleConnections()
+			}
+		}
 		// Still validate TLS policy / cert config if caller explicitly provided TLS options.
 		if opts.TLS.InsecureSkipVerify || opts.TLS.CustomCARef != "" || len(opts.TLS.CustomCAPEM) > 0 ||
 			opts.TLS.ClientCertRef != "" || opts.TLS.ClientKeyRef != "" ||
@@ -414,9 +428,7 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 
 		// Rebuild request headers for the redirect target.
 		hopHeaders := MergeHeadersWithCookies(activeLogicalHeaders, nextReq.URL, opts.CookieJar, opts.DisableCookies)
-		if !opts.DisableAutoDecompress && !hasHeaderKey(hopHeaders, "Accept-Encoding") {
-			hopHeaders = append(hopHeaders, [2]string{"Accept-Encoding", "gzip, deflate"})
-		}
+		hopHeaders = addAutomaticEncoding(hopHeaders, plan.DisabledAutoHeaders, !opts.DisableAutoDecompress)
 		// Preserve Content-Type/Content-Length only when the redirect preserves the body (307/308).
 		if nextReq.Body == nil {
 			cleaned := make([][2]string, 0, len(hopHeaders))
@@ -429,6 +441,9 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 			hopHeaders = cleaned
 		}
 		applyHeadersToHTTPRequest(nextReq, hopHeaders)
+		if err := applyAutomaticHeaderPolicy(nextReq, plan.DisabledAutoHeaders); err != nil {
+			return err
+		}
 
 		redirects = append(redirects, RedirectHop{
 			Hop:                 len(via),

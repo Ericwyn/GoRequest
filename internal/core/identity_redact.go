@@ -216,11 +216,12 @@ func (r *Redactor) SanitizePlan(plan *Plan) *Plan {
 	}
 
 	cp := &Plan{
-		Method:          plan.Method,
-		URL:             red.sanitizeURL(plan.URL),
-		Timeout:         plan.Timeout,
-		TimeoutExplicit: plan.TimeoutExplicit,
-		HasBody:         plan.HasBody,
+		Method:              plan.Method,
+		URL:                 red.sanitizeURL(plan.URL),
+		Timeout:             plan.Timeout,
+		TimeoutExplicit:     plan.TimeoutExplicit,
+		HasBody:             plan.HasBody,
+		DisabledAutoHeaders: append([]string(nil), plan.DisabledAutoHeaders...),
 	}
 	if len(plan.Headers) > 0 {
 		cp.Headers = make([][2]string, len(plan.Headers))
@@ -409,6 +410,9 @@ func BuildTrackedPlanWithOptions(ctx context.Context, req *Request, vars map[str
 	if req == nil || req.HTTP == nil {
 		return nil, red, configErrorf("request has no http definition")
 	}
+	if err := ValidateDisabledAutoHeaders(req.HTTP.DisabledAutoHeaders); err != nil {
+		return nil, red, err
+	}
 	// GraphQL requests derive an HTTP plan so URL/header/auth resolution and
 	// secret tracking stay on this one path. The derived request is protocol
 	// http, so this branch cannot recurse. Automation paths must opt in
@@ -534,14 +538,15 @@ func BuildTrackedPlanWithOptions(ctx context.Context, req *Request, vars map[str
 	}
 
 	return &Plan{
-		Method:          method,
-		URL:             rawURL,
-		Headers:         headers,
-		Query:           query,
-		Body:            encoded.Bytes,
-		Timeout:         timeout,
-		TimeoutExplicit: timeoutExplicit,
-		HasBody:         encoded.HasBody,
+		Method:              method,
+		URL:                 rawURL,
+		Headers:             headers,
+		DisabledAutoHeaders: append([]string(nil), req.HTTP.DisabledAutoHeaders...),
+		Query:               query,
+		Body:                encoded.Bytes,
+		Timeout:             timeout,
+		TimeoutExplicit:     timeoutExplicit,
+		HasBody:             encoded.HasBody,
 	}, red, nil
 }
 

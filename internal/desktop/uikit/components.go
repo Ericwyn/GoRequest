@@ -100,7 +100,7 @@ func pillButton(c *ui.Context, p Palette, style PillStyle, label string, ic *ui.
 	if ic != nil {
 		ui.Icon(c, ic).FontSize(14).TextColor(fg)
 	}
-	ui.Text(c, label).FontSize(14).FontWeight(600).TextColor(fg).SingleLine()
+	ui.Text(c, label).FontSize(UIFontSize(c, 14)).FontWeight(600).TextColor(fg).SingleLine()
 	return e
 }
 
@@ -238,7 +238,7 @@ func NoticeColors(p Palette, tone NoticeTone) (fg, bg, border ui.Color) {
 // foreground color of tone.
 func HintText(c *ui.Context, p Palette, tone NoticeTone, text string) ui.Element {
 	fg, _, _ := NoticeColors(p, tone)
-	return ui.Text(c, text).FontSize(12).TextColor(fg)
+	return ui.Text(c, text).FontSize(UIFontSize(c, 12)).TextColor(fg)
 }
 
 // NoticeBanner renders a bordered semantic notice block (fill + border + text).
@@ -247,7 +247,7 @@ func NoticeBanner(c *ui.Context, p Palette, tone NoticeTone, text string) ui.Ele
 	box := ui.Row(c).FillWidth().Padding(8, 10).Gap(8).Radius(6).
 		AlignItems(ui.Center).Background(bg).BorderWidth(1).BorderColor(border)
 	box.Children(func() {
-		ui.Text(c, text).FontSize(12).TextColor(fg).Grow(1)
+		ui.Text(c, text).FontSize(UIFontSize(c, 12)).TextColor(fg).Grow(1)
 	})
 	return box
 }

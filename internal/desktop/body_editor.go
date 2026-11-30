@@ -181,7 +181,7 @@ func (a *App) renderBodyEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 
 	if len(bs.unknownKeys) > 0 {
 		ui.Text(c, fmt.Sprintf(bm.UnknownFieldsWarning, strings.Join(bs.unknownKeys, ", "))).
-			FontSize(11).TextColor(uikit.MethodColor("POST", p)).Padding(2, 6)
+			FontSize(uikit.UIFontSize(c, 11)).TextColor(uikit.MethodColor("POST", p)).Padding(2, 6)
 	}
 
 	kind := bs.currentKind()
@@ -211,7 +211,7 @@ func (a *App) bodyConfigurationBar(c *ui.Context, p uikit.Palette, tab *Tab, bs 
 	labels := []string{bm.ModeNone, bm.ModeJSON, bm.ModeXML, bm.ModeText, bm.ModeURLEncoded, bm.ModeMultipart, bm.ModeBinary}
 	ui.Row(c).Wrap().FillWidth().Gap(12).AlignItems(ui.Center).Padding(0, 0, 4, 0).Label("body-configuration").Children(func() {
 		ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Label("body-type-group").Children(func() {
-			ui.Text(c, m.BodyType).FontSize(12).TextColor(p.Muted).SingleLine()
+			ui.Text(c, m.BodyType).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
 			selected := labels[uiBodyModeIndex(bs.currentKind())]
 			if uikit.Select(c, &selected, labels, nil).Width(160).Height(28).Radius(6).Label("body-type-select").Changed() {
 				if index := slices.Index(labels, selected); index >= 0 && index != bs.modeIdx {
@@ -225,7 +225,7 @@ func (a *App) bodyConfigurationBar(c *ui.Context, p uikit.Palette, tab *Tab, bs 
 		kind := bs.currentKind()
 		if kind == core.BodyJSON || kind == core.BodyXML || kind == core.BodyText || kind == core.BodyBinary {
 			ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Label("body-source-group").Children(func() {
-				ui.Text(c, bm.SourceLabel).FontSize(12).TextColor(p.Muted).SingleLine()
+				ui.Text(c, bm.SourceLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
 				source := &bs.textSource
 				choices := []string{bm.SourceInline, bm.SourceProjectFile, bm.SourceLocalFile}
 				if kind == core.BodyBinary {
@@ -249,11 +249,11 @@ func (a *App) renderUnsupportedBodyCard(c *ui.Context, p uikit.Palette, danger u
 	}
 	ui.Column(c).Grow(1).FillWidth().Gap(8).Padding(12).Radius(10).
 		BorderWidth(1).BorderColor(danger).Children(func() {
-		ui.Text(c, fmt.Sprintf(bm.UnsupportedBodyTitle, rawLabel)).FontSize(13).FontWeight(600).TextColor(danger)
+		ui.Text(c, fmt.Sprintf(bm.UnsupportedBodyTitle, rawLabel)).FontSize(uikit.UIFontSize(c, 13)).FontWeight(600).TextColor(danger)
 		if bs.loadErr != "" {
-			ui.Text(c, bs.loadErr).FontSize(12).TextColor(danger)
+			ui.Text(c, bs.loadErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(danger)
 		}
-		ui.Text(c, bm.UnsupportedBodyHint).FontSize(12).TextColor(p.Muted)
+		ui.Text(c, bm.UnsupportedBodyHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
 		preview := core.BodyPreviewYAML(bs.origBody)
 		if preview != "" {
@@ -316,7 +316,7 @@ func (a *App) renderProjectFileControl(c *ui.Context, p uikit.Palette, bm *bodyM
 	opts := filterSuggestions(projectFilesSuggestions(a.projectOf(tab)), *relPtr)
 	ui.Column(c).Gap(8).FillWidth().Padding(8).Radius(10).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-			ui.Text(c, bm.ProjectFileLabel).FontSize(12).TextColor(p.Muted).Width(110)
+			ui.Text(c, bm.ProjectFileLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(110)
 			if ui.Autocomplete(c, relPtr, opts).Grow(1).Font(a.codeFont()).Placeholder(bm.ProjectFilePlaceholder).Changed() {
 				bs.markMutated(tab)
 			}
@@ -326,7 +326,7 @@ func (a *App) renderProjectFileControl(c *ui.Context, p uikit.Palette, bm *bodyM
 			if isErr {
 				col = danger
 			}
-			ui.Text(c, status).FontSize(11).TextColor(col)
+			ui.Text(c, status).FontSize(uikit.UIFontSize(c, 11)).TextColor(col)
 		}
 	})
 }
@@ -346,7 +346,7 @@ func (a *App) renderLocalFileControl(c *ui.Context, p uikit.Palette, bm *bodyMes
 
 	ui.Column(c).Gap(8).FillWidth().Padding(8).Radius(10).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-			ui.Text(c, bm.LocalSlotLabel).FontSize(12).TextColor(p.Muted).Width(110)
+			ui.Text(c, bm.LocalSlotLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(110)
 			if ui.TextInput(c, slotPtr).Grow(1).Font(a.codeFont()).Placeholder(bm.LocalSlotPlaceholder).Changed() {
 				bs.markMutated(tab)
 				slot := strings.TrimSpace(*slotPtr)
@@ -358,7 +358,7 @@ func (a *App) renderLocalFileControl(c *ui.Context, p uikit.Palette, bm *bodyMes
 			}
 		})
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-			ui.Text(c, bm.LocalPathLabel).FontSize(12).TextColor(p.Muted).Width(110)
+			ui.Text(c, bm.LocalPathLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(110)
 			if ui.TextInput(c, pathPtr).Grow(1).Font(a.codeFont()).Placeholder(bm.LocalPathPlaceholder).Changed() {
 				slot := strings.TrimSpace(*slotPtr)
 				if slot == "" && strings.TrimSpace(*pathPtr) != "" {
@@ -389,13 +389,13 @@ func (a *App) renderLocalFileControl(c *ui.Context, p uikit.Palette, bm *bodyMes
 				}
 			}
 		})
-		ui.Text(c, bm.LocalIsolationHint).FontSize(11).TextColor(p.Muted)
+		ui.Text(c, bm.LocalIsolationHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		if status, isErr := a.localFileStatus(tab, *slotPtr); status != "" {
 			col := p.Muted
 			if isErr {
 				col = danger
 			}
-			ui.Text(c, status).FontSize(11).TextColor(col)
+			ui.Text(c, status).FontSize(uikit.UIFontSize(c, 11)).TextColor(col)
 		}
 	})
 }
@@ -407,9 +407,9 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).FillWidth().Children(func() {
 		if bs.formViewMode == 0 {
 			ui.Box(c).Width(28)
-			ui.Text(c, m.Key).FontSize(12).FontWeight(600).TextColor(p.Muted).Width(180)
-			ui.Text(c, m.Value).FontSize(12).FontWeight(600).TextColor(p.Muted).Grow(1)
-			ui.Text(c, bm.PreEncodedFlag).FontSize(12).FontWeight(600).TextColor(p.Muted).Width(100)
+			ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Width(180)
+			ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Grow(1)
+			ui.Text(c, bm.PreEncodedFlag).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Width(100)
 			ui.Box(c).Width(28)
 		} else {
 			ui.Box(c).Grow(1)
@@ -459,7 +459,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 			}
 		})
 		if bs.formErr != "" {
-			ui.Text(c, bs.formErr).FontSize(12).TextColor(danger).Padding(2, 8)
+			ui.Text(c, bs.formErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(danger).Padding(2, 8)
 		}
 	} else {
 		ui.Box(c).Grow(1).FillWidth().Radius(10).BorderWidth(1).BorderColor(p.Hairline).Clip().Children(func() {
@@ -472,7 +472,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 			})
 		})
 		if err := validateFormRows(m, bs.formRows); err != nil {
-			ui.Text(c, err.Error()).FontSize(12).TextColor(danger).Padding(2, 8)
+			ui.Text(c, err.Error()).FontSize(uikit.UIFontSize(c, 12)).TextColor(danger).Padding(2, 8)
 		}
 	}
 
@@ -480,7 +480,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 	wire := core.PreviewURLEncodedBody(bs.toFormFields(), vars, a.mgrSecrets())
 	if wire != "" {
 		ui.Row(c).Gap(6).AlignItems(ui.Center).Padding(2, 8).FillWidth().Children(func() {
-			ui.Text(c, bm.WirePreviewLabel+":").FontSize(11).FontWeight(600).TextColor(p.Muted)
+			ui.Text(c, bm.WirePreviewLabel+":").FontSize(uikit.UIFontSize(c, 11)).FontWeight(600).TextColor(p.Muted)
 			ui.Text(c, wire).Font(a.codeFont()).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
 		})
 	}
@@ -534,7 +534,7 @@ func (a *App) renderMultipartBody(c *ui.Context, p uikit.Palette, danger ui.Colo
 			bs.markMutated(tab)
 		}
 		ui.Box(c).Grow(1)
-		ui.Text(c, bm.MultipartBoundaryHint).FontSize(11).TextColor(p.Muted).SingleLine()
+		ui.Text(c, bm.MultipartBoundaryHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine()
 	})
 
 	ui.Box(c).Grow(1).FillWidth().Radius(10).BorderWidth(1).BorderColor(p.Hairline).Clip().Children(func() {
@@ -603,7 +603,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 					if isErr {
 						col = danger
 					}
-					ui.Text(c, status).FontSize(11).TextColor(col).SingleLine()
+					ui.Text(c, status).FontSize(uikit.UIFontSize(c, 11)).TextColor(col).SingleLine()
 				}
 
 			case partSourceLocalFile:
@@ -650,7 +650,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 					if isErr {
 						col = danger
 					}
-					ui.Text(c, status).FontSize(11).TextColor(col).SingleLine()
+					ui.Text(c, status).FontSize(uikit.UIFontSize(c, 11)).TextColor(col).SingleLine()
 				}
 
 			default:
@@ -665,7 +665,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 func (a *App) renderBinaryBody(c *ui.Context, t *ui.Theme, p uikit.Palette, bm *bodyMessages, tab *Tab, bs *tabBodyState) {
 	_ = t
 	ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-		ui.Text(c, "Content-Type").FontSize(12).TextColor(p.Muted)
+		ui.Text(c, "Content-Type").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		if ui.Autocomplete(c, &bs.binContentType, filterSuggestions(contentTypeSuggestions, bs.binContentType)).
 			Grow(1).Placeholder("application/octet-stream").Changed() {
 			bs.markMutated(tab)

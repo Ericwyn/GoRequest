@@ -261,7 +261,7 @@ func (a *App) rekeyExpanded(ps *projectState, oldRel, newRel string) {
 func (a *App) treeRowLabel(c *ui.Context, sel string, spans []ui.Span) {
 	ps := a.ps
 	if ps == nil || ps.renaming != sel {
-		ui.RichText(c, spans...).Grow(1)
+		ui.RichText(c, spans...).Grow(1).MinWidth(0).SingleLine().Ellipsis("…")
 		return
 	}
 	in := folderNameInput(c, &ps.renameText, a.msg().Rename, "").Grow(1).AutoFocus().Bind(&ps.renameInput)

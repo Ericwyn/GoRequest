@@ -498,6 +498,9 @@ func BuildPlanWithOptions(ctx context.Context, req *Request, vars map[string]str
 	if req == nil || req.HTTP == nil {
 		return nil, configErrorf("request has no http definition")
 	}
+	if err := ValidateDisabledAutoHeaders(req.HTTP.DisabledAutoHeaders); err != nil {
+		return nil, err
+	}
 	if isGraphQLRequest(req) {
 		// GraphQL needs tracked variable resolution and a JSON envelope; the
 		// plain builder must not silently send it as an ordinary HTTP request.
@@ -601,14 +604,15 @@ func BuildPlanWithOptions(ctx context.Context, req *Request, vars map[string]str
 	}
 
 	return &Plan{
-		Method:          method,
-		URL:             rawURL,
-		Headers:         headers,
-		Query:           query,
-		Body:            encBody.Bytes,
-		Timeout:         timeout,
-		TimeoutExplicit: timeoutExplicit,
-		HasBody:         encBody.HasBody,
+		Method:              method,
+		URL:                 rawURL,
+		Headers:             headers,
+		DisabledAutoHeaders: append([]string(nil), req.HTTP.DisabledAutoHeaders...),
+		Query:               query,
+		Body:                encBody.Bytes,
+		Timeout:             timeout,
+		TimeoutExplicit:     timeoutExplicit,
+		HasBody:             encBody.HasBody,
 	}, nil
 }
 
