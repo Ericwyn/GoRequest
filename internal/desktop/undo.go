@@ -35,8 +35,8 @@ func (a *App) undoLast() bool {
 		return false
 	}
 	a.undo = nil
-	e.fn()
 	a.status = ""
+	e.fn()
 	return true
 }
 

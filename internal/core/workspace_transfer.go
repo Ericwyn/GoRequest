@@ -141,71 +141,128 @@ func PlanRequestTransfer(src, dst *Project, entry *RequestEntry, targetCollectio
 // Apply performs the prepared transfer. It re-validates the source baseline,
 // writes the destination first, and removes the source afterwards for a move.
 func (t *RequestTransfer) Apply() error {
-	if t == nil || t.Source == nil || t.Target == nil || t.Entry == nil || t.request == nil {
+	return ApplyRequestTransfers([]*RequestTransfer{t})
+}
+
+// PlanRequestTransfers reserves identities and paths across the complete preview.
+func PlanRequestTransfers(src, dst *Project, entries []*RequestEntry, mode string) ([]*RequestTransfer, error) {
+	if src == nil || dst == nil || src.Store.Root == dst.Store.Root {
+		return nil, configErrorf("transfer needs different workspaces")
+	}
+	if err := src.checkedRequestEntries(entries); err != nil {
+		return nil, err
+	}
+	shadow := *dst
+	shadow.Requests = make(map[string]*RequestEntry, len(dst.Requests)+len(entries))
+	for id, e := range dst.Requests {
+		shadow.Requests[id] = e
+	}
+	paths := map[string]bool{}
+	var plans []*RequestTransfer
+	for _, e := range entries {
+		folder := filepath.ToSlash(filepath.Dir(e.RelPath))
+		collection := ""
+		if folder != "collections" {
+			collection = strings.TrimPrefix(folder, "collections/")
+		}
+		if !dst.HasCollection(collection) {
+			collection = ""
+		}
+		plan, err := PlanRequestTransfer(src, &shadow, e, collection, mode)
+		if err != nil {
+			return nil, err
+		}
+		plan.Target = dst
+		plan.TargetRel = reserveRequestPath(dst, plan.TargetRel, paths)
+		shadow.Requests[plan.TargetID] = &RequestEntry{Request: plan.request}
+		plans = append(plans, plan)
+	}
+	return plans, nil
+}
+
+// ApplyRequestTransfers validates every member before writing either workspace.
+// Destination writes are rolled back if the grouped source deletion fails;
+// in-memory indexes are changed only after both sets commit successfully.
+func ApplyRequestTransfers(plans []*RequestTransfer) error {
+	if len(plans) == 0 || plans[0] == nil {
 		return configErrorf("transfer is not prepared")
 	}
-	if t.Blocked {
-		return configErrorf("transfer is blocked: inline credentials must be replaced by {{secret.name}} references")
+	first := plans[0]
+	if first.Source == nil || first.Target == nil || first.Source.Store.Root == first.Target.Store.Root {
+		return configErrorf("transfer needs different workspaces")
 	}
-	if t.Target.Store.Exists(t.TargetRel) {
-		return configErrorf("destination file %q already exists", t.TargetRel)
-	}
-
-	// Re-read the source right before writing. This reports an edit made after
-	// the preview and also picks up a safe auto-save, so a copy never writes a
-	// version that was current only when the preview opened.
-	content, diskDigest, err := t.Source.Store.Read(t.Entry.RelPath)
-	if err != nil {
-		return fmt.Errorf("reading source request: %w", err)
-	}
-	if t.Entry.BaselineDigest != "" && diskDigest != t.Entry.BaselineDigest {
-		return &ConflictError{Path: t.Entry.RelPath, Baseline: t.Entry.BaselineDigest, Disk: diskDigest}
-	}
-
-	if blocked, _ := sensitiveTransferFindings(t.Entry.Request); blocked {
-		return configErrorf("source now contains inline credentials; generate a new transfer preview")
-	}
-	var data []byte
-	if t.Mode == TransferMove {
-		// Moving preserves the file's own content byte for byte (the ID is
-		// unchanged), so comments and ordering survive.
-		data = content
-	} else {
-		reqCopy := *t.Entry.Request
-		reqCopy.ID = t.TargetID
-		data, err = t.Target.EncodeRequest(&reqCopy)
+	src, dst := first.Source, first.Target
+	creates, deletes := dst.Store.NewChangeSet(), src.Store.NewChangeSet()
+	var entries []*RequestEntry
+	ids := map[string]bool{}
+	sources := map[*RequestEntry]bool{}
+	for _, t := range plans {
+		if t == nil || t.Source != src || t.Target != dst || t.Entry == nil || t.request == nil || t.Mode != first.Mode || (t.Mode != TransferCopy && t.Mode != TransferMove) {
+			return configErrorf("inconsistent transfer selection")
+		}
+		if sources[t.Entry] {
+			return configErrorf("duplicate request selection")
+		}
+		sources[t.Entry] = true
+		if t.Blocked {
+			return configErrorf("transfer is blocked: inline credentials must be replaced by {{secret.name}} references")
+		}
+		if dst.Requests[t.TargetID] != nil || ids[t.TargetID] {
+			return configErrorf("destination already has request id %q", t.TargetID)
+		}
+		ids[t.TargetID] = true
+		if err := src.checkedRequestEntries([]*RequestEntry{t.Entry}); err != nil {
+			return err
+		}
+		if blocked, _ := sensitiveTransferFindings(t.Entry.Request); blocked {
+			return configErrorf("source now contains inline credentials; generate a new transfer preview")
+		}
+		data, digest, err := src.Store.Read(t.Entry.RelPath)
 		if err != nil {
 			return err
 		}
-	}
-	var transferred Request
-	if err := decodeStrict(data, &transferred); err != nil {
-		return err
-	}
-	digest := Digest(data)
-	if err := t.Target.Store.SaveChecked(t.TargetRel, data, ""); err != nil {
-		return err
-	}
-
-	if t.Mode == TransferMove {
-		if _, err := t.Source.DeleteRequest(t.Entry); err != nil {
-			// Roll the newly written target back so a failed move never leaves
-			// two copies behind.
-			_ = t.Target.Store.RemoveChecked(t.TargetRel, digest)
-			return fmt.Errorf("removing source request: %w", err)
+		if t.Entry.BaselineDigest != "" && digest != t.Entry.BaselineDigest {
+			return &ConflictError{Path: t.Entry.RelPath, Baseline: t.Entry.BaselineDigest, Disk: digest}
 		}
+		if t.Mode == TransferCopy {
+			req := *t.Entry.Request
+			req.ID = t.TargetID
+			data, err = dst.EncodeRequest(&req)
+			if err != nil {
+				return err
+			}
+		} else {
+			deletes.Delete(t.Entry.RelPath, digest)
+		}
+		var req Request
+		if err := decodeStrict(data, &req); err != nil {
+			return err
+		}
+		entries = append(entries, &RequestEntry{Request: &req, RelPath: t.TargetRel, BaselineDigest: Digest(data), CollectionVars: dst.collectionVarsFor(t.TargetRel, dst.colByDir)})
+		creates.Create(t.TargetRel, data)
 	}
-
-	req := &transferred
-	entry := &RequestEntry{
-		Request:        req,
-		RelPath:        t.TargetRel,
-		BaselineDigest: digest,
-		CollectionVars: t.Target.collectionVarsFor(t.TargetRel, t.Target.colByDir),
+	if _, err := deletes.Preview(); err != nil {
+		return err
 	}
-	t.Target.Requests[req.ID] = entry
-	t.Target.Order = append(t.Target.Order, req.ID)
-	t.Target.rebuildTree()
+	receipt, err := creates.Apply()
+	if err != nil {
+		return err
+	}
+	if _, err := deletes.Apply(); err != nil {
+		if rollbackErr := receipt.Rollback(); rollbackErr != nil {
+			return fmt.Errorf("%v; rolling back destination: %w", err, rollbackErr)
+		}
+		return err
+	}
+	for i, e := range entries {
+		if first.Mode == TransferMove {
+			src.forgetRequest(plans[i].Entry)
+		}
+		dst.Requests[e.Request.ID] = e
+		dst.Order = append(dst.Order, e.Request.ID)
+	}
+	src.rebuildTree()
+	dst.rebuildTree()
 	return nil
 }
 

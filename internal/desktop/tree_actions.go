@@ -99,7 +99,7 @@ func isUnder(rel, path string) bool {
 // beginRenameTreeRow starts in-place renaming of the selected tree row, if one
 // is selected. F2 reaches this through shortcuts.go.
 func (a *App) beginRenameTreeRow() {
-	if a.ps == nil || a.ps.sel == "" {
+	if a.ps == nil || a.ps.sel == "" || len(a.ps.requestSelection) > 1 {
 		return
 	}
 	a.beginRename(a.ps.sel)
@@ -283,38 +283,55 @@ func (a *App) treeRowLabel(c *ui.Context, sel string, spans []ui.Span) {
 func (a *App) requestMenu(mm *ui.Menu, e *core.RequestEntry, sel string) {
 	ps := a.ps
 	m := a.msg()
+	entries := a.requestMenuEntries(e)
+	multiple := len(entries) > 1
 	if mm.Item(m.OpenRow).Chosen() {
-		ps.sel = sel
-		if err := ps.openSelection(sel); err != nil {
-			a.status = err.Error()
+		for _, entry := range entries {
+			if err := ps.openSelection("req:" + entry.Request.ID); err != nil {
+				a.status = err.Error()
+				break
+			}
 		}
 	}
-	if mm.Item(m.NewRequestHere).Chosen() {
-		a.newRequestInFolder(folderRelOfPath(e.RelPath))
-	}
-	if mm.Item(m.Rename).Shortcut(0, ui.KeyF2).Chosen() {
-		a.beginRename(sel)
+	if !multiple {
+		if mm.Item(m.NewRequestHere).Chosen() {
+			a.newRequestInFolder(folderRelOfPath(e.RelPath))
+		}
+		if mm.Item(m.Rename).Shortcut(0, ui.KeyF2).Chosen() {
+			a.beginRename(sel)
+		}
 	}
 	if mm.Item(m.Duplicate).Chosen() {
-		a.duplicateRequest(e)
+		a.duplicateRequests(entries)
 	}
-	current := folderRelOfPath(e.RelPath)
+	allIn := func(target string) bool {
+		for _, entry := range entries {
+			if folderRelOfPath(entry.RelPath) != target {
+				return false
+			}
+		}
+		return true
+	}
 	mm.Submenu(m.MoveTo, func(sm *ui.Menu) {
-		if sm.Item(folderLabel("")).Checked(current == "").Chosen() {
-			a.moveRequestTo(e, "")
+		if sm.Item(folderLabel("")).Checked(allIn("")).Chosen() {
+			a.moveRequestsTo(entries, "")
 		}
 		for _, rel := range listFolderRels(ps.project.Collections, nil) {
 			target := rel
-			if sm.Item(folderLabel(target)).Checked(current == target).Chosen() {
-				a.moveRequestTo(e, target)
+			if sm.Item(folderLabel(target)).Checked(allIn(target)).Chosen() {
+				a.moveRequestsTo(entries, target)
 			}
 		}
 	})
 	mm.Separator()
-	a.appendTransferMenu(mm, e)
+	a.appendRequestsTransferMenu(mm, entries)
 	mm.Separator()
 	if mm.Item(m.Delete).Chosen() {
-		a.deleteTreeRow(sel)
+		if multiple {
+			a.deleteRequests(entries)
+		} else {
+			a.deleteTreeRow(sel)
+		}
 	}
 }
 
@@ -393,30 +410,31 @@ func (a *App) newRequestInFolder(folderRel string) {
 }
 
 // duplicateRequest copies a request into the same folder under a new stable ID.
-func (a *App) duplicateRequest(e *core.RequestEntry) {
+func (a *App) duplicateRequest(e *core.RequestEntry) { a.duplicateRequests([]*core.RequestEntry{e}) }
+
+func (a *App) duplicateRequests(entries []*core.RequestEntry) {
 	ps := a.ps
-	if ps == nil || e == nil || e.Request == nil {
+	if ps == nil || ps.project == nil {
 		return
 	}
-	m := a.msg()
-	target := folderRelOfPath(e.RelPath)
-	entry, err := ps.project.NewRequest(target, e.Request.Name+" copy")
+	copies, err := ps.project.DuplicateRequests(entries)
 	if err != nil {
 		a.status = err.Error()
 		return
 	}
-	copied := *e.Request
-	copied.ID = entry.Request.ID
-	copied.Name = entry.Request.Name
-	if _, err := ps.project.SaveRequest(entry, &copied, entry.BaselineDigest); err != nil {
-		a.status = err.Error()
-		return
+	for _, e := range copies {
+		ps.expandChain(filepath.ToSlash(filepath.Dir(e.RelPath)))
 	}
-	ps.expandChain(filepath.ToSlash(filepath.Dir(entry.RelPath)))
-	ps.sel = "req:" + entry.Request.ID
-	ps.openRequest(entry)
-	a.status = translate(m.Created, entry.RelPath)
+	a.selectRequestEntries(copies)
+	// Show one result rather than flooding the tab bar on a large selection.
+	ps.openRequest(copies[0])
+	var paths []string
+	for _, e := range copies {
+		paths = append(paths, e.RelPath)
+	}
+	a.status = translate(a.msg().Created, strings.Join(paths, ", "))
 	a.notifySuccess(a.feedbackMsg().DuplicateOK)
+	a.requestTreeRepaint()
 }
 
 // duplicateDoc copies a document next to the original under a new file name,
@@ -456,31 +474,65 @@ func (a *App) duplicateDoc(d *core.DocEntry) {
 // moveRequestTo moves a request into targetRel (collections-relative, "" for
 // the root) and keeps any open tab's baseline in step.
 func (a *App) moveRequestTo(e *core.RequestEntry, targetRel string) {
+	a.moveRequestsTo([]*core.RequestEntry{e}, targetRel)
+}
+
+func (a *App) moveRequestsTo(entries []*core.RequestEntry, targetRel string) {
 	ps := a.ps
-	if ps == nil || e == nil {
+	if ps == nil || ps.project == nil {
 		return
 	}
-	m := a.msg()
-	if err := ps.project.MoveRequest(e, targetRel); err != nil {
-		a.status = translate(m.MoveFailedPrefix, err.Error())
+	if err := ps.project.MoveRequests(entries, targetRel); err != nil {
+		a.status = translate(a.msg().MoveFailedPrefix, err.Error())
 		return
 	}
 	if targetRel != "" {
 		ps.expandChain("collections/" + targetRel)
 	}
-	for _, tab := range ps.tabs {
-		if tab.Kind == "request" && tab.Entry == e {
-			tab.Baseline = e.BaselineDigest
+	for _, entry := range entries {
+		for _, tab := range ps.tabs {
+			if tab.Kind == "request" && tab.Entry == entry {
+				tab.Baseline = entry.BaselineDigest
+			}
 		}
 	}
-	ps.sel = "req:" + e.Request.ID
-	a.status = translate(m.MovedStatus, e.RelPath)
-	// A context-menu/drag move runs from a native menu callback or a drop, not
-	// from the frame that draws the tree. The in-memory tree is rebuilt by Core,
-	// but nothing would ask for a new frame, so the sidebar would keep showing
-	// the old location until some unrelated input repainted it. Request one now
-	// so the moved row appears in its target folder (and leaves the source)
-	// immediately, without reopening the project.
+	a.selectRequestEntries(entries)
+	var paths []string
+	for _, e := range entries {
+		paths = append(paths, e.RelPath)
+	}
+	a.status = translate(a.msg().MovedStatus, strings.Join(paths, ", "))
+	a.requestTreeRepaint()
+}
+
+func (a *App) deleteRequests(entries []*core.RequestEntry) {
+	ps := a.ps
+	snapshot, err := ps.project.DeleteRequests(entries)
+	if err != nil {
+		a.status = err.Error()
+		return
+	}
+	for _, entry := range entries {
+		a.closeCleanTabs(ps, func(t *Tab) bool { return t.Kind == "request" && t.Entry == entry })
+	}
+	a.selectRequestEntries(nil)
+	a.pushUndo(translate(a.msg().DeletedToast, fmt.Sprintf("%d %s", len(entries), a.msg().RequestsGroup)), func() {
+		if err := snapshot.Restore(); err != nil {
+			a.status = err.Error()
+			return
+		}
+		for _, e := range entries {
+			ps.expandChain(filepath.ToSlash(filepath.Dir(e.RelPath)))
+		}
+		// Undo belongs to the project captured above, not a subsequently active one.
+		ps.requestSelection = map[string]bool{}
+		for _, e := range entries {
+			ps.requestSelection["req:"+e.Request.ID] = true
+		}
+		ps.sel = "req:" + entries[0].Request.ID
+		ps.requestAnchor, ps.requestSelectionLead = ps.sel, ps.sel
+		a.requestTreeRepaint()
+	})
 	a.requestTreeRepaint()
 }
 

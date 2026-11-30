@@ -142,3 +142,41 @@ func (a *App) selectRequestRow(id string, mods ui.Modifiers) {
 	}
 	ps.requestSelectionLead = ps.sel
 }
+
+// requestMenuEntries targets the visual selection when invoked on one of its
+// members. Right-clicking elsewhere first selects just that row, without
+// opening a tab. Menu callbacks run only for the active context menu.
+func (a *App) requestMenuEntries(e *core.RequestEntry) []*core.RequestEntry {
+	ps := a.ps
+	if ps == nil || e == nil || e.Request == nil {
+		return nil
+	}
+	id := "req:" + e.Request.ID
+	if !a.requestSelected(id) {
+		ps.requestSelection = map[string]bool{id: true}
+		ps.requestAnchor, ps.sel, ps.requestSelectionLead = id, id, id
+	}
+	var entries []*core.RequestEntry
+	for _, key := range a.visibleRequestIDs() {
+		if ps.requestSelection[key] {
+			entries = append(entries, ps.project.Requests[strings.TrimPrefix(key, "req:")])
+		}
+	}
+	if len(entries) == 0 {
+		entries = append(entries, e)
+	}
+	return entries
+}
+
+func (a *App) selectRequestEntries(entries []*core.RequestEntry) {
+	ps := a.ps
+	ps.requestSelection = map[string]bool{}
+	for _, e := range entries {
+		ps.requestSelection["req:"+e.Request.ID] = true
+	}
+	ps.sel = ""
+	if len(entries) > 0 {
+		ps.sel = "req:" + entries[0].Request.ID
+	}
+	ps.requestAnchor, ps.requestSelectionLead = ps.sel, ps.sel
+}

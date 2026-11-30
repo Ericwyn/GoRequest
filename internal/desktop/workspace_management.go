@@ -348,8 +348,8 @@ type transferDraft struct {
 	sourceApp *App
 	targetApp *App
 	mode      string
-	entry     *core.RequestEntry
 	plan      *core.RequestTransfer
+	plans     []*core.RequestTransfer
 	dirtyCopy bool
 	err       string
 }
@@ -358,7 +358,11 @@ type transferDraft struct {
 // row's context menu. A project row offers copy/move to the personal workspace;
 // a scratch row offers copy/move into any open project.
 func (a *App) appendTransferMenu(mm *ui.Menu, e *core.RequestEntry) {
-	if e == nil || e.Request == nil || a.ps == nil {
+	a.appendRequestsTransferMenu(mm, []*core.RequestEntry{e})
+}
+
+func (a *App) appendRequestsTransferMenu(mm *ui.Menu, entries []*core.RequestEntry) {
+	if len(entries) == 0 || entries[0] == nil || a.ps == nil {
 		return
 	}
 	m := a.msg()
@@ -373,7 +377,7 @@ func (a *App) appendTransferMenu(mm *ui.Menu, e *core.RequestEntry) {
 			for _, target := range targets {
 				t := target
 				if sm.Item(t.ps.name()).Chosen() {
-					a.beginTransfer(e, t, core.TransferCopy)
+					a.beginTransfers(entries, t, core.TransferCopy)
 				}
 			}
 		})
@@ -381,30 +385,34 @@ func (a *App) appendTransferMenu(mm *ui.Menu, e *core.RequestEntry) {
 			for _, target := range targets {
 				t := target
 				if sm.Item(t.ps.name()).Chosen() {
-					a.beginTransfer(e, t, core.TransferMove)
+					a.beginTransfers(entries, t, core.TransferMove)
 				}
 			}
 		})
 		return
 	}
 	if mm.Item(m.CopyToGlobal).Chosen() {
-		a.transferToGlobal(e, core.TransferCopy)
+		a.transferRequestsToGlobal(entries, core.TransferCopy)
 	}
 	if mm.Item(m.MoveToGlobal).Chosen() {
-		a.transferToGlobal(e, core.TransferMove)
+		a.transferRequestsToGlobal(entries, core.TransferMove)
 	}
 }
 
 // transferToGlobal resolves (and opens when needed) the personal workspace,
 // then starts the preview.
 func (a *App) transferToGlobal(e *core.RequestEntry, mode string) {
+	a.transferRequestsToGlobal([]*core.RequestEntry{e}, mode)
+}
+
+func (a *App) transferRequestsToGlobal(entries []*core.RequestEntry, mode string) {
 	target, err := a.mgr.ensureGlobalWorkspaceApp()
 	if err != nil {
 		a.status = translate(a.msg().TransferFailed, err.Error())
 		a.mgr.activate(a)
 		return
 	}
-	a.beginTransfer(e, target, mode)
+	a.beginTransfers(entries, target, mode)
 	// Opening/focusing the personal workspace must not hide the preview: the
 	// modal belongs to this source window, so bring it back to the front.
 	a.mgr.activate(a)
@@ -414,40 +422,34 @@ func (a *App) transferToGlobal(e *core.RequestEntry, mode string) {
 // copied only from its saved version (the preview says so) but cannot be moved:
 // moving would silently discard the unsaved buffer.
 func (a *App) beginTransfer(e *core.RequestEntry, target *App, mode string) {
-	if e == nil || target == nil || target.ps == nil {
+	a.beginTransfers([]*core.RequestEntry{e}, target, mode)
+}
+
+func (a *App) beginTransfers(entries []*core.RequestEntry, target *App, mode string) {
+	if a.ps == nil || len(entries) == 0 || target == nil || target.ps == nil {
 		return
 	}
 	if target.ps.project == a.ps.project {
 		a.status = a.msg().TransferSameWorkspace
 		return
 	}
-	dirty := a.dirtyTabFor(e)
-	if mode == core.TransferMove && dirty != nil {
-		a.status = translate(a.msg().TransferDirtyMove, dirty.Title)
-		return
+	dirtyCopy := false
+	for _, e := range entries {
+		if dirty := a.dirtyTabFor(e); dirty != nil {
+			if mode == core.TransferMove {
+				a.status = translate(a.msg().TransferDirtyMove, dirty.Title)
+				return
+			}
+			dirtyCopy = true
+		}
 	}
-	// Keep the request's folder when the destination has the same folder path;
-	// otherwise place it at the destination root. The preview shows the result.
-	targetCollection := folderRelOfPath(e.RelPath)
-	if !target.ps.project.HasCollection(targetCollection) {
-		targetCollection = ""
-	}
-	plan, err := core.PlanRequestTransfer(a.ps.project, target.ps.project, e, targetCollection, mode)
+	plans, err := core.PlanRequestTransfers(a.ps.project, target.ps.project, entries, mode)
 	if err != nil {
 		a.status = translate(a.msg().TransferFailed, err.Error())
 		return
 	}
-	a.transfer = &transferDraft{
-		sourceApp: a,
-		targetApp: target,
-		mode:      mode,
-		entry:     e,
-		plan:      plan,
-		dirtyCopy: dirty != nil,
-	}
-	if a.win != nil {
-		a.win.Update(func() {})
-	}
+	a.transfer = &transferDraft{sourceApp: a, targetApp: target, mode: mode, plan: plans[0], plans: plans, dirtyCopy: dirtyCopy}
+	a.requestTreeRepaint()
 }
 
 func (a *App) dirtyTabFor(e *core.RequestEntry) *Tab {
@@ -468,29 +470,40 @@ func (a *App) applyTransfer() {
 	if d == nil || d.plan == nil {
 		return
 	}
-	if d.mode == core.TransferMove && d.sourceApp != nil && d.sourceApp.dirtyTabFor(d.entry) != nil {
-		d.err = translate(a.msg().TransferDirtyMove, d.entry.Request.Name)
-		return
+	plans := d.plans
+	if len(plans) == 0 {
+		plans = []*core.RequestTransfer{d.plan}
 	}
-	if err := d.plan.Apply(); err != nil {
+	for _, plan := range plans {
+		if d.mode == core.TransferMove && d.sourceApp != nil && d.sourceApp.dirtyTabFor(plan.Entry) != nil {
+			d.err = translate(a.msg().TransferDirtyMove, plan.Entry.Request.Name)
+			return
+		}
+	}
+	if err := core.ApplyRequestTransfers(plans); err != nil {
 		d.err = err.Error()
 		return
 	}
-	// A move removed the source request: close its clean tab and clear a now
-	// dangling selection without touching any other tab.
 	if d.mode == core.TransferMove {
 		src := d.sourceApp
 		if src != nil && src.ps != nil {
-			src.closeCleanTabs(src.ps, func(t *Tab) bool { return t.Kind == "request" && t.Entry == d.entry })
+			for _, plan := range plans {
+				src.closeCleanTabs(src.ps, func(t *Tab) bool { return t.Kind == "request" && t.Entry == plan.Entry })
+			}
 			src.clearSelectionIfGone(src.ps)
+			src.syncRequestSelection()
+			src.requestTreeRepaint()
 		}
 	}
 	if target := d.targetApp; target != nil && target.win != nil && !target.win.IsDestroyed() {
 		target.win.Update(func() {})
 	}
-	rel := d.plan.TargetRel
+	var paths []string
+	for _, plan := range plans {
+		paths = append(paths, plan.TargetRel)
+	}
 	a.transfer = nil
-	a.status = translate(a.msg().TransferDone, rel)
+	a.status = translate(a.msg().TransferDone, strings.Join(paths, ", "))
 	a.notifySuccess(a.status)
 }
 
@@ -510,52 +523,75 @@ func (a *App) transferModal(c *ui.Context, t *ui.Theme) {
 	p := uikit.PaletteFor(t)
 	open := true
 	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(10).MinWidth(520).Children(func() {
-			ui.Text(c, m.TransferTitle).FontSize(16).Bold().TextColor(p.Text)
+		winW, winH := c.Size()
+		ui.Column(c).Gap(10).Width(min(float32(640), max(float32(1), winW-80))).
+			Height(min(float32(520), max(float32(1), winH-80))).Children(func() {
+			title := m.TransferTitle
+			if len(d.plans) > 1 {
+				title = fmt.Sprintf("%s (%d)", title, len(d.plans))
+			}
+			ui.Text(c, title).FontSize(16).Bold().TextColor(p.Text).Shrink(0)
 			ui.Text(c, fmt.Sprintf("%s → %s", d.sourceApp.ps.name(), d.targetApp.ps.name())).
 				FontSize(12).TextColor(p.Muted)
-			ui.Text(c, m.TransferTarget+": "+d.plan.TargetRel).Font("monospace").FontSize(12).
-				TextColor(p.Text).SingleLine().Tooltip(d.plan.TargetRel)
-			rule := m.TransferIDCopy
-			if d.mode == core.TransferMove {
-				rule = translate(m.TransferIDMove, d.plan.TargetID)
-			} else {
-				rule = translate(rule, d.plan.TargetID)
+			plans := d.plans
+			if len(plans) == 0 {
+				plans = []*core.RequestTransfer{d.plan}
 			}
-			ui.Text(c, rule).FontSize(12).TextColor(p.Muted)
-
 			if d.dirtyCopy {
 				ui.Text(c, m.TransferDirtyCopy).FontSize(12).TextColor(t.TextMuted)
 			}
-			if len(d.plan.SecretRefs) > 0 {
-				ui.Text(c, translate(m.TransferSecrets, strings.Join(d.plan.SecretRefs, ", "))).
-					FontSize(11).TextColor(p.Muted)
-			}
-			if len(d.plan.Warnings) > 0 {
-				ui.Scroll(c).MaxHeight(150).Children(func() {
-					ui.Column(c).Gap(2).Children(func() {
-						for _, w := range d.plan.Warnings {
-							col := p.Muted
-							if w.Code == core.WarnInlineCredential {
-								col = t.Danger
+			ui.Scroll(c).Grow(1).MinHeight(0).Label("transfer-requests").Children(func() {
+				ui.Column(c).Gap(12).Children(func() {
+					for _, plan := range plans {
+						ui.Column(c).Gap(6).Children(func() {
+							ui.Text(c, plan.Entry.Request.Name).Bold().FontSize(12).TextColor(p.Text)
+							ui.Text(c, m.TransferTarget+": "+plan.TargetRel).Font("monospace").FontSize(12).
+								TextColor(p.Text).SingleLine().Tooltip(plan.TargetRel)
+							rule := m.TransferIDCopy
+							if d.mode == core.TransferMove {
+								rule = translate(m.TransferIDMove, plan.TargetID)
+							} else {
+								rule = translate(rule, plan.TargetID)
 							}
-							ui.Text(c, transferWarningText(m, w)).FontSize(11).TextColor(col)
-						}
-					})
+							ui.Text(c, rule).FontSize(12).TextColor(p.Muted)
+
+							if len(plan.SecretRefs) > 0 {
+								ui.Text(c, translate(m.TransferSecrets, strings.Join(plan.SecretRefs, ", "))).
+									FontSize(11).TextColor(p.Muted)
+							}
+							if len(plan.Warnings) > 0 {
+								ui.Scroll(c).MaxHeight(150).Children(func() {
+									ui.Column(c).Gap(2).Children(func() {
+										for _, w := range plan.Warnings {
+											col := p.Muted
+											if w.Code == core.WarnInlineCredential {
+												col = t.Danger
+											}
+											ui.Text(c, transferWarningText(m, w)).FontSize(11).TextColor(col)
+										}
+									})
+								})
+							}
+							if plan.Blocked {
+								ui.Text(c, m.TransferBlocked).FontSize(12).FontWeight(600).TextColor(t.Danger)
+							}
+						})
+					}
 				})
-			}
-			if d.plan.Blocked {
-				ui.Text(c, m.TransferBlocked).FontSize(12).FontWeight(600).TextColor(t.Danger)
-			}
+			})
 			if d.err != "" {
 				ui.Text(c, d.err).FontSize(12).TextColor(t.Danger)
 			}
-			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+			ui.Row(c).Gap(8).Justify(ui.End).Shrink(0).Children(func() {
+				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Label("transfer-cancel").Clicked() {
 					a.cancelTransfer()
 					open = false
 				}
-				confirm := uikit.PrimaryButton(c, m.TransferConfirm).Disabled(d.plan.Blocked)
+				blocked := false
+				for _, plan := range plans {
+					blocked = blocked || plan.Blocked
+				}
+				confirm := uikit.PrimaryButton(c, m.TransferConfirm).Disabled(blocked).Label("transfer-confirm")
 				if uikit.ActionCursor(confirm).Clicked() {
 					a.applyTransfer()
 					// A failed apply keeps the draft (and its error) open; a
