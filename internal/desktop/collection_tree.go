@@ -90,13 +90,15 @@ func (a *App) folderMatch(n *core.CollectionEntry) bool {
 }
 
 // nameSpans turns a label into rich-text spans, highlighting the matched filter
-// substring with an accent wash (§3).
-func (a *App) nameSpans(p uikit.Palette, text string, weight int, col ui.Color) []ui.Span {
+// substring with an accent wash (§3). Keep names at regular weight even when
+// selected: CJK fonts at small UI sizes otherwise crowd Latin glyphs, and
+// changing weight also moves the ellipsis. Selection is conveyed by the row.
+func (a *App) nameSpans(p uikit.Palette, text string, col ui.Color) []ui.Span {
 	size := float32(13)
 	if a != nil && a.mgr != nil {
 		size = float32(a.mgr.cfg.interfaceFontSize()) * 13 / uikit.DefaultUIFontSize()
 	}
-	base := ui.Span{Text: text, Size: size, Weight: weight, Color: col}
+	base := ui.Span{Text: text, Size: size, Weight: 400, Color: col}
 	q := strings.TrimSpace(a.filterQuery)
 	if q == "" {
 		return []ui.Span{base}
@@ -111,16 +113,16 @@ func (a *App) nameSpans(p uikit.Palette, text string, weight int, col ui.Color) 
 		}
 		j += i
 		if j > i {
-			spans = append(spans, ui.Span{Text: text[i:j], Size: size, Weight: weight, Color: col})
+			spans = append(spans, ui.Span{Text: text[i:j], Size: size, Weight: 400, Color: col})
 		}
 		spans = append(spans, ui.Span{
-			Text: text[j : j+len(q)], Size: size, Weight: weight, Color: col,
+			Text: text[j : j+len(q)], Size: size, Weight: 400, Color: col,
 			Background: p.Selection, Radius: 2,
 		})
 		i = j + len(q)
 	}
 	if i < len(text) {
-		spans = append(spans, ui.Span{Text: text[i:], Size: size, Weight: weight, Color: col})
+		spans = append(spans, ui.Span{Text: text[i:], Size: size, Weight: 400, Color: col})
 	}
 	if len(spans) == 0 {
 		return []ui.Span{base}
@@ -285,7 +287,7 @@ func (a *App) requestRow(c *ui.Context, t *ui.Theme, ps *projectState, e *core.R
 		a.selectRequestRow(id, row.ClickModifiers())
 	}
 	row.Children(func() {
-		a.drawTreeLabel(c, p, e, sel, id)
+		a.drawTreeLabel(c, p, e, id)
 	})
 	row.PopoverMenu(func(mm *ui.Menu) { a.requestMenu(mm, e, id) })
 	// Request rows are drag sources; accepting a drop on another request row
@@ -297,17 +299,12 @@ func (a *App) requestRow(c *ui.Context, t *ui.Theme, ps *projectState, e *core.R
 	}
 }
 
-func (a *App) drawTreeLabel(c *ui.Context, p uikit.Palette, e *core.RequestEntry, sel bool, selID string) {
-	weight := 500
-	col := p.Text
-	if sel {
-		weight = 600
-	}
+func (a *App) drawTreeLabel(c *ui.Context, p uikit.Palette, e *core.RequestEntry, selID string) {
 	if e.Request.HTTP != nil && e.Request.HTTP.Method != "" {
 		ui.Text(c, e.Request.HTTP.Method).Font("monospace").FontWeight(700).FontSize(11).
 			TextColor(uikit.MethodColor(e.Request.HTTP.Method, p)).Width(42).Shrink(0).SingleLine()
 	}
-	a.treeRowLabel(c, selID, a.nameSpans(p, e.Request.Name, weight, col))
+	a.treeRowLabel(c, selID, a.nameSpans(p, e.Request.Name, p.Text))
 }
 
 // folderNode draws a folder as a row with a rotating chevron and folder icon,
@@ -341,11 +338,7 @@ func (a *App) folderNode(c *ui.Context, t *ui.Theme, ps *projectState, n *core.C
 			}
 			chev.AnimatePose(ui.Pose{Rotate: rot}, ui.Snappy)
 			ui.Icon(c, uikit.IconFolder).FontSize(13).TextColor(p.Muted)
-			weight := 500
-			if sel {
-				weight = 600
-			}
-			a.treeRowLabel(c, selID, a.nameSpans(p, n.Name, weight, p.Text))
+			a.treeRowLabel(c, selID, a.nameSpans(p, n.Name, p.Text))
 		})
 		b.Label(n.Name)
 		if uikit.ActionCursor(b).Clicked() {
@@ -400,13 +393,9 @@ func (a *App) docRow(c *ui.Context, t *ui.Theme, ps *projectState, d *core.DocEn
 	}
 	row.Children(func() {
 		b := ui.Row(c).Grow(1).Height(30).Gap(6).AlignItems(ui.Center)
-		weight := 500
-		if sel {
-			weight = 600
-		}
 		b.Children(func() {
 			ui.Icon(c, uikit.IconFile).FontSize(13).TextColor(p.Muted)
-			a.treeRowLabel(c, id, a.nameSpans(p, d.Name, weight, p.Text))
+			a.treeRowLabel(c, id, a.nameSpans(p, d.Name, p.Text))
 		})
 		b.Label(d.Name)
 		if uikit.ActionCursor(b).Clicked() {
