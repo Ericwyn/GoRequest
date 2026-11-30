@@ -39,7 +39,7 @@ func (a *App) workspaceHeader(c *ui.Context, t *ui.Theme, ps *projectState) {
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	left, right := windowDragInsets(c, a.sidebarHidden)
-	ui.Row(c).Padding(8, right, 8, left).Gap(6).AlignItems(ui.Center).Height(46).
+	ui.Row(c).Padding(8, right, 8, left).Gap(6).AlignItems(ui.Center).Height(a.workbenchHeaderHeight(c)+1).Shrink(0).Label("workspace-header").
 		Background(p.BG).BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Children(func() {
 		// Left: project name + switch dropdown, followed immediately by the
 		// active request/document path (U32). Fixed chrome controls refuse to

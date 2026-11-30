@@ -325,3 +325,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `fix(desktop): finish tab renames on exit and space KV rows` 功能提交；帧末以 Handle 检查失焦、外部点击及真实指针移动，只保存名称并推进 baseline/本地同步记录，不保存其他草稿；IME 组词/拖选延后，冲突保留编辑框与草稿；重命名框和 TabScroll 共同适应实际字行，KV 使用 36 DIP 输入框和 44 DIP 行高。
 - Done right: 真实双击/键入/切换标签与请求/Tab/窗口失焦/指针移出，重新打开磁盘验名；比较 caret 在输入框内垂直居中，覆盖 Noto CJK、14/18/20 字号、浅深色及 1×/1.3×/2×，检查 KV 间距及 Value 同宽。不要用相对输入框坐标误判布局变化为鼠标移动；Pressed 在鼠标移出后为 false，拖选需检查 Dragged 的按住状态（本轮回归捕获并修正）；预览连续双击需推进测试时钟，避免第三/第四次点击被误当新双击。
 - Seen 1× (2026-11-30).
+
+**并排顶栏应共用高度，并把独立分隔线与底边框的厚度计入对齐。**
+- `ac06595e` 的右侧 workspaceHeader 沿用 46 DIP 高度，侧栏 navHeader 为 52 DIP 后另画 1 DIP 分隔线；2026-11-30 用户截图指出两边横线不在同一水平线上。相关旧回归分别检查顶栏控件与品牌文字，未检查跨栏边界。
+- 修复 commit：本条所在的 `fix(desktop): align workspace and sidebar header separators` 功能提交；共用 workbenchHeaderHeight，右侧含底边框为共享高度加 1 DIP，保留 macOS 控制区适配与原有侧栏位置，不挪动左侧列表。
+- Done right: 真实 App.View 比较侧栏分隔线底边与右侧顶栏底边，覆盖全部界面缩放、14/20 字号、浅深色、独立标题栏开关及注入的原生控制区高度；断言面包屑控件居中且标签栏无重叠，再导出原生视图核对。
+- Seen 1× (2026-11-30).

@@ -24,7 +24,7 @@ func (a *App) nav(c *ui.Context, t *ui.Theme) {
 	}
 	rail.Children(func() {
 		a.navHeader(c, p)
-		ui.Box(c).Height(1).Background(p.Hairline)
+		ui.Box(c).Height(1).Shrink(0).Background(p.Hairline).Label("sidebar-header-separator")
 
 		// Requests / History / Git switch (§3): a small segmented view toggle.
 		ui.Column(c).Padding(6, 10, 6, 10).Children(func() {
@@ -78,20 +78,30 @@ func (a *App) nav(c *ui.Context, t *ui.Theme) {
 	})
 }
 
+// workbenchHeaderHeight is shared by the sidebar brand and breadcrumb bar.
+// The sidebar adds a 1 DIP separator below this face; the workspace includes
+// that separator in its bottom border. Native macOS title bands may be taller.
+func (a *App) workbenchHeaderHeight(c *ui.Context) float32 {
+	height := float32(52)
+	if runtime.GOOS == "darwin" && !a.separateTitleBar {
+		height = max(height, c.TitleBar().Height+30)
+	}
+	return height
+}
+
 // navHeader centers the wordmark between the macOS window-control band and
 // the separator below. TitleBar reports AppKit's actual reserved band (and is
 // zero in full screen); do not infer the controls' position from an x inset.
 // Keep the usual 52-DIP header, allowing 30 DIPs below taller control bands
 // for the existing 17-point wordmark and balanced breathing room.
 func (a *App) navHeader(c *ui.Context, p uikit.Palette) {
-	top, bottom, height := float32(8), float32(6), float32(52)
+	top, bottom := float32(8), float32(6)
 	left, right := float32(14), float32(12)
 	if runtime.GOOS == "darwin" && !a.separateTitleBar {
 		top, bottom = c.TitleBar().Height, 0
 		left, right = 12, 14
-		height = max(height, top+30)
 	}
-	ui.Column(c).Padding(top, right, bottom, left).Gap(1).Height(height).Justify(ui.Center).Children(func() {
+	ui.Column(c).Padding(top, right, bottom, left).Gap(1).Height(a.workbenchHeaderHeight(c)).Shrink(0).Justify(ui.Center).Children(func() {
 		ui.Text(c, "GoRequest").Bold().FontSize(uikit.UIFontSize(c, 17)).TextColor(p.Text).SingleLine()
 		windowDragBrand(c, left)
 	})
