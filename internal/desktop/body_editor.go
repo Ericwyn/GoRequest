@@ -259,7 +259,7 @@ func (a *App) renderUnsupportedBodyCard(c *ui.Context, p uikit.Palette, danger u
 		if preview != "" {
 			ui.Box(c).Grow(1).FillWidth().Radius(8).BorderWidth(1).BorderColor(p.Hairline).Padding(8).Clip().Children(func() {
 				ui.Scroll(c).Grow(1).FillWidth().Children(func() {
-					ui.Text(c, preview).Font("monospace").FontSize(12).TextColor(p.Text)
+					ui.Text(c, preview).Font(a.codeFont()).FontSize(12).TextColor(p.Text)
 				})
 			})
 		}
@@ -317,7 +317,7 @@ func (a *App) renderProjectFileControl(c *ui.Context, p uikit.Palette, bm *bodyM
 	ui.Column(c).Gap(8).FillWidth().Padding(8).Radius(10).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, bm.ProjectFileLabel).FontSize(12).TextColor(p.Muted).Width(110)
-			if ui.Autocomplete(c, relPtr, opts).Grow(1).Font("monospace").Placeholder(bm.ProjectFilePlaceholder).Changed() {
+			if ui.Autocomplete(c, relPtr, opts).Grow(1).Font(a.codeFont()).Placeholder(bm.ProjectFilePlaceholder).Changed() {
 				bs.markMutated(tab)
 			}
 		})
@@ -347,7 +347,7 @@ func (a *App) renderLocalFileControl(c *ui.Context, p uikit.Palette, bm *bodyMes
 	ui.Column(c).Gap(8).FillWidth().Padding(8).Radius(10).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, bm.LocalSlotLabel).FontSize(12).TextColor(p.Muted).Width(110)
-			if ui.TextInput(c, slotPtr).Grow(1).Font("monospace").Placeholder(bm.LocalSlotPlaceholder).Changed() {
+			if ui.TextInput(c, slotPtr).Grow(1).Font(a.codeFont()).Placeholder(bm.LocalSlotPlaceholder).Changed() {
 				bs.markMutated(tab)
 				slot := strings.TrimSpace(*slotPtr)
 				if bound, ok := a.BoundLocalFile(ps, slot); ok {
@@ -359,7 +359,7 @@ func (a *App) renderLocalFileControl(c *ui.Context, p uikit.Palette, bm *bodyMes
 		})
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, bm.LocalPathLabel).FontSize(12).TextColor(p.Muted).Width(110)
-			if ui.TextInput(c, pathPtr).Grow(1).Font("monospace").Placeholder(bm.LocalPathPlaceholder).Changed() {
+			if ui.TextInput(c, pathPtr).Grow(1).Font(a.codeFont()).Placeholder(bm.LocalPathPlaceholder).Changed() {
 				slot := strings.TrimSpace(*slotPtr)
 				if slot == "" && strings.TrimSpace(*pathPtr) != "" {
 					*slotPtr = sanitizeLocalSlotFromPath(defaultSlotHint, *pathPtr)
@@ -436,7 +436,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 
 	if bs.formViewMode != 0 {
 		ui.Box(c).Grow(1).FillWidth().Radius(10).BorderWidth(1).BorderColor(p.Hairline).Clip().Children(func() {
-			ta := ui.TextArea(c, &bs.formRawText).Grow(1).FillWidth().Font("monospace")
+			ta := ui.TextArea(c, &bs.formRawText).Grow(1).FillWidth().Font(a.codeFont())
 			if ta.Changed() {
 				var (
 					parsed []core.FormField
@@ -481,7 +481,7 @@ func (a *App) renderURLEncodedBody(c *ui.Context, p uikit.Palette, danger ui.Col
 	if wire != "" {
 		ui.Row(c).Gap(6).AlignItems(ui.Center).Padding(2, 8).FillWidth().Children(func() {
 			ui.Text(c, bm.WirePreviewLabel+":").FontSize(11).FontWeight(600).TextColor(p.Muted)
-			ui.Text(c, wire).Font("monospace").FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
+			ui.Text(c, wire).Font(a.codeFont()).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
 		})
 	}
 }
@@ -595,7 +595,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 			switch row.PartSource {
 			case partSourceProjectFile:
 				opts := filterSuggestions(projectFilesSuggestions(a.projectOf(tab)), row.ProjectFile)
-				if ui.Autocomplete(c, &row.ProjectFile, opts).Grow(1).Font("monospace").Placeholder(bm.ProjectFilePlaceholder).Changed() {
+				if ui.Autocomplete(c, &row.ProjectFile, opts).Grow(1).Font(a.codeFont()).Placeholder(bm.ProjectFilePlaceholder).Changed() {
 					bs.markMutated(tab)
 				}
 				if status, isErr := a.projectFileStatus(tab, row.ProjectFile); status != "" {
@@ -607,7 +607,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 				}
 
 			case partSourceLocalFile:
-				if ui.TextInput(c, &row.LocalSlot).Width(150).Font("monospace").Placeholder(bm.LocalSlotLabel).Changed() {
+				if ui.TextInput(c, &row.LocalSlot).Width(150).Font(a.codeFont()).Placeholder(bm.LocalSlotLabel).Changed() {
 					bs.markMutated(tab)
 					slot := strings.TrimSpace(row.LocalSlot)
 					if bound, ok := a.BoundLocalFile(ps, slot); ok {
@@ -616,7 +616,7 @@ func (a *App) renderMultipartRow(c *ui.Context, p uikit.Palette, danger ui.Color
 						_ = a.BindLocalFile(ps, slot, row.LocalPathDraft)
 					}
 				}
-				if ui.TextInput(c, &row.LocalPathDraft).Grow(1).Font("monospace").Placeholder(bm.LocalPathPlaceholder).Changed() {
+				if ui.TextInput(c, &row.LocalPathDraft).Grow(1).Font(a.codeFont()).Placeholder(bm.LocalPathPlaceholder).Changed() {
 					slot := strings.TrimSpace(row.LocalSlot)
 					if slot == "" && strings.TrimSpace(row.LocalPathDraft) != "" {
 						row.LocalSlot = sanitizeLocalSlotFromPath(row.Name, row.LocalPathDraft)

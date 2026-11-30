@@ -395,6 +395,7 @@ func (a *App) docBlockLinePixels(t *ui.Theme, kind docmd.Kind, level int) float3
 // default theme, so the canvas and its in-place editors share one scale.
 func (a *App) docMarkdownTheme(t *ui.Theme) *markdown.Theme {
 	th := markdown.DefaultTheme(t)
+	th.CodeFont = a.codeFont()
 	if a.mgr != nil {
 		pol := a.mgr.workspacePrefs().markdownPolicy().theme(t)
 		if pol.FontSize > 0 {

@@ -549,7 +549,7 @@ func (a *App) docCanvasMarkdownOptions(c *ui.Context, root ui.Element, tab *Tab,
 		lv.canvasOpts = &markdown.Options{}
 	}
 	o := lv.canvasOpts
-	o.Theme = a.mgr.workspacePrefs().markdownPolicy().theme(c.Theme())
+	o.Theme = a.docMarkdownTheme(c.Theme())
 	o.ShareSelection = true
 	o.LoadImage = func(ref string) (ui.ImageSource, error) {
 		data, info, err := tab.Owner.project.ReadDocAsset(tab.DocRel, ref)

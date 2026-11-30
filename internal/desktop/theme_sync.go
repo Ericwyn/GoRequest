@@ -31,13 +31,13 @@ func (a *App) themeGeneration() int {
 	return a.themeGen
 }
 
-// syncEditorTheme makes a cached editor follow the current theme. It replaces
-// only Theme: the buffer, selections, scroll position and undo history stay
-// untouched, so switching appearance never discards the user's edits.
+// syncEditorTheme updates the code font each frame and colors by generation.
+// The buffer, selections, scroll position and undo history stay untouched.
 func (a *App) syncEditorTheme(ed *editor.State, gen *int, t *ui.Theme) {
 	if ed == nil || gen == nil {
 		return
 	}
+	a.applyCodeFont(ed)
 	cur := a.themeGeneration()
 	if *gen == cur && ed.Theme != nil {
 		return
@@ -47,11 +47,12 @@ func (a *App) syncEditorTheme(ed *editor.State, gen *int, t *ui.Theme) {
 }
 
 // syncDiffTheme is syncEditorTheme for a cached diff view. DiffState keeps its
-// buffers and hunk/scroll state; only the colors change.
+// buffers and hunk/scroll state; only font/style properties change.
 func (a *App) syncDiffTheme(d *editor.DiffState, gen *int, t *ui.Theme) {
 	if d == nil || gen == nil {
 		return
 	}
+	a.applyDiffFont(d)
 	cur := a.themeGeneration()
 	if *gen == cur && d.Theme != nil {
 		return

@@ -189,14 +189,14 @@ func (a *App) sdkPreviewBody(c *ui.Context, t *ui.Theme, p uikit.Palette, sm *sd
 			color = t.Danger
 		}
 		ui.Text(c, fmt.Sprintf("[%s] %s (%d bytes)", sm.sdkActionLabel(action.Kind), action.RelPath, action.Bytes)).
-			Font("monospace").FontSize(11).TextColor(color)
+			Font(a.codeFont()).FontSize(11).TextColor(color)
 	}
 
 	if len(res.Operations) > 0 {
 		ui.Text(c, fmt.Sprintf("%s (%d)", sm.OperationsHeading, len(res.Operations))).FontSize(12).FontWeight(600).TextColor(p.Text)
 		for _, op := range res.Operations {
 			ui.Text(c, fmt.Sprintf("%s %s → %s", op.Method, op.Path, op.GoName)).
-				Font("monospace").FontSize(11).TextColor(p.Text)
+				Font(a.codeFont()).FontSize(11).TextColor(p.Text)
 		}
 	} else {
 		ui.Text(c, sm.NoOperations).FontSize(11).TextColor(p.Muted)
@@ -205,7 +205,7 @@ func (a *App) sdkPreviewBody(c *ui.Context, t *ui.Theme, p uikit.Palette, sm *sd
 		ui.Text(c, fmt.Sprintf("%s (%d)", sm.ModelsHeading, len(res.Models))).FontSize(12).FontWeight(600).TextColor(p.Text)
 		for _, m := range res.Models {
 			ui.Text(c, fmt.Sprintf("%s · %s · %s", m.Name, m.Kind, m.Origin)).
-				Font("monospace").FontSize(11).TextColor(p.Muted)
+				Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 		}
 	}
 	if len(res.Diagnostics) > 0 {

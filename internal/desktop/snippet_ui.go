@@ -78,7 +78,7 @@ func (a *App) snippetModal(c *ui.Context, t *ui.Theme, st *SnippetState) {
 			ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, sm.RequestLabel+":").FontSize(12).TextColor(p.Muted)
 				ui.Box(c).Grow(1)
-				ui.Text(c, snippetTargetLabel(st)).Font("monospace").FontSize(12).TextColor(p.Text).SingleLine()
+				ui.Text(c, snippetTargetLabel(st)).Font(a.codeFont()).FontSize(12).TextColor(p.Text).SingleLine()
 				ui.Text(c, sm.EnvLabel+":").FontSize(12).TextColor(p.Muted)
 				envLabel := st.EnvID
 				if envLabel == "" {
@@ -123,7 +123,7 @@ func (a *App) snippetModal(c *ui.Context, t *ui.Theme, st *SnippetState) {
 					if len(res.RequiredEnv) > 0 {
 						ui.Text(c, fmt.Sprintf("%s (%d)", a.snippetMsg().RequiredEnvHeading, len(res.RequiredEnv))).FontSize(12).FontWeight(600).TextColor(p.Text)
 						for _, env := range res.RequiredEnv {
-							ui.Text(c, "• "+env).Font("monospace").FontSize(11).TextColor(t.Warning)
+							ui.Text(c, "• "+env).Font(a.codeFont()).FontSize(11).TextColor(t.Warning)
 						}
 					}
 
@@ -141,7 +141,7 @@ func (a *App) snippetModal(c *ui.Context, t *ui.Theme, st *SnippetState) {
 					ui.Text(c, sm.PreviewHeading).FontSize(12).FontWeight(600).TextColor(p.Text)
 					if res.Code != "" {
 						for _, line := range strings.Split(res.Code, "\n") {
-							ui.Text(c, line).Font("monospace").FontSize(11).TextColor(p.Text)
+							ui.Text(c, line).Font(a.codeFont()).FontSize(11).TextColor(p.Text)
 						}
 					}
 				})

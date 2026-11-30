@@ -33,7 +33,9 @@ func appearanceDark(c *ui.Context, cfg *configStore) bool {
 func applyAppearance(c *ui.Context, cfg *configStore) {
 	dark := appearanceDark(c, cfg)
 	p := uikit.PaletteFor(&ui.Theme{Dark: dark})
-	c.SetTheme(uikit.Theme(p, dark))
+	theme := uikit.Theme(p, dark)
+	theme.Font = cfg.interfaceFont()
+	c.SetTheme(theme)
 }
 
 // renderSettings shows the native settings sheet over any window (welcome or
@@ -297,6 +299,8 @@ func settingsCategoryContentWithUpdates(c *ui.Context, p uikit.Palette, m *messa
 		})
 
 		appearanceExtraSettings(c, p, m, cfg)
+
+		fontSettingsGroup(c, p, cfg, setStatus)
 
 	case settingsCategoryLanguage:
 		settingsGroup(c, p, m.LanguageLabel, func() {

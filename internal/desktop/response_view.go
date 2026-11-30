@@ -671,11 +671,11 @@ func (a *App) responseBinaryView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.P
 			}
 		})
 		ui.Text(c, fmt.Sprintf(nm.BinaryInfoFmt, mimeLabel, formatByteSize(res.BodySize), shaHex)).
-			FontSize(11).Font("monospace").FontFeatures("tnum").Selectable().TextColor(p.Muted)
+			FontSize(11).Font(a.codeFont()).FontFeatures("tnum").Selectable().TextColor(p.Muted)
 		if hexDump != "" {
 			ui.Text(c, nm.BinaryPreviewLabel).FontSize(11).TextColor(p.Muted)
 			ui.Scroll(c).Grow(1).FillWidth().BorderWidth(1).BorderColor(p.Hairline).Radius(6).Padding(6, 8).Children(func() {
-				ui.Text(c, hexDump).FontSize(11).Font("monospace").Selectable().TextColor(p.Text)
+				ui.Text(c, hexDump).FontSize(11).Font(a.codeFont()).Selectable().TextColor(p.Text)
 			})
 		}
 	})
@@ -771,14 +771,14 @@ func (a *App) responseJSONTreeView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit
 						}
 
 						if n.Key != "" {
-							ui.Text(c, n.Key+":").FontSize(12).Font("monospace").FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
+							ui.Text(c, n.Key+":").FontSize(12).Font(a.codeFont()).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
 						}
 						valColor := jsonKindColor(n.Kind, p)
 						if row.Matched {
 							valColor = p.Focus
 						}
-						ui.Text(c, n.Value).FontSize(12).Font("monospace").SingleLine().Selectable().TextColor(valColor)
-						ui.Text(c, n.Path).FontSize(10).Font("monospace").SingleLine().TextColor(p.Faint)
+						ui.Text(c, n.Value).FontSize(12).Font(a.codeFont()).SingleLine().Selectable().TextColor(valColor)
+						ui.Text(c, n.Path).FontSize(10).Font(a.codeFont()).SingleLine().TextColor(p.Faint)
 						ui.Box(c).Grow(1)
 
 						if ui.Button(c, nm.CopyJSONPathBtn).Cursor(ui.CursorPointer).Clicked() {
@@ -851,6 +851,7 @@ func (a *App) responseEditorFor(t *ui.Theme, tab *Tab) *editor.State {
 	tab.respBuiltIdx = tab.RespRawIdx
 	tab.respBuiltDegraded = degraded
 	tab.respBuiltGen = a.themeGeneration()
+	a.applyCodeFont(st)
 	return st
 }
 

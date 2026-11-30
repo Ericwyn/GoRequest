@@ -325,11 +325,17 @@ func paneTitleBar(c *ui.Context, p uikit.Palette, title string, accent bool) {
 
 // syncFileSyncModalTheme restyles the conflict modal's cached editors when the
 // app's theme generation moved. The modal's five states are created together,
-// so one generation covers them; only Theme changes, so buffers, selections and
-// scroll positions survive an appearance switch.
+// so one generation covers their colors. Fonts are synced on every draw;
+// buffers, selections and scroll positions survive preference changes.
 func (a *App) syncFileSyncModalTheme(ctrl *fileSyncController, t *ui.Theme) {
 	if ctrl == nil {
 		return
+	}
+	for _, ed := range []*editor.State{ctrl.baseEditor, ctrl.diskEditor, ctrl.mergeEditor} {
+		a.applyCodeFont(ed)
+	}
+	for _, d := range []*editor.DiffState{ctrl.baseDiskDiff, ctrl.diskMergeDiff} {
+		a.applyDiffFont(d)
 	}
 	cur := a.themeGeneration()
 	if ctrl.modalThemeGen == cur && ctrl.baseEditor != nil && ctrl.baseEditor.Theme != nil {

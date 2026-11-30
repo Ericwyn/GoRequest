@@ -668,7 +668,7 @@ func (a *App) docMarkdownOptions(c *ui.Context, root ui.Element, tab *Tab, st *d
 		st.options = &markdown.Options{}
 	}
 	o := st.options
-	o.Theme = a.mgr.workspacePrefs().markdownPolicy().theme(c.Theme())
+	o.Theme = a.docMarkdownTheme(c.Theme())
 	o.LoadImage = func(ref string) (ui.ImageSource, error) {
 		data, info, err := tab.Owner.project.ReadDocAsset(tab.DocRel, ref)
 		if err != nil {

@@ -334,7 +334,7 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 				urlBox := ui.Row(c).Grow(1).MinWidth(0).Height(28).Padding(0, 10).Margin(0, 8).AlignItems(ui.Center).
 					Radius(6).Background(p.Sidebar).Label("request URL surface")
 				urlBox.Children(func() {
-					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font("monospace").Label("request URL")
+					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font(a.codeFont()).Label("request URL")
 					urlInput.OnShortcut(0, ui.KeyEnter, func() { a.trySend(tab) })
 					if urlInput.Changed() {
 						tab.Dirty = true

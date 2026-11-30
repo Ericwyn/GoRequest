@@ -553,7 +553,7 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 	curMode = tab.kvViewMode(kind)
 	if curMode != 0 {
 		ui.Box(c).Grow(1).FillWidth().Radius(10).BorderWidth(1).BorderColor(p.Hairline).Clip().Children(func() {
-			ta := ui.TextArea(c, tab.rawPtr(kind)).Grow(1).FillWidth().Font("monospace")
+			ta := ui.TextArea(c, tab.rawPtr(kind)).Grow(1).FillWidth().Font(a.codeFont())
 			if ta.Changed() {
 				var (
 					parsed []*KVRow

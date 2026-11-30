@@ -85,7 +85,7 @@ func (a *App) b03MethodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
 		row = row.Background(p.Press)
 	}
 	row.Children(func() {
-		ui.Text(c, tab.Method).Font("monospace").FontWeight(600).FontSize(13).
+		ui.Text(c, tab.Method).Font(a.codeFont()).FontWeight(600).FontSize(13).
 			TextColor(uikit.MethodColor(tab.Method, p)).SingleLine().Grow(1).MinWidth(0)
 		ui.Icon(c, uikit.IconChevron).Size(12, 12).TextColor(p.Muted).Shrink(0).Label("request method chevron")
 	})
@@ -120,7 +120,7 @@ func (a *App) b03CustomMethodModal(c *ui.Context, t *ui.Theme) {
 		ui.Column(c).Width(380).Gap(10).Padding(16).Children(func() {
 			ui.Text(c, bm.CustomMethodTitle).Bold().FontSize(16)
 			ui.Text(c, bm.CustomMethodHint).FontSize(12).TextColor(t.TextMuted)
-			inp := ui.TextInput(c, &st.draft).FillWidth().Font("monospace").Placeholder(bm.CustomMethodPlaceholder)
+			inp := ui.TextInput(c, &st.draft).FillWidth().Font(a.codeFont()).Placeholder(bm.CustomMethodPlaceholder)
 			if inp.Submitted() {
 				a.submitCustomMethodDialog()
 			}
@@ -207,7 +207,7 @@ func (a *App) renderQueryURLPreview(c *ui.Context, t *ui.Theme, tab *Tab) {
 	bm := a.bodyMsg()
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Padding(2, 8).FillWidth().Children(func() {
 		ui.Text(c, bm.ResolvedURLWithParamsLabel+":").FontSize(11).FontWeight(600).TextColor(p.Muted)
-		ui.Text(c, full.ResolvedURL).Font("monospace").FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
+		ui.Text(c, full.ResolvedURL).Font(a.codeFont()).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
 	})
 }
 

@@ -108,14 +108,14 @@ func (a *App) wsURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *
 			var urlInput ui.Element
 			grp.Children(func() {
 				ui.Row(c).Width(108).Height(40).Padding(0, 10).Gap(4).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, wm.TabBadge).Font("monospace").FontWeight(700).FontSize(13).
+					ui.Text(c, wm.TabBadge).Font(a.codeFont()).FontWeight(700).FontSize(13).
 						TextColor(wsTabTagColor(p)).SingleLine()
 				})
 				ui.Box(c).Width(1).Height(40).Background(p.Faint).Label("protocol separator")
 				urlBox := ui.Row(c).Grow(1).Padding(6, 10).AlignItems(ui.Center).
 					Radius(8).Background(p.Sidebar)
 				urlBox.Children(func() {
-					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font("monospace").Label("websocket URL")
+					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font(a.codeFont()).Label("websocket URL")
 					urlInput.OnShortcut(0, ui.KeyEnter, func() { a.wsTabConnect(tab) })
 					if urlInput.Changed() {
 						tab.Dirty = true
@@ -311,7 +311,7 @@ func (a *App) wsRenderFacts(c *ui.Context, t *ui.Theme, st *wsTabState, m *wsMes
 		ui.Row(c).FillWidth().Gap(12).Children(func() {
 			ui.Text(c, m.FactsProxy+": "+wsNetLabel(sn)).FontSize(11).TextColor(p.Muted)
 			if sn.Subprotocol != "" {
-				ui.Text(c, "subprotocol: "+sn.Subprotocol).FontSize(11).Font("monospace").TextColor(p.Muted)
+				ui.Text(c, "subprotocol: "+sn.Subprotocol).FontSize(11).Font(a.codeFont()).TextColor(p.Muted)
 			}
 		})
 		ui.Row(c).FillWidth().Gap(12).Children(func() {
@@ -357,11 +357,11 @@ func (a *App) wsRenderTimelineRows(c *ui.Context, t *ui.Theme, st *wsTabState, m
 			row.Background(p.Hover)
 		}
 		row.Children(func() {
-			ui.Text(c, ev.Time.Format("15:04:05.000")).FontSize(11).Font("monospace").TextColor(p.Faint)
+			ui.Text(c, ev.Time.Format("15:04:05.000")).FontSize(11).Font(a.codeFont()).TextColor(p.Faint)
 			ui.Text(c, wsDirectionGlyph(ev.Direction)).FontSize(11).TextColor(wsDirectionColor(ev.Direction, p)).Width(14)
-			ui.Text(c, string(ev.Kind)).FontSize(11).Font("monospace").TextColor(wsKindColor(ev.Kind, t, p)).Width(64)
+			ui.Text(c, string(ev.Kind)).FontSize(11).Font(a.codeFont()).TextColor(wsKindColor(ev.Kind, t, p)).Width(64)
 			preview := wsEventPreview(ev)
-			ui.Text(c, preview).FontSize(11).Font("monospace").SingleLine().TextColor(p.Text).Grow(1)
+			ui.Text(c, preview).FontSize(11).Font(a.codeFont()).SingleLine().TextColor(p.Text).Grow(1)
 			if ev.Sensitive {
 				ui.Text(c, m.SensitiveBadge).FontSize(10).TextColor(t.Warning)
 			}
@@ -393,20 +393,20 @@ func (a *App) wsRenderDetail(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabStat
 		}
 		ui.Column(c).FillWidth().Gap(6).Children(func() {
 			ui.Row(c).FillWidth().Gap(8).Children(func() {
-				ui.Text(c, ev.Time.Format("15:04:05.000")).FontSize(11).Font("monospace").TextColor(p.Faint)
-				ui.Text(c, string(ev.Kind)+" "+string(ev.Direction)).FontSize(11).Font("monospace").TextColor(p.Muted)
+				ui.Text(c, ev.Time.Format("15:04:05.000")).FontSize(11).Font(a.codeFont()).TextColor(p.Faint)
+				ui.Text(c, string(ev.Kind)+" "+string(ev.Direction)).FontSize(11).Font(a.codeFont()).TextColor(p.Muted)
 			})
 			ui.Box(c).Height(1).Background(p.Hairline)
 			ui.Scroll(c).MaxHeight(240).FillWidth().Children(func() {
-				ui.Text(c, ev.Summary).FontSize(11).Font("monospace").TextColor(p.Text)
+				ui.Text(c, ev.Summary).FontSize(11).Font(a.codeFont()).TextColor(p.Text)
 			})
 		})
 		return
 	}
 	ui.Column(c).FillWidth().Gap(6).Children(func() {
 		ui.Row(c).FillWidth().Gap(8).Children(func() {
-			ui.Text(c, item.Time.Format("15:04:05.000")).FontSize(11).Font("monospace").TextColor(p.Faint)
-			ui.Text(c, string(item.Kind)+" "+string(item.Direction)).FontSize(11).Font("monospace").TextColor(p.Muted)
+			ui.Text(c, item.Time.Format("15:04:05.000")).FontSize(11).Font(a.codeFont()).TextColor(p.Faint)
+			ui.Text(c, string(item.Kind)+" "+string(item.Direction)).FontSize(11).Font(a.codeFont()).TextColor(p.Muted)
 			ui.Box(c).Grow(1)
 			save := uikit.ActionCursor(ui.Button(c, m.BtnSaveSelected))
 			if save.Clicked() {
@@ -416,14 +416,14 @@ func (a *App) wsRenderDetail(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabStat
 		ui.Box(c).Height(1).Background(p.Hairline)
 		if item.IsText {
 			ui.Scroll(c).MaxHeight(240).FillWidth().Children(func() {
-				ui.Text(c, string(item.Data)).FontSize(11).Font("monospace").TextColor(p.Text)
+				ui.Text(c, string(item.Data)).FontSize(11).Font(a.codeFont()).TextColor(p.Text)
 			})
 		} else {
 			sha, hexDump := core.FormatBinaryPreview(item.Data, 512)
 			ui.Column(c).Gap(4).Children(func() {
-				ui.Text(c, "sha256: "+sha).FontSize(10).Font("monospace").TextColor(p.Muted)
+				ui.Text(c, "sha256: "+sha).FontSize(10).Font(a.codeFont()).TextColor(p.Muted)
 				ui.Scroll(c).MaxHeight(220).FillWidth().Children(func() {
-					ui.Text(c, hexDump).FontSize(11).Font("monospace").TextColor(p.Text)
+					ui.Text(c, hexDump).FontSize(11).Font(a.codeFont()).TextColor(p.Text)
 				})
 			})
 		}

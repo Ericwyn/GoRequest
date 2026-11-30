@@ -175,7 +175,7 @@ func (a *App) renderOpenAPIImportSyncTab(c *ui.Context, t *ui.Theme, p uikit.Pal
 					FontSize(12).FontWeight(600).TextColor(p.Text)
 				if len(vr.Features32Used) > 0 {
 					ui.Text(c, "OpenAPI 3.2 constructs detected: "+strings.Join(vr.Features32Used, ", ")).
-						Font("monospace").FontSize(11).TextColor(p.Muted)
+						Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				}
 				if len(vr.MissingDependencies) > 0 {
 					ui.Text(c, fmt.Sprintf("%s (%d)", om.MissingRefsHeading, len(vr.MissingDependencies))).
@@ -186,7 +186,7 @@ func (a *App) renderOpenAPIImportSyncTab(c *ui.Context, t *ui.Theme, p uikit.Pal
 							kindTag = "blocked-remote"
 						}
 						ui.Text(c, fmt.Sprintf("[%s] %s at %s: %s", kindTag, dep.RefURI, dep.SchemaPath, dep.Reason)).
-							Font("monospace").FontSize(11).TextColor(t.Danger)
+							Font(a.codeFont()).FontSize(11).TextColor(t.Danger)
 					}
 				}
 			}
@@ -203,7 +203,7 @@ func (a *App) renderOpenAPIImportSyncTab(c *ui.Context, t *ui.Theme, p uikit.Pal
 					}
 					ui.Text(c, fmt.Sprintf("[%s] %s -> %s (%s)%s",
 						strings.ToUpper(string(opItem.Kind)), opItem.OperationKey, opItem.RequestID, opItem.RelPath, preservedNote)).
-						Font("monospace").FontSize(11).TextColor(p.Text)
+						Font(a.codeFont()).FontSize(11).TextColor(p.Text)
 				}
 				for _, cf := range sp.Conflicts {
 					ui.Text(c, fmt.Sprintf("CONFLICT [%s / %s]: %s", cf.OperationKey, cf.Field, cf.Message)).
@@ -228,7 +228,7 @@ func (a *App) renderOpenAPIImportSyncTab(c *ui.Context, t *ui.Theme, p uikit.Pal
 				}
 				for _, ch := range prev.Changes {
 					ui.Text(c, fmt.Sprintf("[%s] %s (%s)", strings.ToUpper(string(ch.Kind)), ch.RelPath, formatByteSize(int64(ch.AfterBytes)))).
-						Font("monospace").FontSize(11).TextColor(p.Muted)
+						Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				}
 				for _, l := range prev.Losses {
 					ui.Text(c, fmt.Sprintf("[%s / %s] %s", l.Severity, l.Code, l.Message)).
@@ -308,17 +308,17 @@ func (a *App) renderOpenAPIExportCoverageTab(c *ui.Context, t *ui.Theme, p uikit
 				ui.Text(c, fmt.Sprintf(
 					"Exportable HTTP Operations: %d (Total Project Requests: %d, Non-HTTP Excluded: %d)",
 					cov.ExportableHTTPOperations, cov.TotalRequests, cov.NotApplicableCount,
-				)).Font("monospace").FontSize(11).TextColor(p.Text)
+				)).Font(a.codeFont()).FontSize(11).TextColor(p.Text)
 				ui.Text(c, fmt.Sprintf(
 					"Descriptions: %d/%d (%.0f%%) | Response Schemas: %d/%d (%.0f%%) | Examples: %d/%d (%.0f%%) | Runtime Assertions (Test): %d/%d (%.0f%%)",
 					cov.WithDescriptionCount, cov.ExportableHTTPOperations, cov.DescriptionCoveragePct,
 					cov.WithResponseSchemaCount, cov.ExportableHTTPOperations, cov.ResponseSchemaCoveragePct,
 					cov.WithExamplesCount, cov.ExportableHTTPOperations, cov.ExamplesCoveragePct,
 					cov.WithTestAssertionsCount, cov.ExportableHTTPOperations, cov.TestAssertionsCoveragePct,
-				)).Font("monospace").FontSize(11).TextColor(p.Muted)
+				)).Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				for _, na := range cov.NotApplicableRequests {
 					ui.Text(c, fmt.Sprintf("[N/A: %s] %s (%s) — %s", na.Protocol, na.Name, na.RequestID, na.Reason)).
-						Font("monospace").FontSize(11).TextColor(t.Warning)
+						Font(a.codeFont()).FontSize(11).TextColor(t.Warning)
 				}
 			}
 
@@ -337,18 +337,18 @@ func (a *App) renderOpenAPIExportCoverageTab(c *ui.Context, t *ui.Theme, p uikit
 				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, om.CompatHeading+":").FontSize(12).FontWeight(700).TextColor(p.Text)
 					ui.Text(c, "["+badge+"]").FontSize(12).FontWeight(700).TextColor(badgeCol)
-					ui.Text(c, fmt.Sprintf("(%s → %s)", cr.SourceVersion, cr.TargetVersion)).Font("monospace").FontSize(11).TextColor(p.Muted)
+					ui.Text(c, fmt.Sprintf("(%s → %s)", cr.SourceVersion, cr.TargetVersion)).Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				})
 				for _, iss := range cr.Issues {
 					ui.Text(c, fmt.Sprintf("[%s] %s at %s: %s", strings.ToUpper(iss.Resolution), iss.Feature, iss.Location, iss.Message)).
-						Font("monospace").FontSize(11).TextColor(badgeCol)
+						Font(a.codeFont()).FontSize(11).TextColor(badgeCol)
 				}
 			}
 
 			// Serialized Spec Preview
 			if st.ExportPreviewText != "" {
 				for _, line := range strings.Split(st.ExportPreviewText, "\n") {
-					ui.Text(c, line).Font("monospace").FontSize(11).TextColor(p.Text)
+					ui.Text(c, line).Font(a.codeFont()).FontSize(11).TextColor(p.Text)
 				}
 			}
 		})
@@ -383,7 +383,7 @@ func (a *App) renderOpenAPIContractValidatorTab(c *ui.Context, t *ui.Theme, p ui
 	ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, om.ActiveRequestLabel+":").FontSize(12).TextColor(p.Muted)
 		ui.Text(c, fmt.Sprintf("%s (%s) — %s", entry.Request.Name, entry.Request.ID, entry.RelPath)).
-			Font("monospace").FontSize(12).FontWeight(600).TextColor(p.Text)
+			Font(a.codeFont()).FontSize(12).FontWeight(600).TextColor(p.Text)
 	})
 
 	// Operation Contract Metadata Inputs
@@ -470,12 +470,12 @@ func (a *App) renderOpenAPIContractValidatorTab(c *ui.Context, t *ui.Theme, p ui
 					ui.Text(c, "["+badge+"]").FontSize(12).FontWeight(700).TextColor(col)
 					ui.Text(c, fmt.Sprintf("Matched status=%s mediaType=%s (%d violation(s))",
 						vr.MatchedStatus, vr.MatchedMediaType, len(vr.Violations))).
-						Font("monospace").FontSize(11).TextColor(p.Muted)
+						Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				})
 				for _, v := range vr.Violations {
 					ui.Text(c, fmt.Sprintf("• %s [ptr: %s] (%s): %s (expected: %s, actual: %s)",
 						v.InstancePath, v.InstancePointer, v.Keyword, v.Message, v.Expected, v.Actual)).
-						Font("monospace").FontSize(11).TextColor(t.Danger)
+						Font(a.codeFont()).FontSize(11).TextColor(t.Danger)
 				}
 			}
 
@@ -488,7 +488,7 @@ func (a *App) renderOpenAPIContractValidatorTab(c *ui.Context, t *ui.Theme, p ui
 						mts = append(mts, m)
 					}
 					ui.Text(c, fmt.Sprintf("Status %s — %s (media types: %s)", stCode, rc.Description, strings.Join(mts, ", "))).
-						Font("monospace").FontSize(11).TextColor(p.Muted)
+						Font(a.codeFont()).FontSize(11).TextColor(p.Muted)
 				}
 			}
 		})

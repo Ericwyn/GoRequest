@@ -118,7 +118,7 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 				urlBox := ui.Row(c).Grow(1).Padding(6, 10).AlignItems(ui.Center).
 					Radius(8).Background(p.Sidebar)
 				urlBox.Children(func() {
-					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font("monospace").Label("graphql URL")
+					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font(a.codeFont()).Label("graphql URL")
 					urlInput.OnShortcut(0, ui.KeyEnter, func() { a.gqlTrySend(tab) })
 					if urlInput.Changed() {
 						tab.Dirty = true
@@ -164,7 +164,7 @@ func (a *App) gqlMethodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
 	method := tab.gqlMethod()
 	row := ui.Row(c).Width(108).Height(40).Padding(0, 10).Gap(4).AlignItems(ui.Center)
 	row.Children(func() {
-		ui.Text(c, method).Font("monospace").FontWeight(700).FontSize(13).
+		ui.Text(c, method).Font(a.codeFont()).FontWeight(700).FontSize(13).
 			TextColor(uikit.MethodColor(method, p)).SingleLine()
 		ui.Icon(c, uikit.IconChevron).FontSize(11).TextColor(p.Muted)
 	})
@@ -188,7 +188,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 	}
 	ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, m.OperationLabel).FontSize(12).TextColor(p.Muted).Width(72)
-		op := ui.Autocomplete(c, &st.operationName, names).Grow(1).Font("monospace").
+		op := ui.Autocomplete(c, &st.operationName, names).Grow(1).Font(a.codeFont()).
 			Placeholder(m.OperationPlaceholder)
 		if op.Changed() {
 			st.parsedDoc = ""
@@ -296,7 +296,7 @@ func (a *App) gqlResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabStat
 		ui.Row(c).FillWidth().Wrap().Gap(8).Padding(6, 10).AlignItems(ui.Center).
 			BorderWidth(1, 0, 0, 0).BorderColor(p.Hairline).Children(func() {
 			ui.Text(c, fmt.Sprintf(m.StatusFmt, res.Status, formatDuration(res.Duration), formatByteSize(res.BodySize))).
-				FontSize(12).Font("monospace").FontFeatures("tnum").TextColor(p.Text)
+				FontSize(12).Font(a.codeFont()).FontFeatures("tnum").TextColor(p.Text)
 			a.gqlClassificationChips(c, cls, m, p)
 			uikit.NativeSegmented(c, &st.resultSection, m.ResultData, m.ResultErrors, m.ResultRaw, m.ResultHeaders)
 			ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Margin(0, 0, 0, ui.Auto).Children(func() {
@@ -360,7 +360,7 @@ func (a *App) gqlDataView(c *ui.Context, cls core.GraphQLResult, m *gqlMessages,
 	}
 	if cls.DataNull {
 		ui.Column(c).Grow(1).Center().Children(func() {
-			ui.Text(c, m.DataNull).Font("monospace").TextColor(p.Muted)
+			ui.Text(c, m.DataNull).Font(a.codeFont()).TextColor(p.Muted)
 		})
 		return
 	}
@@ -380,7 +380,7 @@ func (a *App) gqlDataView(c *ui.Context, cls core.GraphQLResult, m *gqlMessages,
 			ui.Text(c, note).FontSize(11).TextColor(p.Warning).Padding(2, 10)
 		}
 		ui.Scroll(c).Grow(1).FillWidth().Padding(6, 10).Children(func() {
-			ui.Text(c, text).Font("monospace").FontSize(12).Selectable().TextColor(p.Text)
+			ui.Text(c, text).Font(a.codeFont()).FontSize(12).Selectable().TextColor(p.Text)
 		})
 	})
 }
@@ -412,7 +412,7 @@ func (a *App) gqlErrorsView(c *ui.Context, tab *Tab, cls core.GraphQLResult, m *
 					TextColor(p.Danger).Selectable()
 				if len(e.Path) > 0 {
 					if raw, err := json.Marshal(e.Path); err == nil {
-						ui.Text(c, m.ErrorPath+": "+mask(string(raw))).FontSize(11).Font("monospace").
+						ui.Text(c, m.ErrorPath+": "+mask(string(raw))).FontSize(11).Font(a.codeFont()).
 							TextColor(p.Muted).Selectable()
 					}
 				}
@@ -422,13 +422,13 @@ func (a *App) gqlErrorsView(c *ui.Context, tab *Tab, cls core.GraphQLResult, m *
 						locs = append(locs, fmt.Sprintf("%d:%d", loc.Line, loc.Column))
 					}
 					ui.Text(c, m.ErrorLocations+": "+strings.Join(locs, ", ")).FontSize(11).
-						Font("monospace").TextColor(p.Muted).Selectable()
+						Font(a.codeFont()).TextColor(p.Muted).Selectable()
 				}
 				if len(e.Extensions) > 0 {
 					var pretty bytes.Buffer
 					if json.Indent(&pretty, e.Extensions, "", "  ") == nil {
 						ui.Text(c, m.ErrorExtensions+":\n"+mask(pretty.String())).FontSize(11).
-							Font("monospace").TextColor(p.Muted).Selectable()
+							Font(a.codeFont()).TextColor(p.Muted).Selectable()
 					}
 				}
 			}

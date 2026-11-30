@@ -120,6 +120,7 @@ func NewManager(explicitProject string) *Manager {
 		secretStore: platform.NewSecretStore("", nil),
 	}
 	m.cfg.onScaleChanged = m.invalidateWindows
+	m.cfg.onFontsChanged = m.invalidateWindows
 	m.update = newRealUpdateController(m)
 	return m
 }

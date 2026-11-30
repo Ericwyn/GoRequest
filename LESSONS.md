@@ -301,3 +301,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `fix(desktop): remove contrasting sidebar scroll bands` 功能提交；去除磨砂色带，以中性 1 DIP hairline 提示上下溢出，不占布局、不遮挡列表、不拦截输入，并保留已有滚动状态与淡入淡出。
 - Done right: 用真实滚轮到顶部/中间/底部/返回顶部、过滤为不溢出列表；采样侧栏空白 gutter 在上下 18 DIP 范围与 `p.Sidebar` 完全一致，同时检查边界提示显隐、pointer pass-through、设置入口和空闲不持续重绘；导出实际原生树渲染，而非仅测 ScrollState 数值。
 - Seen 1× (2026-11-30).
+
+**增加外观项后必须回归小窗口滚动可达性，不能只验证新增控件。**
+- 本轮本机字体配置未提交初版，将字体分组插到缩放设置前方，已有 `TestAppearanceNativePreviews` 在 560×360、1.1× 下复现缩放菜单触发区域被裁剪，无法实际展开；尚未进入功能提交。
+- 修复 commit：本条所在的 `feat(desktop): configure installed UI and code fonts` 功能提交；保留外观/缩放/标题栏的既有顺序，字体分组追加其后；界面/代码字体从 MyGo `FontFamilies` 枚举、可搜索选择且写入设备配置，缺失字体回退但保留原选择，不修改项目文件。
+- Done right: 先读取实际字体枚举、Theme、editor.Font 和 Combobox 接口；真实搜索/键盘选择/默认恢复/失焦不提交/写盘失败回滚，双语言 560×360、1×/1.3×/2× 滚动选字体及关闭设置；多窗口即时失效、缓存正文/响应/协议/文档/冲突编辑器原位更新，断言草稿/光标/撤销历史，不只在菜单显示字体名。
+- Seen 1× (2026-11-30).

@@ -1,0 +1,185 @@
+package desktop
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"sync"
+
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/editor"
+
+	"gorequest/internal/desktop/uikit"
+)
+
+type fontCatalog struct {
+	families []ui.FontFamily
+	names    map[string]string
+}
+
+func newFontCatalog(families []ui.FontFamily) fontCatalog {
+	catalog := fontCatalog{names: map[string]string{}}
+	for _, f := range families {
+		f.Name = strings.TrimSpace(f.Name)
+		key := strings.ToLower(f.Name)
+		if f.Name == "" {
+			continue
+		}
+		if _, ok := catalog.names[key]; ok {
+			continue
+		}
+		catalog.names[key] = f.Name
+		catalog.families = append(catalog.families, f)
+	}
+	slices.SortFunc(catalog.families, func(a, b ui.FontFamily) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
+	return catalog
+}
+
+// MyGo caches the OS enumeration too. Keep our normalized index so rendering
+// editors never enumerates/copies hundreds of families per text node or frame.
+var installedFontCatalog = sync.OnceValue(func() fontCatalog { return newFontCatalog(ui.FontFamilies()) })
+
+func (f fontCatalog) resolve(name, fallback string) string {
+	if name = strings.TrimSpace(name); name != "" {
+		if resolved, ok := f.names[strings.ToLower(name)]; ok {
+			return resolved
+		}
+	}
+	return fallback
+}
+
+func (f fontCatalog) choices(code bool, defaultLabel string) []string {
+	out := []string{defaultLabel}
+	if code {
+		for _, family := range f.families {
+			if family.Monospaced {
+				out = append(out, family.Name)
+			}
+		}
+	}
+	for _, family := range f.families {
+		if !code || !family.Monospaced {
+			out = append(out, family.Name)
+		}
+	}
+	return out
+}
+
+func (s *configStore) interfaceFont() string {
+	if s == nil || strings.TrimSpace(s.cfg.InterfaceFont) == "" {
+		return ""
+	}
+	return installedFontCatalog().resolve(s.cfg.InterfaceFont, "")
+}
+func (s *configStore) codeFont() string {
+	if s == nil || strings.TrimSpace(s.cfg.CodeFont) == "" {
+		return "monospace"
+	}
+	return installedFontCatalog().resolve(s.cfg.CodeFont, "monospace")
+}
+
+// Keep the requested name if a font disappears: use the default now and apply
+// it again when the user reinstalls it, without rewriting their preference.
+func (s *configStore) setFontFamily(code bool, name string) error {
+	name = strings.TrimSpace(name)
+	if name != "" {
+		canonical := installedFontCatalog().resolve(name, "")
+		if canonical == "" {
+			return fmt.Errorf("font family %q is unavailable", name)
+		}
+		name = canonical
+	}
+	previous := s.cfg
+	if code {
+		s.cfg.CodeFont = name
+	} else {
+		s.cfg.InterfaceFont = name
+	}
+	if err := s.save(); err != nil {
+		s.cfg = previous
+		return err
+	}
+	if s.onFontsChanged != nil {
+		s.onFontsChanged()
+	}
+	return nil
+}
+
+func (a *App) codeFont() string {
+	if a == nil || a.mgr == nil {
+		return "monospace"
+	}
+	return a.mgr.cfg.codeFont()
+}
+func (a *App) applyCodeFont(ed *editor.State) {
+	if ed == nil {
+		return
+	}
+	ed.Font.Family = a.codeFont()
+	if a != nil && a.mgr != nil {
+		ed.Font.Size = float32(a.mgr.workspacePrefs().fontSize())
+	}
+}
+func (a *App) applyDiffFont(d *editor.DiffState) {
+	if d == nil {
+		return
+	}
+	d.Font.Family = a.codeFont()
+	if a != nil && a.mgr != nil {
+		d.Font.Size = float32(a.mgr.workspacePrefs().fontSize())
+	}
+}
+
+type fontMessages struct{ Section, Interface, Code, Default, SearchHint, Note, Missing, SampleUI, SampleCode string }
+
+func fontMessagesFor(l language) fontMessages {
+	if l == langEnglish {
+		return fontMessages{"Fonts", "Interface font", "Code font", "System default", "Type a font name to filter", "Installed fonts on this device only. Code fonts list monospaced families first. Newly installed fonts appear after restart.", "Unavailable: %s — using system default", "GoRequest · Request settings · 请求设置", "const status = 200; // 字体预览"}
+	}
+	return fontMessages{"字体", "界面字体", "代码字体", "系统默认", "输入字体名称筛选", "仅使用本机已安装字体；代码字体优先列出等宽字体。新安装的字体重启后显示。", "字体不可用：%s，当前使用系统默认", "GoRequest · 请求设置 · Request settings", "const status = 200; // 字体预览"}
+}
+
+func fontSettingsGroup(c *ui.Context, p uikit.Palette, cfg *configStore, setStatus func(string)) {
+	m := fontMessagesFor(cfg.language())
+	catalog := installedFontCatalog()
+	settingsGroup(c, p, m.Section, func() {
+		ui.Column(c).FillWidth().Gap(12).Children(func() {
+			for _, code := range []bool{false, true} {
+				label, key, requested, family := m.Interface, "interface-font-select", cfg.cfg.InterfaceFont, cfg.interfaceFont()
+				if code {
+					label, key, requested, family = m.Code, "code-font-select", cfg.cfg.CodeFont, cfg.codeFont()
+				}
+				ui.Column(c).Key(key).FillWidth().Gap(4).Children(func() {
+					ui.Text(c, label).FontSize(12).TextColor(p.Muted)
+					choice := requested
+					if choice == "" {
+						choice = m.Default
+					}
+					picker := ui.Combobox(c, &choice, catalog.choices(code, m.Default)).FillWidth().Height(30).Label(key).Tooltip(m.SearchHint)
+					if picker.Changed() {
+						name := choice
+						if name == m.Default {
+							name = ""
+						}
+						if err := cfg.setFontFamily(code, name); err != nil {
+							if setStatus != nil {
+								setStatus(err.Error())
+							}
+						} else {
+							c.Invalidate()
+						}
+					}
+					if requested != "" && catalog.resolve(requested, "") == "" {
+						ui.Text(c, fmt.Sprintf(m.Missing, requested)).FontSize(11).TextColor(p.Muted).FillWidth()
+					}
+					sample := m.SampleUI
+					if code {
+						sample = m.SampleCode
+					}
+					ui.Text(c, sample).Font(family).FontSize(13).SingleLine().FillWidth().Clip().Label(key + "-preview").TextColor(p.Text)
+				})
+			}
+			ui.Text(c, m.Note).FontSize(11).TextColor(p.Muted).FillWidth()
+		})
+	})
+}

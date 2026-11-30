@@ -33,6 +33,9 @@ type recentProject struct {
 // absent and take their defaults (see restoreLastEnabled).
 type appConfig struct {
 	Appearance string `json:"appearance,omitempty"`
+	// Font families are device-only choices; empty means the OS default.
+	InterfaceFont string `json:"interfaceFont,omitempty"`
+	CodeFont      string `json:"codeFont,omitempty"`
 	// InterfaceScale is independent of the monitor's pixel density. Zero and
 	// unsupported values from older/edited configs mean the default 1×.
 	InterfaceScale float32 `json:"interfaceScale,omitempty"`
@@ -90,8 +93,9 @@ type historyPrefs struct {
 type configStore struct {
 	path string
 	cfg  appConfig
-	// Called on the UI thread so all open windows pick up the shared zoom.
+	// UI-thread notifications repaint all windows without replacing their state.
 	onScaleChanged func()
+	onFontsChanged func()
 }
 
 // configFilePath returns the default config file under the OS config dir, or ""

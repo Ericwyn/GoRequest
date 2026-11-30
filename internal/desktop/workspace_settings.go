@@ -346,6 +346,7 @@ func (s *workspacePrefsStore) setPinned(path string, pinned bool) {
 
 // editorPolicy is the immutable snapshot applied to an editor.State.
 type editorPolicy struct {
+	FontFamily  string
 	FontSize    float32
 	TabSize     int
 	SoftWrap    bool
@@ -365,7 +366,8 @@ func (p editorPolicy) apply(st *editor.State) {
 	if st == nil {
 		return
 	}
-	st.Font = ui.Font{Size: p.FontSize}
+	st.Font.Family = p.FontFamily
+	st.Font.Size = p.FontSize
 	st.TabSize = p.TabSize
 	st.SoftWrap = p.SoftWrap
 	if p.LineNumbers {
@@ -402,6 +404,7 @@ func (a *App) applyEditorPrefs(tab *Tab) {
 		return
 	}
 	p := a.mgr.workspacePrefs().editorPolicy()
+	p.FontFamily = a.codeFont()
 	p.apply(tab.DocEditor)
 	p.apply(tab.bodyEditor)
 	p.apply(tab.respEditor)
