@@ -24,7 +24,7 @@ func TestTitleBarGNOMEStyleSurfaces(t *testing.T) {
 					})
 				}, 720, 100)
 				tt.SetDark(dark)
-				background, button, hover, pressed := "#ffffff", "#ebebeb", "#dedede", "#cecece"
+				background, button, hover, pressed := "#eeeef0", "#dedee2", "#d2d2d7", "#c6c6cc"
 				if dark {
 					background, button, hover, pressed = "#242424", "#3c3c3c", "#4b4b4b", "#565656"
 				}
@@ -37,6 +37,11 @@ func TestTitleBarGNOMEStyleSurfaces(t *testing.T) {
 					}
 				}
 				assertPixel(360, 4, background)
+				separator := "#dcdce1"
+				if dark {
+					separator = "#343437"
+				}
+				assertPixel(360, 39, separator)
 				for _, label := range []string{m.WindowMinimize, m.WindowMaximize, m.WindowClose} {
 					r, ok := tt.Find(label)
 					if !ok {
@@ -54,6 +59,32 @@ func TestTitleBarGNOMEStyleSurfaces(t *testing.T) {
 				}
 				writeRGBA(t, tt.Image(), os.Getenv("PREVIEW_OUT"), fmt.Sprintf("gnome-titlebar-dark%v-%gx.png", dark, zoom))
 			})
+		}
+	}
+}
+
+// A title bar must be evaluated against both workbench surfaces, especially
+// the empty state where a white header used to merge with the content pane.
+func TestTitleBarWorkbenchSurfaceHierarchy(t *testing.T) {
+	for _, dark := range []bool{false, true} {
+		a := setupPreviewProject(t, dark)
+		a.separateTitleBar = true
+		a.win = &titleBarTestWindow{}
+		a.ps.tabs = nil
+		a.ps.active = 0
+		for _, zoom := range []float32{1, 2} {
+			a.mgr.cfg.cfg.InterfaceScale = zoom
+			img := ui.Render(a.View, 1440, 1000, 1)
+			header := img.RGBAAt(720, 4)
+			sidebar := img.RGBAAt(250, 500)
+			content := img.RGBAAt(1000, 500)
+			if header == sidebar || header == content {
+				t.Fatalf("header merges with workbench: dark=%v zoom=%g header=%v sidebar=%v content=%v", dark, zoom, header, sidebar, content)
+			}
+			if !dark && !(header.R < sidebar.R && sidebar.R < content.R) {
+				t.Fatalf("want light gray header, lighter sidebar, white content: %v / %v / %v", header, sidebar, content)
+			}
+			writeRGBA(t, img, os.Getenv("PREVIEW_OUT"), fmt.Sprintf("titlebar-empty-dark%v-%gx.png", dark, zoom))
 		}
 	}
 }
