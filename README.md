@@ -94,10 +94,11 @@
 
 | 平台 | 架构 | 产物 |
 | --- | --- | --- |
-| macOS 12+ | Apple Silicon / Intel | 含 `GoRequest.app` 的 `.dmg` |
+| macOS 12+ | Apple Silicon / Intel | 含 `GoRequest.app` 的 `.dmg` 与 `.tar.gz` |
 | Windows | x64 / ARM64 | `.exe` 安装器、`.zip` 便携版 |
+| Linux | amd64 / arm64 | 独立二进制 `.tar.gz`、Debian/Ubuntu `.deb` |
 
-macOS 使用 ad-hoc 签名，Windows 未配置代码签名，首次打开时系统可能提示来源验证。实际可用版本与附件以 Releases 页面为准；如果尚无可用附件，可以按下面的方式从源码运行。发布工作流暂不提供 Linux 附件；Debian/Ubuntu 用户可使用下方脚本自行构建 `.deb`。
+macOS 使用 ad-hoc 签名，Windows 未配置代码签名，首次打开时系统可能提示来源验证。实际可用版本与附件以 Releases 页面为准；如果尚无可用附件，可以按下面的方式从源码运行。Linux 压缩包仍需系统运行库，并非完全静态应用；Debian/Ubuntu 推荐通过 `apt install ./包名.deb` 安装并解析依赖。每次完整发布附带 `SHA256SUMS`。维护者发布方法见 [发布指南](docs/releasing.md)。
 
 <details>
 <summary>从源码体验</summary>

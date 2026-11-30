@@ -6,15 +6,24 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to rebuild (for example v0.1.0)
+        description: Existing tag to build (for example v1.2.3)
         required: true
         type: string
+      publish:
+        description: Upload to the existing release (otherwise build artifacts only)
+        default: false
+        type: boolean
   pull_request:
     paths:
       - .github/workflows/release.yml
+      - scripts/**
+      - assets/brand/**
+      - cmd/gorequest-desktop/**
+      - internal/**
       - mygo.json
       - go.mod
       - go.sum
+      - LICENSE
 
 permissions:
   contents: read
@@ -28,10 +37,35 @@ env:
   CGO_ENABLED: '0'
 
 jobs:
+  validate:
+    name: Validate release scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Test release metadata and packaging guards
+        run: |
+          node --test scripts/test-release.mjs
+          sh -n scripts/build-deb.sh scripts/test-build-deb.sh
+          sh scripts/test-build-deb.sh
+
   build:
     name: Build ${{ matrix.platform }}/${{ matrix.arch }}
+    needs: validate
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +82,12 @@ jobs:
           - platform: darwin
             arch: arm64
             runner: macos-15
+          - platform: linux
+            arch: amd64
+            runner: ubuntu-24.04
+          - platform: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
     defaults:
       run:
         shell: bash
@@ -57,88 +97,90 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.ref || format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
           persist-credentials: false
-
-      - name: Set up Go
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-
-      - name: Set the application version from the release tag
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install Linux packaging tools
+        if: matrix.platform == 'linux'
         run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const config = JSON.parse(fs.readFileSync('mygo.json', 'utf8'));
-          const tag = process.env.RELEASE_TAG;
-          if (tag) {
-            const match = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$/.exec(tag);
-            if (!match) throw new Error('Release tag must be a version such as v1.2.3 or v1.2.3-beta.1');
-            config.version = match[1];
-            fs.writeFileSync('mygo.json', JSON.stringify(config, null, 2) + '\n');
-          }
-          fs.appendFileSync(process.env.GITHUB_ENV, `APP_VERSION=${config.version}\n`);
-          NODE
-
-      - name: Install the MyGo CLI at the application's dependency version
-        run: |
-          mygo_version=$(go list -m -f '{{.Version}}' github.com/egoist/mygo)
-          go install "github.com/egoist/mygo/cmd/mygo@$mygo_version"
-
-      - name: Build and package the application
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y dpkg-dev python3 desktop-file-utils
+      - name: Build and package through the shared script
         env:
           TARGET_PLATFORM: ${{ matrix.platform }}/${{ matrix.arch }}
-        run: mygo build -platform "$TARGET_PLATFORM" -skip-notarize
-
-      - name: Collect the macOS disk image
-        if: matrix.platform == 'darwin'
-        env:
-          TARGET_ARCH: ${{ matrix.arch }}
         run: |
-          mkdir -p bin/release-assets
-          cp "bin/release/darwin-$TARGET_ARCH/gorequest-$APP_VERSION-$TARGET_ARCH.dmg" bin/release-assets/
-
-      - name: Collect the Windows installer and portable archive
-        if: matrix.platform == 'windows'
-        shell: pwsh
-        env:
-          TARGET_ARCH: ${{ matrix.arch }}
-        run: |
-          $output = "bin/release/windows-$env:TARGET_ARCH"
-          New-Item -ItemType Directory -Force bin/release-assets | Out-Null
-          Copy-Item "$output/gorequest-setup-$env:APP_VERSION-$env:TARGET_ARCH.exe" bin/release-assets/
-          Compress-Archive -Path "$output/GoRequest.exe", "$output/LICENSE" -DestinationPath "bin/release-assets/gorequest-$env:APP_VERSION-windows-$env:TARGET_ARCH.zip"
-
+          # Use the source commit time, not a runner-local clock or release date.
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          args=(build --platform "$TARGET_PLATFORM")
+          if [[ -n "$RELEASE_TAG" ]]; then args+=(--version "$RELEASE_TAG"); fi
+          node scripts/release.mjs "${args[@]}"
       - name: Store the release assets
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: release-${{ matrix.platform }}-${{ matrix.arch }}
           path: bin/release-assets/*
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
           compression-level: 0
 
-  publish:
-    name: Attach assets to the release
-    if: github.event_name != 'pull_request'
+  verify:
+    name: Verify complete release and checksums
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: bin/release-assets
+      - name: Check all assets and create checksums
+        shell: bash
+        run: |
+          args=(verify)
+          if [[ -n "$RELEASE_TAG" ]]; then args+=(--version "$RELEASE_TAG"); fi
+          node scripts/release.mjs "${args[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: checksums
+          path: bin/release-assets/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Verify and attach release assets
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    needs: verify
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Download all four platform builds
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Download all six platform builds
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: release-*
           merge-multiple: true
-          path: release-assets
-
-      - name: Create checksums and upload to the existing release
-        working-directory: release-assets
+          path: bin/release-assets
+      - name: Verify completeness, checksum and upload
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          gh release view "$RELEASE_TAG" >/dev/null
-          sha256sum -- *.dmg *.exe *.zip > SHA256SUMS
-          gh release upload "$RELEASE_TAG" --clobber -- *.dmg *.exe *.zip SHA256SUMS
+        run: node scripts/release.mjs publish --version "$RELEASE_TAG"

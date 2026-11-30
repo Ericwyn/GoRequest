@@ -349,3 +349,15 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `build: add native Linux deb packaging scripts` 功能提交；显式列出 GTK/Pango/Cairo/epoxy/secret/CA 依赖，无 root 私有目录构建、root-owner-group 归档、版本严格校验和预发布排序，编译失败不替换成功包；WebKit 为 MyGo 按需加载，当前原生应用不强制依赖。
 - Done right: 真正打包 amd64/arm64，dpkg-deb 检查控制字段、文件路径与所有权，解包校验 launcher/icon/license，amd64 执行 -h，含空格路径与 checkout 外调用、非法参数及编译失败保留旧包；不把交叉编译成功说成已在 ARM 桌面运行或执行了系统安装。
 - Seen 1× (2026-11-30).
+
+**发布文件名的 Debian 版本转换必须只处理预发布段，不能改动 build metadata。**
+- 2026-11-30 发布脚本未提交初版使用未锚定的连字符替换，把 `1.2.3+build-test` 错改为 `1.2.3+build~test`，与现有 DEB 脚本实际产物名不一致；新回归测试立即捕获，未发布。
+- 修复 commit：本条所在的 `ci: release all desktop platforms through shared scripts` 功能提交；替换限定在 `+` 之前，保持 build metadata 原样。
+- Done right: 同时断言 stable+build-hyphen、prerelease-hyphen+build-hyphen、非法 SemVer 和完整 12 文件集合，真实 Linux 双架构打包后核对文件名及 DEB Version。
+- Seen 1× (2026-11-30).
+
+**修改工作流须按 YAML 层级定位，不能对子串中的同名键盲目插入。**
+- 2026-11-30 发布工作流未提交编辑中，用子串 `  publish:` 定位 job，误命中 workflow_dispatch 的同名 input，把 verify job 插入 inputs；立即检查完整文件头尾时发现，未提交或执行。
+- 修复 commit：本条所在的 `ci: release all desktop platforms through shared scripts` 功能提交；恢复 input 并将 verify 放回 jobs，同步验证 jobs 集合及 dispatch inputs 层级。
+- Done right: YAML 解析后断言 jobs、矩阵数量和权限结构，再运行 actionlint；文本替换必须锚定完整行及正确层级，不能只看局部 diff。
+- Seen 1× (2026-11-30).
