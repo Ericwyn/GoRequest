@@ -1,7 +1,10 @@
 package desktop
 
 import (
+	"fmt"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 
 	"gorequest/internal/core"
 )
@@ -106,9 +109,16 @@ func (a *App) startClose(ps *projectState, targets []*Tab) {
 	}
 	q := make([]*Tab, 0, len(targets))
 	for _, t := range targets {
-		if t != nil && ps.indexOfTab(t) >= 0 {
-			q = append(q, t)
+		if t == nil || ps.indexOfTab(t) < 0 {
+			continue
 		}
+		if t.renaming {
+			if err := ps.commitTabRename(t); err != nil {
+				a.status = err.Error()
+				return
+			}
+		}
+		q = append(q, t)
 	}
 	if len(q) == 0 {
 		return
@@ -226,19 +236,22 @@ func (a *App) closeAll() {
 // begins at the current title so the user edits it rather than retyping, and
 // only one tab can be renaming at a time. Documents are left alone: their title
 // is the file name, and there is no Core operation that renames the file.
-func beginTabRename(ps *projectState, tab *Tab) {
-	if ps == nil || tab == nil || tab.Kind != "request" {
-		return
+func beginTabRename(ps *projectState, tab *Tab) error {
+	if ps == nil || tab == nil || tab.Kind != "request" || tab.renaming {
+		return nil
 	}
 	for _, other := range ps.tabs {
-		if other != tab {
-			other.renaming = false
-			other.renameText = ""
+		if other != tab && other.renaming {
+			if err := ps.commitTabRename(other); err != nil {
+				return err
+			}
 		}
 	}
 	ps.activateTab(tab)
 	tab.renaming = true
 	tab.renameText = tab.Title
+	tab.renameHadFocus, tab.renameExitPending, tab.renameSaveAttempted, tab.renamePointerKnown = false, false, false, false
+	return nil
 }
 
 // cancelTabRename closes the editor without touching the title (Esc).
@@ -250,36 +263,54 @@ func cancelTabRename(tab *Tab) {
 	tab.renameText = ""
 }
 
-// commitTabRename applies the draft title (Enter). A blank draft, or one that
-// matches the current title, keeps the old title and leaves the tab clean.
-// Otherwise the tab is marked dirty so the rename goes through the normal
-// save/close protection.
-func commitTabRename(tab *Tab) {
-	if tab == nil {
-		return
+// commitTabRename persists only the name against the tab's baseline. Read the
+// disk snapshot rather than requestFromTab: blur must never save unrelated
+// URL/body/auth drafts or replace their buffers. Failed writes retain the editor.
+func (ps *projectState) commitTabRename(tab *Tab) error {
+	if tab == nil || !tab.renaming {
+		return nil
 	}
-	tab.renaming = false
 	title := strings.TrimSpace(tab.renameText)
-	tab.renameText = ""
 	if title == "" || title == tab.Title {
-		return
+		cancelTabRename(tab)
+		return nil
 	}
+	if ps == nil || ps.project == nil || tab.Entry == nil || tab.Entry.Request == nil {
+		return fmt.Errorf("no request to rename")
+	}
+	ctrl := peekFileSync(ps)
+	if ctrl != nil && ctrl.engine != nil {
+		if conflict := ctrl.engine.ConflictFor(ctrl.bufferIDForTab(tab)); conflict != nil {
+			return &core.ConflictError{Path: tab.Entry.RelPath, Baseline: conflict.BaselineDigest, Disk: conflict.DiskDigest}
+		}
+	}
+	data, _, err := ps.project.Store.ReadBounded(tab.Entry.RelPath, ps.project.Store.EffectiveLimits().MaxYAMLBytes)
+	if err != nil {
+		return err
+	}
+	var saved core.Request
+	if err := yaml.Unmarshal(data, &saved); err != nil {
+		return err
+	}
+	saved.Name = title
+	// A temporary entry keeps the live request model (which also holds unsaved
+	// settings) intact; only its name and baseline advance after success.
+	entry := *tab.Entry
+	if _, err := ps.project.SaveRequestPreserving(&entry, &saved, tab.Baseline); err != nil {
+		return err
+	}
+	tab.Entry.Request.Name = title
+	tab.Entry.BaselineDigest = entry.BaselineDigest
+	ps.project.Requests[tab.Entry.Request.ID] = tab.Entry
+	tab.Baseline = entry.BaselineDigest
 	tab.Title = title
-	syncTabTitleToRequest(tab)
-	tab.Dirty = true
-}
-
-// syncTabTitleToRequest copies a committed tab title into the request model.
-// requestFromTab (tab.go) rebuilds the request from the tab's fields but does
-// not copy Tab.Title into Request.Name, and SaveRequest persists whatever that
-// request holds, so without this the rename would vanish on save. This is the
-// smallest implementation that keeps the title on the save path; it lives here
-// because tab.go is outside this task's file scope.
-func syncTabTitleToRequest(tab *Tab) {
-	if tab == nil || tab.Kind != "request" || tab.Entry == nil || tab.Entry.Request == nil {
-		return
+	if ctrl != nil {
+		if savedBytes, _, err := ps.project.Store.ReadBounded(tab.Entry.RelPath, ps.project.Store.EffectiveLimits().MaxYAMLBytes); err == nil {
+			ctrl.recordLocalSave(tab.Entry.RelPath, savedBytes)
+		}
 	}
-	tab.Entry.Request.Name = tab.Title
+	cancelTabRename(tab)
+	return nil
 }
 
 // --- move ----------------------------------------------------------------

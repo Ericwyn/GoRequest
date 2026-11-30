@@ -20,8 +20,7 @@ func doubleClickTab(t *testing.T, tt *ui.Tester, tab *Tab) {
 }
 
 // Double-clicking a tab name opens the in-place editor; typing a new name and
-// pressing Enter renames the request and marks the tab dirty, so the normal
-// save path writes the new name back.
+// pressing Enter saves the name without saving unrelated request drafts.
 func TestTabDoubleClickRenameCommitsOnEnter(t *testing.T) {
 	a, ps := openTestProject(t, "Demo")
 	tab := openRequestTabs(t, ps, "Alpha")[0]
@@ -46,15 +45,15 @@ func TestTabDoubleClickRenameCommitsOnEnter(t *testing.T) {
 	if tab.Title != "Renamed" {
 		t.Fatalf("Enter should commit the typed title, got %q", tab.Title)
 	}
-	if !tab.Dirty {
-		t.Fatal("a rename should mark the tab dirty")
+	if tab.Dirty {
+		t.Fatal("saved title-only rename should remain clean")
 	}
-	// requestFromTab does not copy Tab.Title into Request.Name, so the commit
-	// syncs it; otherwise SaveRequest would persist the old name.
+	// The model and disk name advance together; other dirty request fields
+	// retain the normal save/close protection.
 	if tab.Entry == nil || tab.Entry.Request == nil || tab.Entry.Request.Name != "Renamed" {
 		t.Fatalf("rename should reach the request model, got %+v", tab.Entry)
 	}
-	// Saving then writes the new name back through the normal path.
+	// A later ordinary save must accept the advanced baseline.
 	if err := ps.saveTab(tab); err != nil {
 		t.Fatalf("save the renamed tab: %v", err)
 	}

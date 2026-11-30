@@ -273,12 +273,12 @@ func (t *Tab) ensureTrailingBlank(kind kvKind) {
 
 // --- view ----------------------------------------------------------------
 
-// KV table density (§6): the rows are a fixed 36 high, and the bordered panel
-// around them hugs the content between a floor that keeps a few rows usable
+// KV table density (§6): 36 DIP fields sit in 44 DIP rows, leaving 8 DIP
+// between inputs. The bordered panel around them hugs the content between a floor that keeps a few rows usable
 // and a ceiling past which the panel scrolls instead of growing further. The
 // inset accounts for the panel's hairline border so a full row is never cut.
 const (
-	kvRowHeight  float32 = 36
+	kvRowHeight  float32 = 44
 	kvPanelFloor float32 = 108
 	kvPanelCeil  float32 = 320
 	kvPanelInset float32 = 2
@@ -588,7 +588,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	blank := row.isBlank()
-	r := ui.Row(c).Key(row.ID).Label("kv-row:"+row.ID).Height(36).Gap(8).AlignItems(ui.Center).FillWidth().Padding(0, 8)
+	r := ui.Row(c).Key(row.ID).Label("kv-row:"+row.ID).Height(kvRowHeight).Gap(8).AlignItems(ui.Center).FillWidth().Padding(4, 8)
 	if r.Hovered() {
 		r.Background(p.Hover)
 	}
@@ -608,7 +608,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.Dirty = true
 		}
 		keyPh, valPh := kvCellPlaceholders(m, blank)
-		keyEl := ui.Autocomplete(c, &row.Name, suggestionsFor(kind)).Width(200).Shrink(0).Placeholder(keyPh).Label("kv-key:" + row.ID)
+		keyEl := ui.Autocomplete(c, &row.Name, suggestionsFor(kind)).Padding(2, 10).Height(kvRowHeight - 8).Width(200).Shrink(0).Placeholder(keyPh).Label("kv-key:" + row.ID)
 		if tab.kvFocusID == row.ID && !tab.kvFocusVal {
 			keyEl.Focus()
 			tab.kvFocusID = ""
@@ -625,7 +625,7 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.ensureTrailingBlank(kind)
 		}
 		vals := filterSuggestions(valueSuggestions(row.Name, kind), row.Value)
-		valEl := ui.Autocomplete(c, &row.Value, vals).Grow(1).MinWidth(0).Placeholder(valPh).Label("kv-value:" + row.ID)
+		valEl := ui.Autocomplete(c, &row.Value, vals).Padding(2, 10).Height(kvRowHeight - 8).Grow(1).MinWidth(0).Placeholder(valPh).Label("kv-value:" + row.ID)
 		if tab.kvFocusID == row.ID && tab.kvFocusVal {
 			valEl.Focus()
 			tab.kvFocusID = ""

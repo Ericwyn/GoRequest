@@ -6,15 +6,19 @@ import "github.com/egoist/mygo/ui"
 // 6 DIP thumb and 12 DIP track remain the hit geometry, while only a centered
 // 3 DIP indicator is painted. The scope changes no other application scroller.
 // Wheel, focus reveal, track paging and captured thumb dragging stay native.
-func TabScroll(c *ui.Context, theme *ui.Theme, children func()) ui.Element {
+func TabScroll(c *ui.Context, theme *ui.Theme, children func(), contentHeight ...float32) ui.Element {
+	height := TabHeight
+	if len(contentHeight) > 0 {
+		height = max(height, contentHeight[0])
+	}
 	const trackHeight float32 = 12
 	local := *theme
 	local.ScrollbarWidth = 6
 	local.Scrollbar = ui.Transparent
 	var scroll ui.Element
-	ui.Themed(c, &local).Grow(1).Height(trackHeight + TabHeight).Background(ui.Transparent).Children(func() {
+	ui.Themed(c, &local).Grow(1).Height(trackHeight + height).Background(ui.Transparent).Children(func() {
 		scroll = ui.ScrollHorizontal(c).Fill().Padding(trackHeight, 0, 0, 0).
-			ScrollbarInsets(0, 0, TabHeight, 0)
+			ScrollbarInsets(0, 0, height, 0)
 		state := ui.Local(scroll, "tab-scroll", func() ui.ScrollState { return ui.ScrollState{} })
 		scroll.TrackScroll(state).Children(children)
 		// The native ScrollState is updated by layout before this paint callback,

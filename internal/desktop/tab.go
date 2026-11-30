@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
 	"gorequest/internal/core"
@@ -80,8 +81,14 @@ type Tab struct {
 	Dirty    bool
 	Baseline string
 	// renaming/renameText drive in-place tab renaming (§4).
-	renaming   bool
-	renameText string
+	renaming                       bool
+	renameText                     string
+	renameInput                    ui.Handle
+	renameHadFocus                 bool
+	renameExitPending              bool
+	renameSaveAttempted            bool
+	renamePointerKnown             bool
+	renamePointerX, renamePointerY float32
 	// focusURL asks the next frame to focus the URL input (after a send, so the
 	// user can tweak and resend without hunting for the field).
 	focusURL bool

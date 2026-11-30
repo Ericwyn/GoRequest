@@ -45,6 +45,12 @@ func tabStripMethodColor(tab *Tab, p uikit.Palette) ui.Color {
 // stays reachable.
 func (a *App) tabBar(c *ui.Context, t *ui.Theme, ps *projectState) {
 	p := uikit.PaletteFor(t)
+	stripHeight := uikit.TabHeight
+	for _, tab := range ps.tabs {
+		if tab.renaming {
+			stripHeight = max(stripHeight, tabRenameHeight(c, tab)+2)
+		}
+	}
 	ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(6).Padding(0, 8).
 		Background(p.BG).BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Children(func() {
 		uikit.TabScroll(c, t, func() {
@@ -53,7 +59,7 @@ func (a *App) tabBar(c *ui.Context, t *ui.Theme, ps *projectState) {
 					a.tabItem(c, t, ps, tab)
 				}
 			})
-		})
+		}, stripHeight)
 		a.openedMenu(c, t, ps)
 	})
 }
@@ -74,9 +80,13 @@ func (a *App) tabItem(c *ui.Context, t *ui.Theme, ps *projectState, tab *Tab) {
 	}
 	uikit.TabItemWithActions(c, p, "tab:"+tabIdentity(tab), spec,
 		translate(a.msg().CloseTabTip, tabIdentity(tab)), uikit.TabItemActions{
-			OnActivate:    func() { ps.activateTab(tab) },
-			OnClose:       func() { a.startClose(ps, []*Tab{tab}) },
-			OnDoubleClick: func() { beginTabRename(ps, tab) },
+			OnActivate: func() { ps.activateTab(tab) },
+			OnClose:    func() { a.startClose(ps, []*Tab{tab}) },
+			OnDoubleClick: func() {
+				if err := beginTabRename(ps, tab); err != nil {
+					a.status = err.Error()
+				}
+			},
 			OnMiddleClick: func() { a.startClose(ps, []*Tab{tab}) },
 			OnContextMenu: func(m *ui.Menu) { a.tabContextMenu(m, ps, tab) },
 		})
@@ -109,21 +119,40 @@ func (a *App) tabContextMenu(m *ui.Menu, ps *projectState, tab *Tab) {
 
 // tabRenameField draws the in-place rename editor over a tab: the method tag
 // stays, the title becomes a text field bound to the tab's rename draft. Enter
-// commits and Esc cancels.
+// saves and Esc cancels; blur and pointer exit save after the full frame.
 func (a *App) tabRenameField(c *ui.Context, p uikit.Palette, tab *Tab) {
-	ui.Row(c).Key("tab:"+tabIdentity(tab)).Height(uikit.TabHeight).Radius(8).Padding(0, 6).Gap(4).
+	fontSize := uikit.UIFontSize(c, 13)
+	height := tabRenameHeight(c, tab)
+	ui.Row(c).Key("tab:"+tabIdentity(tab)).Height(max(uikit.TabHeight, height+2)).Radius(8).Padding(0, 6).Gap(4).
 		AlignItems(ui.Center).MaxWidth(180).Background(p.BG).Children(func() {
 		if tab.Kind == "request" && tab.Method != "" {
 			ui.Text(c, tab.Method).Font("monospace").FontWeight(700).FontSize(11).
 				TextColor(tabStripMethodColor(tab, p)).Width(38).SingleLine()
 		}
-		in := ui.TextInput(c, &tab.renameText).Grow(1).Height(24).FontSize(13).AutoFocus()
+		// Default TextInput padding overflows a 24 DIP tab field. Reserve
+		// room for the actual font line and center it with explicit insets.
+		in := ui.TextInput(c, &tab.renameText).Grow(1).MinWidth(0).Height(height).Padding(2, 6).FontSize(fontSize).AutoFocus().Bind(&tab.renameInput)
+		if in.Changed() {
+			tab.renameSaveAttempted = false
+		}
+		in.PointerPosition()
+		in.Hovered()
+		if in.Focused() && in.Pressed() {
+			tab.renameSaveAttempted = false
+		}
 		in.Label(a.msg().Rename)
 		in.OnShortcut(0, ui.KeyEscape, func() { cancelTabRename(tab) })
 		if in.Submitted() {
-			commitTabRename(tab)
+			a.saveTabRename(tab)
 		}
 	})
+}
+
+// Measure the actual title with the input's font, not a fixed 24 DIP box or
+// rich spans over a different base size. CJK fallback can have taller metrics.
+func tabRenameHeight(c *ui.Context, tab *Tab) float32 {
+	_, h := ui.ShapeText(tab.renameText+"Ag中文", ui.Font{Family: c.Theme().Font, Size: uikit.UIFontSize(c, 13)}, 0).Size()
+	return max(float32(24), h+6)
 }
 
 // openedMenu draws the "Open Tabs" menu button. It lists each open tab with
@@ -176,4 +205,61 @@ func uniqueTabLabels(ps *projectState) []string {
 		labels[i] = base
 	}
 	return labels
+}
+
+// saveTabRename makes errors visible without retrying a failed disk write on
+// every frame. Re-entering or editing the input permits another attempt.
+func (a *App) saveTabRename(tab *Tab) {
+	tab.renameSaveAttempted = true
+	if err := a.ps.commitTabRename(tab); err != nil {
+		a.status = err.Error()
+	} else {
+		a.status = ""
+	}
+}
+
+// finishTabRenames runs after overlays and later-built content have updated
+// focus. Pointer-only exits are intentional, but a drag selection or an active
+// input-method composition must finish before the editor can disappear.
+func (a *App) finishTabRenames(c *ui.Context) {
+	if a.ps == nil {
+		return
+	}
+	for _, tab := range a.ps.tabs {
+		if !tab.renaming {
+			continue
+		}
+		in := c.Resolve(tab.renameInput)
+		if !in.Valid() {
+			continue
+		}
+		focused := tab.renameInput.Focused(c)
+		if focused && !tab.renameHadFocus {
+			tab.renameHadFocus = true
+		}
+		if focused && in.Hovered() && !tab.renameExitPending {
+			tab.renameSaveAttempted = false
+		}
+		x, y, over := in.PointerPosition()
+		// Local coordinates change when the tab strip resizes during editing.
+		// Compare window positions so layout alone never masquerades as a move.
+		x, y = in.LocalToWindow(x, y)
+		moved := tab.renamePointerKnown && (x != tab.renamePointerX || y != tab.renamePointerY)
+		tab.renamePointerKnown, tab.renamePointerX, tab.renamePointerY = true, x, y
+		if !tab.renameHadFocus {
+			continue
+		}
+		if !focused || in.PressedOutside() || moved && !over {
+			tab.renameExitPending = true
+		}
+		if over && focused && !in.PressedOutside() {
+			tab.renameExitPending = false
+		}
+		_, _, dragging := in.Dragged()
+		if !tab.renameExitPending || in.Composing() || dragging || tab.renameSaveAttempted {
+			continue
+		}
+		a.saveTabRename(tab)
+		c.Invalidate()
+	}
 }

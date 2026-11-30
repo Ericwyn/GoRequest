@@ -121,7 +121,7 @@ func TestKVPanelHeightFollowsRows(t *testing.T) {
 		{2, kvPanelFloor},
 		{3, 3*kvRowHeight + kvPanelInset},
 		{6, 6*kvRowHeight + kvPanelInset},
-		{8, 8*kvRowHeight + kvPanelInset},
+		{8, kvPanelCeil},
 		{9, kvPanelCeil},
 		{100, kvPanelCeil},
 	}
