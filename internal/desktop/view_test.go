@@ -108,7 +108,7 @@ func TestWorkspaceViewSeparatedFromWelcome(t *testing.T) {
 	}
 	// The startup restore control lives under its own category in the new
 	// left-rail layout (FIX05).
-	if err := tt.Click("Startup"); err != nil {
+	if err := tt.Click("Startup & Close"); err != nil {
 		t.Fatalf("open startup category: %v", err)
 	}
 	tt.Frame()

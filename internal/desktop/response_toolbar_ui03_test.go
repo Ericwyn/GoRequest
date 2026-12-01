@@ -254,7 +254,7 @@ func TestUI03CookieAndNetworkEntriesLiveInViews(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) {
 		a.responseView(c, c.Theme(), tab)
 		a.cookieJarModal(c, c.Theme(), tab)
-		a.networkSettingsModal(c, c.Theme(), tab)
+		a.settingsModal(c, c.Theme())
 	}, 900, 600)
 	msg, nm := a.msg(), a.networkMsg()
 
@@ -283,8 +283,8 @@ func TestUI03CookieAndNetworkEntriesLiveInViews(t *testing.T) {
 	if err := tt.Click(nm.NetworkBtn); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText(nm.NetworkModalTitle) {
-		t.Fatalf("Network settings modal did not open; texts=%v", tt.Texts())
+	if !a.showSettings || !tt.HasText("network-settings-pane") {
+		t.Fatalf("Network & TLS settings did not open; texts=%v", tt.Texts())
 	}
 }
 

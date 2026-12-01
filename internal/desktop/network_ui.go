@@ -66,7 +66,6 @@ type networkMessages struct {
 	HideSecret              string
 
 	// Network Settings Modal & Request Settings
-	NetworkModalTitle   string
 	StageTimeoutsHeader string
 	DialTimeoutLabel    string
 	TLSTimeoutLabel     string
@@ -117,6 +116,7 @@ type networkMessages struct {
 	EnforceTLSVerifyLabel     string
 	RequireHTTPSCredsLabel    string
 	SaveNetworkSettingsBtn    string
+	NetworkSaveHint           string
 	NetworkSettingsSaved      string
 
 	// Response Network Trace Tab
@@ -182,7 +182,6 @@ var networkMessagesZh = networkMessages{
 	RevealSecret:            "显示",
 	HideSecret:              "隐藏",
 
-	NetworkModalTitle:   "网络传输、代理、TLS/mTLS 与目标策略",
 	StageTimeoutsHeader: "阶段超时（均可随时取消）",
 	DialTimeoutLabel:    "连接/握手拨号超时 (Dial)",
 	TLSTimeoutLabel:     "TLS 握手超时",
@@ -198,7 +197,7 @@ var networkMessagesZh = networkMessages{
 	TimeoutSourceRequest:      "本请求设置",
 	TimeoutSourceDefault:      "内置默认（请求未设置）",
 	TimeoutSourceDeviceTotal:  "本机网络设置的总超时（优先于请求设置）",
-	TimeoutNoTabHint:          "先打开一个请求标签页，再从项目菜单打开此面板，即可设置该请求的总超时。",
+	TimeoutNoTabHint:          "先打开一个请求标签页，再打开设置里的「网络与证书」，即可设置该请求的总超时。",
 	TimeoutInvalidFmt:         "输入无效：%s；请改成如 10s、500ms。修正并保存前不会按新值发送。",
 	TimeoutNonPositiveFmt:     "超时必须为正数；0 或负数会被忽略并回退到内置默认 10s。",
 	StageTimeoutsNote:         "以下拨号 / TLS / 首字节阶段时限只保存在本机设备配置（network.json），作用于这台机器上的全部请求，不写入项目请求文件；与上方的“请求总超时”互不相同。",
@@ -232,6 +231,7 @@ var networkMessagesZh = networkMessages{
 	EnforceTLSVerifyLabel:     "强制 TLS 证书校验（禁止请求跳过证书验证）",
 	RequireHTTPSCredsLabel:    "非回环地址携带凭据时要求 HTTPS",
 	SaveNetworkSettingsBtn:    "应用并保存本机网络设置",
+	NetworkSaveHint:           "这些设置保存在本机，对这台机器上的所有项目生效；证书路径按项目绑定。",
 	NetworkSettingsSaved:      "已保存本机网络与证书映射设置",
 
 	TraceSummaryHeader:    "传输大小与连接摘要",
@@ -296,7 +296,6 @@ var networkMessagesEn = networkMessages{
 	RevealSecret:            "Show",
 	HideSecret:              "Hide",
 
-	NetworkModalTitle:   "Network Transport, Proxy, TLS/mTLS & Target Policy",
 	StageTimeoutsHeader: "Stage Timeouts (Cancellable)",
 	DialTimeoutLabel:    "Connect / Dial Timeout",
 	TLSTimeoutLabel:     "TLS Handshake Timeout",
@@ -312,7 +311,7 @@ var networkMessagesEn = networkMessages{
 	TimeoutSourceRequest:      "this request",
 	TimeoutSourceDefault:      "built-in default (request has none)",
 	TimeoutSourceDeviceTotal:  "device network overall timeout (overrides the request)",
-	TimeoutNoTabHint:          "Open a request tab, then this dialog from the project menu, to set that request's overall timeout.",
+	TimeoutNoTabHint:          "Open a request tab, then Settings > Network & TLS, to set that request's overall timeout.",
 	TimeoutInvalidFmt:         "Invalid value: %s; use e.g. 10s or 500ms. The new value is not used until you fix and save it.",
 	TimeoutNonPositiveFmt:     "Timeout must be positive; 0 or a negative value is ignored and falls back to the 10s default.",
 	StageTimeoutsNote:         "These Dial / TLS / first-byte phase limits are stored only in this machine's device config (network.json). They apply to every request on this device and are never written into project request files; they are separate from the Request Timeout above.",
@@ -346,6 +345,7 @@ var networkMessagesEn = networkMessages{
 	EnforceTLSVerifyLabel:     "Enforce TLS Certificate Verification (forbid skipping TLS verify)",
 	RequireHTTPSCredsLabel:    "Require HTTPS when sending credentials to non-loopback hosts",
 	SaveNetworkSettingsBtn:    "Apply & Save Device Network Settings",
+	NetworkSaveHint:           "Saved on this machine for every project; certificate paths are bound per project.",
 	NetworkSettingsSaved:      "Saved device network & certificate bindings",
 
 	TraceSummaryHeader:    "Transfer Size & Connection Summary",
@@ -387,7 +387,6 @@ type projectNetworkState struct {
 	netStore  *platform.NetworkStore
 	cookieUI  *cookieModalState
 
-	netModalOpen      bool
 	dialTimeoutDraft  string
 	tlsTimeoutDraft   string
 	ttfbTimeoutDraft  string
@@ -828,8 +827,8 @@ func (a *App) executeTabPlan(ctx context.Context, tab *Tab, req *core.Request, p
 	return core.Execute(ctx, plan, nil)
 }
 
-// openNetworkSettingsModal opens the Network / TLS / Proxy / Target Policy
-// configuration dialog.
+// openNetworkSettingsModal opens the Settings sheet at its Network & TLS
+// category, which holds the transport, proxy, TLS and target-policy settings.
 func (a *App) openNetworkSettingsModal(ps *projectState) {
 	if ps == nil && a != nil {
 		ps = a.ps
@@ -839,77 +838,61 @@ func (a *App) openNetworkSettingsModal(ps *projectState) {
 		return
 	}
 	st.netErrMsg = ""
-	// Drafts persist across modal open/close, so recompute the inline FIX08
-	// feedback for whatever is currently in the fields instead of showing a
-	// stale error (or hiding a still-invalid draft).
+	// Drafts persist across openings, so recompute the inline FIX08 feedback
+	// for whatever is currently in the fields instead of showing a stale
+	// error (or hiding a still-invalid draft).
 	st.timeoutErr = ""
 	if err := validateStageTimeoutDrafts(st, a.networkMsg()); err != nil {
 		st.timeoutErr = fmt.Sprintf(a.networkMsg().NetworkDraftsInvalidFmt, err)
 	}
-	st.netModalOpen = true
+	a.settingsJump = int(settingsCategoryNetwork) + 1
+	a.showSettings = true
 }
 
-func (a *App) networkSettingsModal(c *ui.Context, t *ui.Theme, tab *Tab) {
+// networkSettingsPane is the Settings sheet's Network & TLS category. Most
+// fields apply as they change; the Save button validates every draft at once
+// and reports an invalid one instead of silently keeping the old value.
+func (a *App) networkSettingsPane(c *ui.Context, t *ui.Theme, tab *Tab) {
 	ps := a.ps
 	if tab != nil && tab.Owner != nil {
 		ps = tab.Owner
 	}
 	st := projectNetStateFor(ps, a)
-	if st == nil || !st.netModalOpen {
+	if st == nil {
 		return
 	}
 	nm := a.networkMsg()
-	m := a.msg()
-
-	modal := uikit.Modal(c, &st.netModalOpen, func() {
-		uikit.DialogContentAuto(c, 680, 600).Children(func() {
-			uikit.DialogTitle(c, nm.NetworkModalTitle)
-			ui.Scroll(c).MaxHeight(470).FillWidth().Children(func() {
-				a.renderRequestNetworkSettings(c, t, tab)
-			})
-			if st.netErrMsg != "" {
-				ui.Text(c, st.netErrMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
-			}
-			ui.Row(c).Gap(8).Justify(ui.End).FillWidth().Children(func() {
-				if uikit.ActionCursor(uikit.Button(c, m.Close)).Clicked() {
-					// Cancel: keep the user's drafts (valid or not) so they can
-					// fix them next time; device settings were never overridden
-					// by an invalid value, so the last valid limits stay live.
-					st.netErrMsg = ""
-					st.netModalOpen = false
-				}
-				if uikit.ActionCursor(uikit.PrimaryButton(c, nm.SaveNetworkSettingsBtn)).Clicked() {
-					// FIX08: an invalid stage-timeout draft must not be
-					// silently ignored. Route its feedback to the field; keep
-					// the modal open so the user can correct or cancel.
-					if err := st.applyNetworkDraftsFromUI(nm); err != nil {
-						if st.timeoutErr == "" {
-							st.netErrMsg = err.Error()
-						} else {
-							st.netErrMsg = ""
-						}
+	ui.Column(c).Gap(8).FillWidth().Label("network-settings-pane").Children(func() {
+		// Save sits above the long form so it is reachable without scrolling.
+		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Text(c, nm.NetworkSaveHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(uikit.PaletteFor(t).Muted).Grow(1).MinWidth(0)
+			if uikit.ActionCursor(uikit.PrimaryButton(c, nm.SaveNetworkSettingsBtn)).Shrink(0).Clicked() {
+				// FIX08: an invalid stage-timeout draft must not be silently
+				// ignored. Route its feedback to the field.
+				if err := st.applyNetworkDraftsFromUI(nm); err != nil {
+					if st.timeoutErr == "" {
+						st.netErrMsg = err.Error()
 					} else {
 						st.netErrMsg = ""
-						st.timeoutErr = ""
-						st.netModalOpen = false
-						a.status = nm.NetworkSettingsSaved
-						a.notifySuccess(a.feedbackMsg().SaveSuccess)
 					}
+				} else {
+					st.netErrMsg = ""
+					st.timeoutErr = ""
+					a.status = nm.NetworkSettingsSaved
+					a.notifySuccess(a.feedbackMsg().SaveSuccess)
 				}
-			})
+			}
 		})
+		if st.netErrMsg != "" {
+			ui.Text(c, st.netErrMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
+		}
+		a.renderRequestNetworkSettings(c, t, tab)
 	})
-	if modal.Dismissed() {
-		// Dismissing is a cancel too: preserve the drafts and the last valid
-		// device settings; only clear the transient modal-level save message.
-		st.netErrMsg = ""
-		st.netModalOpen = false
-	}
 }
 
 // renderRequestNetworkSettings renders the stage timeouts, redirect policy,
 // HTTP/SOCKS5 proxy, custom CA / mTLS slot bindings, and target policy controls.
-// It is the body of the project-level Network & TLS dialog.
+// It is the body of the Settings sheet's Network & TLS category.
 func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab) {
 	ps := a.ps
 	if tab != nil && tab.Owner != nil {

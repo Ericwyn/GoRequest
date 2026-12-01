@@ -260,7 +260,7 @@ func TestChineseWelcomeAndWorkspaceView(t *testing.T) {
 	if err := tt.Click("设置"); err != nil {
 		t.Fatalf("open settings: %v", err)
 	}
-	for _, want := range []string{"外观", "语言", "启动", "完成"} {
+	for _, want := range []string{"外观", "语言", "启动与关闭", "完成"} {
 		if !tt.HasText(want) {
 			t.Errorf("Chinese settings missing %q; texts=%v", want, tt.Texts())
 		}

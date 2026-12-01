@@ -54,11 +54,26 @@ func renderSettings(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspa
 
 func renderSettingsWithUpdates(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspacePrefsStore,
 	up *updateController, host window, open *bool, setStatus func(string)) {
+	renderSettingsWithExtras(c, t, cfg, prefs, up, host, open, setStatus, settingsExtras{})
+}
+
+// settingsExtras carries what only a project window can supply to the shared
+// settings sheet. The project chooser passes the zero value.
+type settingsExtras struct {
+	// network draws the Network & TLS pane; nil shows a hint instead.
+	network func()
+	// jump, when it holds category+1, selects that category on the next
+	// frame and is reset to 0 (used by the "Network & TLS..." shortcuts).
+	jump *int
+}
+
+func renderSettingsWithExtras(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspacePrefsStore,
+	up *updateController, host window, open *bool, setStatus func(string), extras settingsExtras) {
 	if !*open {
 		return
 	}
 	uikit.Modal(c, open, func() {
-		settingsBody(c, t, cfg, prefs, up, host, open, setStatus)
+		settingsBody(c, t, cfg, prefs, up, host, open, setStatus, extras)
 	})
 }
 
@@ -131,7 +146,7 @@ func settingsGeometryFor(winW, winH float32) settingsGeometry {
 // panes instead of pushing Done out of the window. Both panes scroll
 // independently and Done lives outside them, always visible.
 func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspacePrefsStore,
-	up *updateController, host window, open *bool, setStatus func(string)) {
+	up *updateController, host window, open *bool, setStatus func(string), extras settingsExtras) {
 	m := messagesFor(cfg.language())
 	p := uikit.PaletteFor(t)
 	titles := settingsCategoryTitles(cfg.language())
@@ -154,6 +169,12 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 	if up != nil && host != nil && up.aboutHost == host {
 		up.aboutHost = nil
 		*selected = int(settingsCategoryAbout)
+	}
+	if r := extras.jump; r != nil && *r > 0 {
+		if *r <= int(settingsCategoryCount) {
+			*selected = *r - 1
+		}
+		*r = 0
 	}
 	doneButton := func() {
 		done := uikit.ActionCursor(uikit.PrimaryButton(c, ""))
@@ -182,7 +203,7 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 			ui.Scroll(c).Grow(1).FillWidth().FillHeight().Label("settings-content-scroll").Children(func() {
 				uikit.TabContent(c, *selected, func(int) {
 					ui.Column(c).Gap(10).FillWidth().Padding(0, 16, 0, 2).Children(func() {
-						settingsCategoryContentWithUpdates(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus)
+						settingsCategoryContentWithExtras(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus, extras)
 					})
 				})
 			})
@@ -206,7 +227,7 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 				ui.Column(c).FillWidth().Gap(10).Children(func() {
 					categoryChoice()
 					uikit.TabContent(c, *selected, func(int) {
-						settingsCategoryContentWithUpdates(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus)
+						settingsCategoryContentWithExtras(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus, extras)
 					})
 				})
 			})
@@ -285,6 +306,11 @@ func settingsCategoryContent(c *ui.Context, p uikit.Palette, m *messages, cat se
 
 func settingsCategoryContentWithUpdates(c *ui.Context, p uikit.Palette, m *messages, cat settingsCategory,
 	cfg *configStore, prefs *workspacePrefsStore, up *updateController, host window, setStatus func(string)) {
+	settingsCategoryContentWithExtras(c, p, m, cat, cfg, prefs, up, host, setStatus, settingsExtras{})
+}
+
+func settingsCategoryContentWithExtras(c *ui.Context, p uikit.Palette, m *messages, cat settingsCategory,
+	cfg *configStore, prefs *workspacePrefsStore, up *updateController, host window, setStatus func(string), extras settingsExtras) {
 	switch cat {
 	case settingsCategoryAppearance:
 		settingsGroup(c, p, m.AppearanceLabel, func() {
@@ -330,7 +356,27 @@ func settingsCategoryContentWithUpdates(c *ui.Context, p uikit.Palette, m *messa
 					}
 				}
 			}
+			quit := cfg.quitOnProjectCloseEnabled()
+			if uikit.ActionCursor(ui.Checkbox(c, &quit, m.QuitOnProjectClose)).Changed() {
+				cfg.setQuitOnProjectClose(quit)
+				if setStatus != nil {
+					if quit {
+						setStatus(m.QuitOnProjectCloseOn)
+					} else {
+						setStatus(m.QuitOnProjectCloseOff)
+					}
+				}
+			}
 		})
+
+	case settingsCategoryNetwork:
+		if extras.network != nil {
+			extras.network()
+		} else {
+			settingsGroup(c, p, settingsCategoryTitles(cfg.language())[settingsCategoryNetwork], func() {
+				ui.Text(c, m.NetworkNeedsProject).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+			})
+		}
 
 	case settingsCategoryWorkspace:
 		if prefs != nil {

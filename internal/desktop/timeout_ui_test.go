@@ -382,8 +382,8 @@ func TestNetworkModalSaveRejectsInvalidStageDraftAndKeepsOpen(t *testing.T) {
 	if err := tt.Click(networkMessagesEn.NetworkBtn); err != nil {
 		t.Fatalf("open network modal: %v; texts=%v", err, tt.Texts())
 	}
-	if !st.netModalOpen {
-		t.Fatal("network modal did not open")
+	if !a.showSettings || !tt.HasText("network-settings-pane") {
+		t.Fatalf("network settings did not open; texts=%v", tt.Texts())
 	}
 
 	// Seed an invalid stage draft, then press the modal Save button through the
@@ -393,8 +393,8 @@ func TestNetworkModalSaveRejectsInvalidStageDraftAndKeepsOpen(t *testing.T) {
 	if err := tt.Click(networkMessagesEn.SaveNetworkSettingsBtn); err != nil {
 		t.Fatalf("click save: %v; texts=%v", err, tt.Texts())
 	}
-	if !st.netModalOpen {
-		t.Fatal("modal closed despite an invalid stage-timeout draft")
+	if !a.showSettings || !tt.HasText("network-settings-pane") {
+		t.Fatal("settings closed despite an invalid stage-timeout draft")
 	}
 	if st.timeoutErr == "" {
 		t.Fatal("invalid stage draft on Save produced no inline feedback")
@@ -422,11 +422,11 @@ func TestNetworkModalCancelPreservesDraftAndSettings(t *testing.T) {
 	}
 	st.ttfbTimeoutDraft = "9s"
 	tt.Frame()
-	if err := tt.Click(a.msg().Close); err != nil {
-		t.Fatalf("click Close: %v; texts=%v", err, tt.Texts())
+	if err := tt.Click(a.msg().Done); err != nil {
+		t.Fatalf("click Done: %v; texts=%v", err, tt.Texts())
 	}
-	if st.netModalOpen {
-		t.Fatal("Close did not dismiss the modal")
+	if a.showSettings {
+		t.Fatal("Done did not dismiss the settings sheet")
 	}
 	// Cancel preserves the user's draft (they can still fix it) and never
 	// silently changes the device settings.

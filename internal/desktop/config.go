@@ -56,8 +56,11 @@ type appConfig struct {
 	// RestoreLast controls whether startup reopens LastProject. It is stored as
 	// a pointer so an old config without the field means "unset" (default on)
 	// while an explicit false is preserved.
-	RestoreLast    *bool           `json:"restoreLastProject,omitempty"`
-	RecentProjects []recentProject `json:"recentProjects,omitempty"`
+	RestoreLast *bool `json:"restoreLastProject,omitempty"`
+	// QuitOnProjectClose quits the app when the last project window closes
+	// instead of showing the project chooser. Off by default.
+	QuitOnProjectClose bool            `json:"quitOnProjectClose,omitempty"`
+	RecentProjects     []recentProject `json:"recentProjects,omitempty"`
 
 	// Window geometry and the sidebar width last used, restored per launch so the
 	// workbench reopens where the user left it. Zero means "use the default".
@@ -337,6 +340,15 @@ func (s *configStore) restoreLastEnabled() bool {
 func (s *configStore) setRestoreLast(v bool) {
 	b := v
 	s.cfg.RestoreLast = &b
+	_ = s.save()
+}
+
+// quitOnProjectCloseEnabled reports whether closing the last project window
+// quits the app instead of returning to the project chooser.
+func (s *configStore) quitOnProjectCloseEnabled() bool { return s.cfg.QuitOnProjectClose }
+
+func (s *configStore) setQuitOnProjectClose(v bool) {
+	s.cfg.QuitOnProjectClose = v
 	_ = s.save()
 }
 

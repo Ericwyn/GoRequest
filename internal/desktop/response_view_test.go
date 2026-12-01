@@ -601,8 +601,8 @@ func TestNetworkSettingsModalAndEndToEndExecuteTabPlan(t *testing.T) {
 	if err := tt.Click(a.networkMsg().NetworkBtn); err != nil {
 		t.Fatalf("click Network & TLS…: %v", err)
 	}
-	if !tt.HasText("Network Transport, Proxy, TLS/mTLS & Target Policy") {
-		t.Fatalf("Network modal did not open; texts=%v", tt.Texts())
+	if !a.showSettings || !tt.HasText("network-settings-pane") {
+		t.Fatalf("Network & TLS settings did not open; texts=%v", tt.Texts())
 	}
 
 	st := projectNetStateFor(ps, a)
@@ -612,8 +612,8 @@ func TestNetworkSettingsModalAndEndToEndExecuteTabPlan(t *testing.T) {
 	if err := tt.Click("Apply & Save Device Network Settings"); err != nil {
 		t.Fatalf("save network settings: %v", err)
 	}
-	if st.netModalOpen {
-		t.Fatal("Network modal should close after Apply & Save")
+	if a.status != a.networkMsg().NetworkSettingsSaved {
+		t.Fatalf("Apply & Save reported %q", a.status)
 	}
 	if got := st.netStore.DeviceSettings().Timeouts.DialTimeout; got != 6*time.Second {
 		t.Fatalf("DialTimeout = %v, want 6s", got)

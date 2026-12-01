@@ -7,8 +7,7 @@ import (
 )
 
 // The request editor no longer carries a timeout badge or a Settings tab:
-// network, proxy, TLS and timeout options are project-level and open from the
-// project menu's Network & TLS dialog.
+// network, proxy, TLS and timeout options live in Settings > Network & TLS.
 func TestRequestEditorHasNoTimeoutBadgeOrSettingsTab(t *testing.T) {
 	a, ps := openTestProject(t, "NoTimeoutBadge")
 	tab := openRequestTabs(t, ps, "Req")[0]
@@ -29,47 +28,67 @@ func TestRequestEditorHasNoTimeoutBadgeOrSettingsTab(t *testing.T) {
 	}
 }
 
-func TestProjectMenuOpensNetworkSettingsForActiveRequest(t *testing.T) {
-	a, ps := openTestProject(t, "NetworkFromMenu")
+// Settings has a Network & TLS category that edits the active request's
+// overall timeout and the device network settings.
+func TestSettingsNetworkCategoryForActiveRequest(t *testing.T) {
+	a, ps := openTestProject(t, "NetworkInSettings")
 	tab := openRequestTabs(t, ps, "Req")[0]
 	tab.Timeout = "3s"
-	st := projectNetStateFor(ps, a)
 	nm := a.networkMsg()
 
 	tt := ui.NewTester(a.View, 1200, 820)
 	tt.Frame()
-	if err := tt.Click(ps.name()); err != nil {
-		t.Fatalf("open project menu: %v", err)
+	if err := tt.Click(a.msg().Settings); err != nil {
+		t.Fatalf("open settings: %v", err)
 	}
-	if err := tt.Click(nm.NetworkBtn); err != nil {
+	if err := tt.Click(settingsCategoryTitles(langEnglish)[settingsCategoryNetwork]); err != nil {
 		t.Fatalf("choose Network & TLS: %v; texts=%v", err, tt.Texts())
 	}
 	tt.Frame()
-	if !st.netModalOpen || !tt.HasText(nm.NetworkModalTitle) {
-		t.Fatalf("network dialog did not open; texts=%v", tt.Texts())
+	if !tt.HasText("network-settings-pane") || !tt.HasText(nm.RequestTimeoutHeader) || tt.HasText(nm.TimeoutNoTabHint) {
+		t.Fatalf("network category missing the active request's timeout card; texts=%v", tt.Texts())
 	}
-	// The dialog edits the active request's overall timeout.
-	if !tt.HasText(nm.RequestTimeoutHeader) || tt.HasText(nm.TimeoutNoTabHint) {
-		t.Fatalf("dialog lost the active request's timeout card; texts=%v", tt.Texts())
+	if _, ok := tt.Find(nm.SaveNetworkSettingsBtn); !ok {
+		t.Fatal("save button missing")
 	}
-	if err := tt.Click(a.msg().Close); err != nil {
+	// The project menu no longer carries a separate entry.
+	a.showSettings = false
+	tt.Frame()
+	if err := tt.Click(ps.name()); err != nil {
 		t.Fatal(err)
 	}
-	if st.netModalOpen {
-		t.Fatal("Close did not dismiss the dialog")
+	if tt.HasText(nm.NetworkBtn) {
+		t.Fatal("project menu still has a Network & TLS entry")
 	}
 }
 
-// With no request active (a document tab, or none), the project-level dialog
-// still opens and explains where the per-request timeout is set.
-func TestNetworkSettingsOpensWithoutActiveRequest(t *testing.T) {
-	a, ps := openTestProject(t, "NetworkNoRequest")
+// The response Network view's shortcut opens Settings at Network & TLS.
+func TestOpenNetworkSettingsJumpsToCategory(t *testing.T) {
+	a, ps := openTestProject(t, "NetworkJump")
 	ps.active = -1
-	st := projectNetStateFor(ps, a)
 	a.openNetworkSettingsModal(ps)
 	tt := ui.NewTester(a.View, 1200, 820)
 	tt.Frame()
-	if !st.netModalOpen || !tt.HasText(a.networkMsg().TimeoutNoTabHint) {
-		t.Fatalf("dialog missing without a request tab; texts=%v", tt.Texts())
+	if !a.showSettings || !tt.HasText("network-settings-pane") || !tt.HasText(a.networkMsg().TimeoutNoTabHint) {
+		t.Fatalf("settings did not open at Network & TLS; texts=%v", tt.Texts())
+	}
+	if a.settingsJump != 0 {
+		t.Fatalf("jump not consumed: %d", a.settingsJump)
+	}
+}
+
+// The project chooser has no project, so its Network & TLS category explains
+// where the settings become available instead of drawing an empty form.
+func TestWelcomeSettingsNetworkCategoryNeedsProject(t *testing.T) {
+	m, _ := newTestManager(t)
+	m.showWelcome("")
+	m.welcome.showSettings = true
+	tt := ui.NewTester(m.welcome.view, 720, 640)
+	tt.Frame()
+	if err := tt.Click(settingsCategoryTitles(langEnglish)[settingsCategoryNetwork]); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText(m.msg().NetworkNeedsProject) {
+		t.Fatalf("missing hint; texts=%v", tt.Texts())
 	}
 }

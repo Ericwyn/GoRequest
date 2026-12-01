@@ -50,6 +50,9 @@ type App struct {
 
 	status       string
 	showSettings bool
+	// settingsJump, when non-zero, is the settings category+1 to select the
+	// next time the sheet renders (see openNetworkSettingsModal).
+	settingsJump int
 	closeGuard   *closeGuard
 
 	// sendGuard holds a pending "send with undefined variables?" confirmation.
@@ -227,7 +230,6 @@ func (a *App) View(c *ui.Context) {
 	// from the project menu or the response Network view and must also show
 	// while a document (or no tab) is active.
 	a.cookieJarModal(c, t, a.networkModalTab())
-	a.networkSettingsModal(c, t, a.networkModalTab())
 	// The manager-level update dialog sits above the Settings sheet it can be
 	// opened from, but below the close/send guards so a critical confirmation
 	// is never hidden by an update prompt.
@@ -258,8 +260,11 @@ func (a *App) View(c *ui.Context) {
 }
 
 func (a *App) settingsModal(c *ui.Context, t *ui.Theme) {
-	renderSettingsWithUpdates(c, t, a.mgr.cfg, a.mgr.workspacePrefs(), a.mgr.update, a.win,
-		&a.showSettings, func(s string) { a.status = s })
+	renderSettingsWithExtras(c, t, a.mgr.cfg, a.mgr.workspacePrefs(), a.mgr.update, a.win,
+		&a.showSettings, func(s string) { a.status = s }, settingsExtras{
+			network: func() { a.networkSettingsPane(c, t, a.networkModalTab()) },
+			jump:    &a.settingsJump,
+		})
 }
 
 // --- actions -------------------------------------------------------------

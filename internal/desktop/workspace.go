@@ -83,11 +83,6 @@ func (a *App) buildProjectMenu(c *ui.Context, mm *ui.Menu, ps *projectState) {
 	if mm.Item(m.MoveEllipsis).Disabled(!canMove).Chosen() {
 		a.openMove(tab)
 	}
-	// Project-wide transport settings: timeouts, redirects, proxy, TLS/mTLS
-	// and target policy. They apply to every request in this project.
-	if mm.Item(a.networkMsg().NetworkBtn).Chosen() {
-		a.openNetworkSettingsModal(ps)
-	}
 	a.BuildInteropProjectMenuItems(c, mm)
 	a.BuildSnippetProjectMenuItems(mm)
 	a.BuildSDKProjectMenuItems(mm)

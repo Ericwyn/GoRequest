@@ -29,7 +29,6 @@ func projectMenuChineseLabels() []string {
 		"打开项目…",
 		"新建文档",
 		"移动…",
-		"网络与证书…",
 		"请求代码片段…",
 		"OpenAPI / Swagger 导入与同步…",
 		"导出 OpenAPI 3.1 / 3.2 与覆盖率…",

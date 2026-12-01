@@ -16,6 +16,7 @@ const (
 	settingsCategoryLanguage
 	settingsCategoryStartup
 	settingsCategoryWorkspace
+	settingsCategoryNetwork
 	settingsCategoryMarkdown
 	settingsCategoryHistory
 	settingsCategoryAbout
@@ -29,8 +30,9 @@ func settingsCategoryTitles(l language) []string {
 		return []string{
 			"Appearance",
 			"Language",
-			"Startup",
+			"Startup & Close",
 			"Workspace",
+			"Network & TLS",
 			"Markdown preview",
 			"History",
 			"About",
@@ -39,8 +41,9 @@ func settingsCategoryTitles(l language) []string {
 	return []string{
 		"外观",
 		"语言",
-		"启动",
+		"启动与关闭",
 		"工作区偏好",
+		"网络与证书",
 		"Markdown 预览",
 		"历史",
 		"关于",

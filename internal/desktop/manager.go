@@ -446,6 +446,15 @@ func (m *Manager) onWorkspaceClosed(app *App) {
 		return // keep the last-project record so a normal quit still restores
 	}
 
+	// "Quit after closing a project": closing the last project window is an
+	// ordinary quit. Its own close guard already ran, and the last-project
+	// record is kept so the next launch restores it like any other quit.
+	if len(m.workspaces) == 0 && m.cfg.quitOnProjectCloseEnabled() {
+		m.quitting = true
+		m.quit()
+		return
+	}
+
 	if m.cfg.lastProject() == app.ps.root {
 		if len(m.workspaces) > 0 {
 			m.cfg.setLastProject(m.workspaces[len(m.workspaces)-1].ps.root)
