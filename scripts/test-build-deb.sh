@@ -41,6 +41,8 @@ cmp "$ROOT/LICENSE" "$TMP/extracted/usr/share/doc/goto-desktop/LICENSE" || fail 
 cmp "$ROOT/NOTICE" "$TMP/extracted/usr/share/doc/goto-desktop/NOTICE" || fail "notice differs"
 DESKTOP="$TMP/extracted/usr/share/applications/goto.desktop"
 grep -qx 'Exec=goto-desktop' "$DESKTOP" || fail "launcher does not target binary"
+grep -qx 'Icon=goto' "$DESKTOP" || fail "launcher does not reference the packaged icon"
+grep -qx 'StartupWMClass=goto-desktop' "$DESKTOP" || fail "launcher does not match the GTK window class"
 if command -v desktop-file-validate >/dev/null 2>&1; then desktop-file-validate "$DESKTOP"; fi
 for args in '--arch riscv64' '--version invalid' '--version v1.2.3-01' '--output' '--unknown'; do
   # Intentional splitting: these fixed test cases contain separate arguments.
@@ -56,4 +58,4 @@ chmod 755 "$TMP/fake-bin/go"
 if PATH="$TMP/fake-bin:$PATH" sh "$SCRIPT" --version v1.2.3-beta.1+test --arch "$ARCH" --output "$TMP/output directory" > "$TMP/error" 2>&1; then fail "compiler failure ignored"; fi
 cmp "$DEB" "$TMP/original.deb" || fail "failed build replaced successful package"
 if find "$TMP/output directory" -name '.goto-deb.*' -print | grep -q .; then fail "temporary staging leaked"; fi
-printf '\nPASS: .deb metadata, payload, launcher, version, ownership and argument checks\n'
+printf '\nPASS: .deb metadata, payload, launcher/icon/WM class, version, ownership and argument checks\n'

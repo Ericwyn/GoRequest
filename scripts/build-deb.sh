@@ -105,6 +105,7 @@ Comment[zh_CN]=原生 HTTP 接口调试工具
 Exec=goto-desktop
 TryExec=goto-desktop
 Icon=goto
+StartupWMClass=goto-desktop
 Terminal=false
 Categories=Development;
 Keywords=HTTP;API;REST;GraphQL;WebSocket;
