@@ -283,6 +283,11 @@ func (a *App) saveEnvironmentDraft(ps *projectState) error {
 	return nil
 }
 
+// Reserve space inside scroll content: MyGo paints overlay scrollbars at the
+// viewport edge (including a wider thumb while dragging). Keep controls clear
+// of that lane even when the scrollbar fades out.
+const environmentScrollGutter float32 = 16
+
 // --- view ----------------------------------------------------------------
 
 // envEditorModal renders the environment create/edit panel for the current
@@ -333,7 +338,7 @@ func (a *App) envEditorModal(c *ui.Context, t *ui.Theme) {
 
 func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *environmentEditor) {
 	m := a.msg()
-	ui.Column(c).Gap(uikit.GapFields).FillWidth().Children(func() {
+	ui.Column(c).Gap(uikit.GapFields).FillWidth().Padding(0, environmentScrollGutter, 0, 0).Children(func() {
 		ui.Text(c, translate(m.ProjectLabel, ps.name())).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).SingleLine()
 
 		// Environment ID.
@@ -348,13 +353,13 @@ func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *env
 
 		// Variables: a real per-row Key/Value table, not a free-form text blob.
 		ui.Text(c, m.VariablesLabel).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.TextMuted)
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Padding(0, environmentScrollGutter, 0, 0).Children(func() {
 			ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).Width(environmentKeyWidth(c))
 			ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).Grow(1)
 			ui.Box(c).Width(uikit.ControlHeight(c))
 		})
-		ui.Scroll(c).MaxHeight(220).FillWidth().Children(func() {
-			ui.Column(c).Gap(8).FillWidth().Children(func() {
+		ui.Scroll(c).MaxHeight(220).FillWidth().Label("environment-variables-scroll").Children(func() {
+			ui.Column(c).Gap(8).FillWidth().Padding(0, environmentScrollGutter, 0, 0).Children(func() {
 				for _, row := range e.varRows {
 					e.envVarRow(c, t, ps, row, m)
 				}
@@ -430,7 +435,7 @@ func (e *environmentEditor) envVarRow(c *ui.Context, t *ui.Theme, ps *projectSta
 			ui.Box(c).Width(uikit.ControlHeight(c))
 			return
 		}
-		if uikit.Button(c, "✕").Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
+		if uikit.Button(c, "✕").Label("env-remove-var:" + row.ID).Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
 			e.removeVarRow(row.ID)
 		}
 	})
@@ -466,7 +471,7 @@ func (a *App) envSecretRow(c *ui.Context, t *ui.Theme, ps *projectState, e *envi
 			// draft stays open behind a single overlay.
 			a.openSecretEntry(ps, name)
 		}
-		if uikit.Button(c, "✕").Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
+		if uikit.Button(c, "✕").Label("env-remove-secret:" + row.ID).Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
 			e.removeSecretRow(row.ID)
 		}
 	})

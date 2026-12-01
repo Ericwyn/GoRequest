@@ -7,10 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FIX06 regression suite. It renders the real settings sheet headlessly at the
-// production window sizes and asserts the compact, stable geometry the user
-// asked for. All numbers are content DIPs at scale 1; Find returns window
-// DIPs, so zoom-aware assertions multiply by the zoom factor.
+// Settings regression suite. Render the real sheet headlessly and keep the
+// roomier dimensions stable, viewport-bounded and independent of category.
+// All numbers are content DIPs at scale 1; Find returns window DIPs, so
+// zoom-aware assertions multiply by the zoom factor.
 
 // settingsSheetFixture builds one settings sheet over a plain window at the
 // given size. Set zoom/scale/dark/language before the first assertion.
@@ -30,8 +30,8 @@ func settingsSheetFixture(t *testing.T, lang language, width, height int) (*ui.T
 }
 
 // TestSettingsGeometryForWindows pins the pure sizing formula. The panel is
-// roughly half of the old winH-80 sheet on a normal project window, shrinks
-// proportionally on small windows, and never asks for more room than exists.
+// roomier than the previous 640×380 content box on a normal project window,
+// shrinks on small windows, and never asks for more room than exists.
 func TestSettingsGeometryForWindows(t *testing.T) {
 	for _, tc := range []struct{ w, h int }{
 		{1200, 820}, // usual project window (target case)
@@ -45,7 +45,7 @@ func TestSettingsGeometryForWindows(t *testing.T) {
 		t.Run(fmt.Sprintf("%dx%d", tc.w, tc.h), func(t *testing.T) {
 			g := settingsGeometryFor(float32(tc.w), float32(tc.h))
 			// Old FIX05 panel height was winH-80+40 = winH-40 content + chrome.
-			oldPanel := float32(tc.h) - 40
+			oldPanel := min(float32(380), max(float32(240), float32(tc.h)*.55-40)) + 40
 			newPanel := g.height + settingsModalChrome
 			if newPanel > settingsMaxContentHeight+settingsModalChrome+0.01 {
 				t.Fatalf("panel %g exceeds cap %d", newPanel, settingsMaxContentHeight+settingsModalChrome)
@@ -56,18 +56,11 @@ func TestSettingsGeometryForWindows(t *testing.T) {
 			if g.height < 1 {
 				t.Fatalf("degenerate content height %g", g.height)
 			}
-			// The usual 1200x820 window is the explicit "about half" target.
-			if tc.w == 1200 && tc.h == 820 && newPanel > oldPanel*0.60 {
-				t.Fatalf("panel %g is not compact vs old %g", newPanel, oldPanel)
+			if g.width > max(float32(1), float32(tc.w)-settingsWindowInset) || g.height > max(float32(1), float32(tc.h)-settingsWindowInset) {
+				t.Fatalf("content exceeds modal viewport budget: %+v", g)
 			}
-			// Where the proportional target is actually in control (above the
-			// minimum usable height), the sheet must not dominate the window.
-			// Shorter windows instead keep the minimum usable sheet and are
-			// clamped to the window; their invariant is "fits the window",
-			// already asserted above (squashing the controls is not allowed).
-			proportional := float32(tc.h)*settingsTargetPanelFraction - settingsModalChrome
-			if proportional > settingsMinContentHeight && newPanel > float32(tc.h)*0.70 {
-				t.Fatalf("panel %g dominates %d-high window", newPanel, tc.h)
+			if tc.w == 1200 && tc.h == 820 && (g.width != 720 || g.height != 500 || newPanel <= oldPanel) {
+				t.Fatalf("normal sheet did not grow to 720×500 content: %+v (old panel %g)", g, oldPanel)
 			}
 			t.Logf("window=%dx%d panel=%.0f (old=%.0f, %.0f%%) content=%.0f width=%.0f rail=%.0f",
 				tc.w, tc.h, newPanel, oldPanel, 100*newPanel/oldPanel, g.height, g.width, g.leftW)
@@ -77,7 +70,7 @@ func TestSettingsGeometryForWindows(t *testing.T) {
 
 // TestSettingsSheetFrameIsCompactAndInWindow measures the real modal frame via
 // the rendered title and Done button. It must fit entirely inside the window,
-// use at most ~55% of a normal project window's height, and never hide Done.
+// retain generous window margins, and never hide Done.
 func TestSettingsSheetFrameIsCompactAndInWindow(t *testing.T) {
 	for _, lang := range []language{langEnglish, langSimplifiedChinese} {
 		for _, tc := range []struct{ w, h int }{
@@ -109,7 +102,10 @@ func TestSettingsSheetFrameIsCompactAndInWindow(t *testing.T) {
 				if err := tt.Click(m.Done); err != nil {
 					t.Fatalf("Done not clickable: %v", err)
 				}
-				if tc.h >= 820 && frameH > float32(tc.h)*0.60 {
+				if tt.HasText(m.SettingsTitle) {
+					t.Fatal("Done did not dismiss settings")
+				}
+				if tc.h >= 820 && frameH > float32(tc.h)*0.70 {
 					t.Fatalf("frame %.0f not compact on %d-high window", frameH, tc.h)
 				}
 				assertNoHorizontalOverflow(t, tt, tc.w)

@@ -65,25 +65,16 @@ func renderSettingsWithUpdates(c *ui.Context, t *ui.Theme, cfg *configStore, pre
 type settingsSelectionKey struct{}
 
 const (
-	// settingsWindowInset is the room ui.Modal reserves around the sheet's
-	// content in both directions (MyGo v0.7.4 coreModal): 40 DIPs of outer
-	// margin plus 20 DIPs of panel padding on each side.
-	settingsWindowInset = 80
-	// settingsModalChrome is the modal panel's own vertical padding (20 DIPs
-	// on each side), added on top of the content height below.
+	// The shared modal reserves 40 DIPs of outer margin, 40 of padding and
+	// a 2-DIP border. Match DialogSize so neither axis overflows at high zoom.
+	settingsWindowInset = 82
 	settingsModalChrome = 40
-	// settingsMaxContentHeight caps the sheet at 380 content DIPs, i.e. a
-	// 420 DIP panel. FIX05 reserved winH-80 DIPs for the whole sheet, so a
-	// 1200×820 project window showed a ~780 DIP panel that nearly filled the
-	// window. The new panel is ~54% of that while staying comfortably usable.
-	settingsMaxContentHeight = 380
-	// settingsMinContentHeight is the preferred floor (280 DIP panel). Even at
-	// this height both panes scroll rather than squash their controls.
-	settingsMinContentHeight = 240
-	// settingsTargetPanelFraction aims the panel at 55% of the window height;
-	// the absolute cap wins on tall windows and the floor on short ones.
-	settingsTargetPanelFraction = 0.55
-	settingsMaxSheetWidth       = 640
+	// A roomier settings sheet, without returning to an almost full-window
+	// panel. Category changes never alter these dimensions.
+	settingsMaxContentHeight    = 500
+	settingsMinContentHeight    = 240
+	settingsTargetPanelFraction = 0.72
+	settingsMaxSheetWidth       = 720
 	settingsMinSheetWidth       = 200
 	settingsRailMinWidth        = 120
 	settingsRailMaxWidth        = 180
@@ -100,13 +91,8 @@ type settingsGeometry struct {
 }
 
 func settingsGeometryFor(winW, winH float32) settingsGeometry {
-	width := winW - settingsWindowInset
-	if width > settingsMaxSheetWidth {
-		width = settingsMaxSheetWidth
-	}
-	if width < settingsMinSheetWidth {
-		width = settingsMinSheetWidth
-	}
+	width := min(float32(settingsMaxSheetWidth), max(float32(settingsMinSheetWidth), winW-settingsWindowInset))
+	width = min(width, max(float32(1), winW-settingsWindowInset))
 	leftW := width * settingsRailWidthFraction
 	if leftW < settingsRailMinWidth {
 		leftW = settingsRailMinWidth
@@ -116,10 +102,9 @@ func settingsGeometryFor(winW, winH float32) settingsGeometry {
 	}
 
 	// Available content height inside the modal panel.
-	room := winH - settingsWindowInset
-	// Preferred panel: a fraction of the window for small windows (so the
-	// sheet never dominates a 480 DIP welcome window), capped at an absolute
-	// maximum for tall windows (the FIX06 "about half" request).
+	room := max(float32(1), winH-settingsWindowInset)
+	// Prefer 72% of the window including padding; cap tall windows and
+	// keep shorter windows usable with independent scrolling panes.
 	height := winH*settingsTargetPanelFraction - settingsModalChrome
 	if height > settingsMaxContentHeight {
 		height = settingsMaxContentHeight
@@ -129,7 +114,7 @@ func settingsGeometryFor(winW, winH float32) settingsGeometry {
 	}
 	// A window shorter than the preferred floor must still contain the sheet;
 	// never let a hard minimum push Done out of the window.
-	if room > 0 && height > room {
+	if height > room {
 		height = room
 	}
 	return settingsGeometry{width: width, height: height, leftW: leftW}
@@ -155,12 +140,12 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 	gap := float32(12)
 	if compact {
 		// At 2× the minimum chooser is only 180 logical DIPs tall.
-		// Share the title/Done row and reduce the outer margin so the
-		// settings viewport never collapses to zero height.
-		g.height = max(float32(1), winH-settingsModalChrome-16)
+		// Share the title/Done row and use the available viewport height;
+		// navigation joins the scroll below when it cannot fit separately.
+		g.height = max(float32(1), winH-settingsWindowInset)
 		gap = 6
 	}
-	root := ui.Column(c).Gap(gap).Width(g.width).Height(g.height)
+	root := ui.Column(c).Gap(gap).Width(g.width).Height(g.height).Label("settings-sheet-content")
 	selected := ui.Local(root, settingsSelectionKey{}, func() int { return int(settingsCategoryAppearance) })
 	// The update dialog's Settings button asks for About, where updates live.
 	if up != nil && host != nil && up.aboutHost == host {
@@ -199,9 +184,7 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 				})
 			})
 		}
-		if g.width < 420 {
-			// At high zoom on a small window, a fixed rail would leave no
-			// usable control area. Keep zoom reset and Done reachable.
+		categoryChoice := func() {
 			choice := titles[*selected]
 			if uikit.ActionCursor(uikit.Select(c, &choice, titles, nil)).FillWidth().Changed() {
 				for i, title := range titles {
@@ -211,7 +194,23 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 					}
 				}
 			}
-			ui.Column(c).FillWidth().Grow(1).Clip().Children(content)
+		}
+		if compact && g.width < 420 {
+			// A fixed selector plus the title/Done row leaves almost no
+			// viewport at 2× on the minimum window. Scroll navigation with
+			// the form instead of making content escape the modal shell.
+			ui.Scroll(c).Grow(1).FillWidth().FillHeight().MinHeight(0).Label("settings-content-scroll").Children(func() {
+				ui.Column(c).FillWidth().Gap(10).Children(func() {
+					categoryChoice()
+					uikit.TabContent(c, *selected, func(int) {
+						settingsCategoryContentWithUpdates(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus)
+					})
+				})
+			})
+		} else if g.width < 420 {
+			// A narrow viewport cannot fit the category rail alongside a form.
+			categoryChoice()
+			ui.Column(c).FillWidth().Grow(1).MinHeight(0).Clip().Children(content)
 		} else {
 			ui.Row(c).Gap(12).FillWidth().Grow(1).Clip().Children(func() {
 				settingsCategoryRail(c, p, titles, selected, g.leftW)
