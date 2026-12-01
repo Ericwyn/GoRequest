@@ -115,9 +115,7 @@ type networkMessages struct {
 	AllowedHostsLabel         string
 	EnforceTLSVerifyLabel     string
 	RequireHTTPSCredsLabel    string
-	SaveNetworkSettingsBtn    string
 	NetworkSaveHint           string
-	NetworkSettingsSaved      string
 
 	// Response Network Trace Tab
 	TraceSummaryHeader    string
@@ -230,9 +228,7 @@ var networkMessagesZh = networkMessages{
 	AllowedHostsLabel:         "允许访问域名白名单 (留空为不限)",
 	EnforceTLSVerifyLabel:     "强制 TLS 证书校验（禁止请求跳过证书验证）",
 	RequireHTTPSCredsLabel:    "非回环地址携带凭据时要求 HTTPS",
-	SaveNetworkSettingsBtn:    "应用并保存本机网络设置",
-	NetworkSaveHint:           "这些设置保存在本机，对这台机器上的所有项目生效；证书路径按项目绑定。",
-	NetworkSettingsSaved:      "已保存本机网络与证书映射设置",
+	NetworkSaveHint:           "修改后立即生效并保存在本机，对这台机器上的所有项目生效；证书路径按项目绑定。",
 
 	TraceSummaryHeader:    "传输大小与连接摘要",
 	TraceTransferSize:     "网络传输字节 (Wire)",
@@ -344,9 +340,7 @@ var networkMessagesEn = networkMessages{
 	AllowedHostsLabel:         "Allowed Hosts (leave blank for all non-denied)",
 	EnforceTLSVerifyLabel:     "Enforce TLS Certificate Verification (forbid skipping TLS verify)",
 	RequireHTTPSCredsLabel:    "Require HTTPS when sending credentials to non-loopback hosts",
-	SaveNetworkSettingsBtn:    "Apply & Save Device Network Settings",
-	NetworkSaveHint:           "Saved on this machine for every project; certificate paths are bound per project.",
-	NetworkSettingsSaved:      "Saved device network & certificate bindings",
+	NetworkSaveHint:           "Changes apply at once and are saved on this machine for every project; certificate paths are bound per project.",
 
 	TraceSummaryHeader:    "Transfer Size & Connection Summary",
 	TraceTransferSize:     "Wire Transfer Size",
@@ -863,31 +857,32 @@ func (a *App) networkSettingsPane(c *ui.Context, t *ui.Theme, tab *Tab) {
 	}
 	nm := a.networkMsg()
 	ui.Column(c).Gap(8).FillWidth().Label("network-settings-pane").Children(func() {
-		// Save sits above the long form so it is reachable without scrolling.
-		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-			ui.Text(c, nm.NetworkSaveHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(uikit.PaletteFor(t).Muted).Grow(1).MinWidth(0)
-			if uikit.ActionCursor(uikit.PrimaryButton(c, nm.SaveNetworkSettingsBtn)).Shrink(0).Clicked() {
-				// FIX08: an invalid stage-timeout draft must not be silently
-				// ignored. Route its feedback to the field.
-				if err := st.applyNetworkDraftsFromUI(nm); err != nil {
-					if st.timeoutErr == "" {
-						st.netErrMsg = err.Error()
-					} else {
-						st.netErrMsg = ""
-					}
-				} else {
-					st.netErrMsg = ""
-					st.timeoutErr = ""
-					a.status = nm.NetworkSettingsSaved
-					a.notifySuccess(a.feedbackMsg().SaveSuccess)
-				}
-			}
-		})
+		// Every field applies and saves as it changes; Done only closes the
+		// sheet. An invalid value is reported inline and is not applied.
+		ui.Text(c, nm.NetworkSaveHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(uikit.PaletteFor(t).Muted)
 		if st.netErrMsg != "" {
 			ui.Text(c, st.netErrMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 		}
 		a.renderRequestNetworkSettings(c, t, tab)
 	})
+}
+
+// applyNetworkEdit applies the drafts after a field changes and keeps any
+// error visible: stage-timeout errors next to their fields, others at the
+// top of the pane. Invalid drafts never replace the last valid settings.
+func (a *App) applyNetworkEdit(st *projectNetworkState, nm *networkMessages) {
+	if st == nil {
+		return
+	}
+	if err := st.applyNetworkDraftsFromUI(nm); err != nil {
+		if st.timeoutErr == "" {
+			st.netErrMsg = err.Error()
+		} else {
+			st.netErrMsg = ""
+		}
+		return
+	}
+	st.netErrMsg = ""
 }
 
 // renderRequestNetworkSettings renders the stage timeouts, redirect policy,
@@ -915,18 +910,18 @@ func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab)
 		// 3. Redirect Policy & Cookie Jar
 		ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
 			ui.Text(c, nm.RedirectHeader).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600)
-			ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.RedirectModeLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				prevMode := st.redirectModeIdx
 				uikit.NativeSegmented(c, &st.redirectModeIdx, nm.RedirectFollowOpt, nm.RedirectNoneOpt, nm.RedirectSameOriginOpt)
 				if st.redirectModeIdx != prevMode {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 			})
-			ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.MaxRedirectsLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				if uikit.TextInput(c, &st.maxRedirectsDraft).Width(70).Font("monospace").Placeholder("10").Changed() {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 				uikit.ActionCursor(ui.Checkbox(c, &st.sendCookies, nm.SendJarCookiesLabel))
 				ui.Box(c).Grow(1)
@@ -939,32 +934,32 @@ func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab)
 		// 4. Proxy Configuration (Direct / System / HTTP / SOCKS5)
 		ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
 			ui.Text(c, nm.ProxyHeader).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600)
-			ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.ProxyModeLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				prevProxy := st.proxyModeIdx
 				uikit.NativeSegmented(c, &st.proxyModeIdx, "system", "none", "http", "socks5")
 				if st.proxyModeIdx != prevProxy {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 			if st.proxyModeIdx == 2 || st.proxyModeIdx == 3 {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-					if uikit.TextInput(c, &st.proxyURLDraft).Grow(1).Font("monospace").Placeholder(nm.ProxyURLPlaceholder).Changed() {
-						_ = st.applyNetworkDrafts()
+				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+					if uikit.TextInput(c, &st.proxyURLDraft).Grow(1).MinWidth(180).Font("monospace").Placeholder(nm.ProxyURLPlaceholder).Changed() {
+						a.applyNetworkEdit(st, nm)
 					}
 					if uikit.TextInput(c, &st.noProxyDraft).Width(220).Font("monospace").Placeholder(nm.NoProxyPlaceholder).Changed() {
-						_ = st.applyNetworkDrafts()
+						a.applyNetworkEdit(st, nm)
 					}
 				})
-				ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+				ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 					if uikit.TextInput(c, &st.proxyUserDraft).Width(160).Font("monospace").Placeholder(nm.ProxyUserPlaceholder).Changed() {
-						_ = st.applyNetworkDrafts()
+						a.applyNetworkEdit(st, nm)
 					}
 					if uikit.TextInput(c, &st.proxyPassDraft).Width(180).Font("monospace").Placeholder(nm.ProxyPassPlaceholder).Changed() {
-						_ = st.applyNetworkDrafts()
+						a.applyNetworkEdit(st, nm)
 					}
-					if uikit.TextInput(c, &st.proxySecretDraft).Grow(1).Font("monospace").Placeholder(nm.ProxySecretPlaceholder).Changed() {
-						_ = st.applyNetworkDrafts()
+					if uikit.TextInput(c, &st.proxySecretDraft).Grow(1).MinWidth(180).Font("monospace").Placeholder(nm.ProxySecretPlaceholder).Changed() {
+						a.applyNetworkEdit(st, nm)
 					}
 				})
 			}
@@ -974,39 +969,39 @@ func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab)
 		ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
 			ui.Text(c, nm.TLSHeader).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600)
 			ui.Text(c, nm.MTLSKeyLocalOnlyNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
-			ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
 				prevSys := st.useSystemCA
 				uikit.ActionCursor(ui.Checkbox(c, &st.useSystemCA, nm.UseSystemCALabel))
 				if st.useSystemCA != prevSys {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 				ui.Text(c, nm.SNIServerNameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
-				if uikit.TextInput(c, &st.sniServerNameDraft).Grow(1).Font("monospace").Placeholder("api.example.com").Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.sniServerNameDraft).Grow(1).MinWidth(180).Font("monospace").Placeholder("api.example.com").Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 			// Custom CA slot -> local path
-			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.CustomCASlotLabel).Width(190).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				uikit.TextInput(c, &st.customCASlot).Width(110).Font("monospace").Placeholder("corp_ca")
-				if uikit.TextInput(c, &st.customCAPath).Grow(1).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.customCAPath).Grow(1).MinWidth(180).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 			// mTLS Client Cert slot -> local path
-			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.ClientCertSlotLabel).Width(190).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				uikit.TextInput(c, &st.clientCertSlot).Width(110).Font("monospace").Placeholder("client_cert")
-				if uikit.TextInput(c, &st.clientCertPath).Grow(1).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.clientCertPath).Grow(1).MinWidth(180).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 			// mTLS Client Private Key slot -> local path (strictly local:<slot>)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.ClientKeySlotLabel).Width(190).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				uikit.TextInput(c, &st.clientKeySlot).Width(110).Font("monospace").Placeholder("client_key")
-				if uikit.TextInput(c, &st.clientKeyPath).Grow(1).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.clientKeyPath).Grow(1).MinWidth(180).Font("monospace").Placeholder(nm.LocalPathPlaceholder).Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 		})
@@ -1014,33 +1009,33 @@ func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab)
 		// 6. Device Target & Production Policy Guardrails
 		ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
 			ui.Text(c, nm.TargetPolicyHeader).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600)
-			ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.ProdActionLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				prevAct := st.prodActionIdx
 				uikit.NativeSegmented(c, &st.prodActionIdx, "confirm", "allow_readonly", "deny", "allow")
 				if st.prodActionIdx != prevAct {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 			})
-			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.DeniedHostsLabel).Width(190).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
-				if uikit.TextInput(c, &st.deniedHostsDraft).Grow(1).Font("monospace").Placeholder("*.prod.internal").Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.deniedHostsDraft).Grow(1).MinWidth(180).Font("monospace").Placeholder("*.prod.internal").Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
-			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.AllowedHostsLabel).Width(190).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
-				if uikit.TextInput(c, &st.allowedHostsDraft).Grow(1).Font("monospace").Changed() {
-					_ = st.applyNetworkDrafts()
+				if uikit.TextInput(c, &st.allowedHostsDraft).Grow(1).MinWidth(180).Font("monospace").Changed() {
+					a.applyNetworkEdit(st, nm)
 				}
 			})
-			ui.Row(c).Gap(14).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(14).AlignItems(ui.Center).FillWidth().Children(func() {
 				prevEnf := st.enforceTLSVerify
 				uikit.ActionCursor(ui.Checkbox(c, &st.enforceTLSVerify, nm.EnforceTLSVerifyLabel))
 				prevHTTPS := st.requireHTTPSCreds
 				uikit.ActionCursor(ui.Checkbox(c, &st.requireHTTPSCreds, nm.RequireHTTPSCredsLabel))
 				if st.enforceTLSVerify != prevEnf || st.requireHTTPSCreds != prevHTTPS {
-					_ = st.applyNetworkDrafts()
+					a.applyNetworkEdit(st, nm)
 				}
 			})
 		})

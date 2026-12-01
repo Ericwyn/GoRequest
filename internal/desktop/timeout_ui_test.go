@@ -386,13 +386,11 @@ func TestNetworkModalSaveRejectsInvalidStageDraftAndKeepsOpen(t *testing.T) {
 		t.Fatalf("network settings did not open; texts=%v", tt.Texts())
 	}
 
-	// Seed an invalid stage draft, then press the modal Save button through the
-	// real UI. The modal must stay open and show inline feedback.
+	// Seed an invalid stage draft and apply it as a field change would. The
+	// sheet stays open and shows inline feedback.
 	st.dialTimeoutDraft = "oops"
+	a.applyNetworkEdit(st, &networkMessagesEn)
 	tt.Frame()
-	if err := tt.Click(networkMessagesEn.SaveNetworkSettingsBtn); err != nil {
-		t.Fatalf("click save: %v; texts=%v", err, tt.Texts())
-	}
 	if !a.showSettings || !tt.HasText("network-settings-pane") {
 		t.Fatal("settings closed despite an invalid stage-timeout draft")
 	}

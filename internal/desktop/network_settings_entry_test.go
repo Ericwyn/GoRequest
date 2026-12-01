@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -48,8 +49,9 @@ func TestSettingsNetworkCategoryForActiveRequest(t *testing.T) {
 	if !tt.HasText("network-settings-pane") || !tt.HasText(nm.RequestTimeoutHeader) || tt.HasText(nm.TimeoutNoTabHint) {
 		t.Fatalf("network category missing the active request's timeout card; texts=%v", tt.Texts())
 	}
-	if _, ok := tt.Find(nm.SaveNetworkSettingsBtn); !ok {
-		t.Fatal("save button missing")
+	// Fields save as they change, so the pane has no second save button.
+	if !tt.HasText(nm.NetworkSaveHint) || tt.HasText("Apply & Save Device Network Settings") {
+		t.Fatalf("auto-save hint missing or save button still shown; texts=%v", tt.Texts())
 	}
 	// The project menu no longer carries a separate entry.
 	a.showSettings = false
@@ -90,5 +92,35 @@ func TestWelcomeSettingsNetworkCategoryNeedsProject(t *testing.T) {
 	}
 	if !tt.HasText(m.msg().NetworkNeedsProject) {
 		t.Fatalf("missing hint; texts=%v", tt.Texts())
+	}
+}
+
+// At narrow and default window sizes, wide rows wrap instead of running past
+// the settings content pane (the right edge used to clip checkboxes/inputs).
+func TestNetworkSettingsPaneStaysInsideContent(t *testing.T) {
+	for _, lang := range []language{langSimplifiedChinese, langEnglish} {
+		for _, size := range [][2]int{{900, 640}, {1200, 800}} {
+			a, ps := openTestProject(t, "NetworkFit")
+			a.mgr.cfg.cfg.Language = string(lang)
+			openRequestTabs(t, ps, "Req")
+			a.openNetworkSettingsModal(ps)
+			tt := ui.NewTester(a.View, size[0], size[1])
+			tt.Advance(time.Second)
+			pane, ok := tt.Find("settings-content-scroll")
+			if !ok {
+				t.Fatal("content pane missing")
+			}
+			nm := a.networkMsg()
+			for _, label := range []string{nm.RequireHTTPSCredsLabel, nm.EnforceTLSVerifyLabel,
+				nm.SNIServerNameLabel, nm.UseSystemCALabel, nm.SendJarCookiesLabel, nm.OpenCookieJarBtn, "allow"} {
+				r, ok := tt.Find(label)
+				if !ok {
+					t.Fatalf("%s %v: %q missing", lang, size, label)
+				}
+				if r.X+r.W > pane.X+pane.W+0.5 {
+					t.Errorf("%s %v: %q overflows the pane: %+v pane=%+v", lang, size, label, r, pane)
+				}
+			}
+		}
 	}
 }

@@ -608,12 +608,9 @@ func TestNetworkSettingsModalAndEndToEndExecuteTabPlan(t *testing.T) {
 	st := projectNetStateFor(ps, a)
 	st.dialTimeoutDraft = "6s"
 	st.maxRedirectsDraft = "4"
-	tt.Frame()
-	if err := tt.Click("Apply & Save Device Network Settings"); err != nil {
-		t.Fatalf("save network settings: %v", err)
-	}
-	if a.status != a.networkMsg().NetworkSettingsSaved {
-		t.Fatalf("Apply & Save reported %q", a.status)
+	a.applyNetworkEdit(st, a.networkMsg())
+	if st.netErrMsg != "" || st.timeoutErr != "" {
+		t.Fatalf("valid edit reported errors: %q %q", st.netErrMsg, st.timeoutErr)
 	}
 	if got := st.netStore.DeviceSettings().Timeouts.DialTimeout; got != 6*time.Second {
 		t.Fatalf("DialTimeout = %v, want 6s", got)

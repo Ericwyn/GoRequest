@@ -151,7 +151,7 @@ func (a *App) renderRequestTimeoutCard(c *ui.Context, t *ui.Theme, tab *Tab, st 
 			ui.Text(c, nm.TimeoutNoTabHint).FontSize(12).TextColor(p.Muted)
 		} else {
 			res := resolveRequestTimeout(tab.Timeout, devTotal)
-			ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, nm.TotalTimeoutLabel).FontSize(12).TextColor(p.Muted)
 				if ui.TextInput(c, &tab.Timeout).Width(120).Font("monospace").
 					Placeholder(nm.RequestTimeoutPlaceholder).Changed() {
@@ -188,20 +188,20 @@ func (a *App) renderStageTimeoutCard(c *ui.Context, t *ui.Theme, st *projectNetw
 	ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
 		ui.Text(c, nm.StageTimeoutsHeader).FontSize(12).FontWeight(600)
 		ui.Text(c, nm.StageTimeoutsNote).FontSize(11).TextColor(p.Muted)
-		ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
+		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, nm.DialTimeoutLabel).FontSize(12).TextColor(p.Muted)
 			if ui.TextInput(c, &st.dialTimeoutDraft).Width(90).Font("monospace").Placeholder("10s").Changed() {
-				_ = st.applyNetworkDraftsFromUI(nm)
+				a.applyNetworkEdit(st, nm)
 			}
 			ui.Text(c, nm.TLSTimeoutLabel).FontSize(12).TextColor(p.Muted)
 			if ui.TextInput(c, &st.tlsTimeoutDraft).Width(90).Font("monospace").Placeholder("10s").Changed() {
-				_ = st.applyNetworkDraftsFromUI(nm)
+				a.applyNetworkEdit(st, nm)
 			}
 		})
-		ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
+		ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, nm.TTFBTimeoutLabel).FontSize(12).TextColor(p.Muted)
 			if ui.TextInput(c, &st.ttfbTimeoutDraft).Width(90).Font("monospace").Placeholder("30s").Changed() {
-				_ = st.applyNetworkDraftsFromUI(nm)
+				a.applyNetworkEdit(st, nm)
 			}
 			ui.Box(c).Grow(1)
 		})
