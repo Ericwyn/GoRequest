@@ -70,21 +70,21 @@ func (a *App) gqlSchemaSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabS
 			}
 		})
 		if st.introspecting {
-			ui.Text(c, m.SchemaIntrospectRunning).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, m.SchemaIntrospectRunning).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		}
 		if st.schemaErr != "" {
-			ui.Text(c, st.schemaErr).FontSize(11).TextColor(p.Danger).SingleLine()
+			ui.Text(c, st.schemaErr).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Danger).SingleLine()
 		}
 		if st.schemaNotice != "" {
-			ui.Text(c, st.schemaNotice).FontSize(11).TextColor(p.Muted).SingleLine()
+			ui.Text(c, st.schemaNotice).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine()
 		}
 		if st.introspectErr != "" {
-			ui.Text(c, fmt.Sprintf(m.SchemaIntrospectFailedFmt, st.introspectErr)).FontSize(11).TextColor(p.Danger).SingleLine()
+			ui.Text(c, fmt.Sprintf(m.SchemaIntrospectFailedFmt, st.introspectErr)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Danger).SingleLine()
 		}
 		if st.schema == nil {
 			ui.Column(c).Grow(1).Center().Gap(8).Children(func() {
-				ui.Text(c, m.SchemaEmpty).FontSize(12).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
-				ui.Text(c, m.SchemaIntrospectHint).FontSize(11).TextColor(p.Faint).MaxWidth(460).TextAlign(ui.Center)
+				ui.Text(c, m.SchemaEmpty).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
+				ui.Text(c, m.SchemaIntrospectHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).MaxWidth(460).TextAlign(ui.Center)
 			})
 			return
 		}
@@ -136,19 +136,19 @@ func (a *App) gqlSchemaExplorer(c *ui.Context, tab *Tab, st *gqlTabState, m *gql
 			ui.Column(c).Gap(8).Padding(0, 4).Children(func() {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, sel.Name).FontSize(15).Bold().TextColor(p.Text).SingleLine()
-					ui.Text(c, sel.Kind).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, sel.Kind).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 					if sel.Deprecated {
-						ui.Text(c, fmt.Sprintf(m.SchemaDeprecatedFmt, sel.DeprecationReason)).FontSize(11).TextColor(p.Warning)
+						ui.Text(c, fmt.Sprintf(m.SchemaDeprecatedFmt, sel.DeprecationReason)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Warning)
 					}
 				})
 				if sel.Description != "" {
-					ui.Text(c, sel.Description).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, sel.Description).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 				}
 				if sel.FieldsTruncated {
 					ui.Text(c, fmt.Sprintf(m.SubTruncatedFmt, 0)).FontSize(10).TextColor(p.Warning)
 				}
 				if len(sel.Fields) > 0 {
-					ui.Text(c, m.SchemaFieldsLabel).FontSize(11).TextColor(p.Faint)
+					ui.Text(c, m.SchemaFieldsLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 				}
 				for i := range sel.Fields {
 					a.gqlSchemaFieldRow(c, tab, sel.Fields[i], m, p)
@@ -157,14 +157,14 @@ func (a *App) gqlSchemaExplorer(c *ui.Context, tab *Tab, st *gqlTabState, m *gql
 					}
 				}
 				if len(sel.InputFields) > 0 {
-					ui.Text(c, m.SchemaArgsLabel).FontSize(11).TextColor(p.Faint)
+					ui.Text(c, m.SchemaArgsLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 					for _, in := range sel.InputFields {
-						ui.Text(c, "  "+in.Name+": "+in.Type+schemaDefault(in.DefaultValue)).FontSize(11).
+						ui.Text(c, "  "+in.Name+": "+in.Type+schemaDefault(in.DefaultValue)).FontSize(uikit.UIFontSize(c, 11)).
 							Font("monospace").TextColor(p.Text).SingleLine()
 					}
 				}
 				if len(sel.EnumValues) > 0 {
-					ui.Text(c, m.SchemaEnumLabel).FontSize(11).TextColor(p.Faint)
+					ui.Text(c, m.SchemaEnumLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 					for _, ev := range sel.EnumValues {
 						line := "  " + ev.Name
 						if ev.Deprecated {
@@ -218,10 +218,10 @@ func (a *App) gqlIntrospectionModal(c *ui.Context, t *ui.Theme, tab *Tab, st *gq
 		return
 	}
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(10).MinWidth(620).Children(func() {
-			ui.Text(c, m.SchemaIntrospectTitle).FontSize(16).Bold().TextColor(p.Text)
-			ui.Text(c, m.SchemaIntrospectHint).FontSize(11).TextColor(p.Muted)
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(620), uikit.DialogWidth(c))).Children(func() {
+			ui.Text(c, m.SchemaIntrospectTitle).FontSize(uikit.UIFontSize(c, 16)).Bold().TextColor(p.Text)
+			ui.Text(c, m.SchemaIntrospectHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			preview := st.introspect.SDL
 			if len(preview) > 32<<10 {
 				preview = preview[:32<<10] + "\n…"

@@ -54,7 +54,7 @@ func renderSettingsWithUpdates(c *ui.Context, t *ui.Theme, cfg *configStore, pre
 	if !*open {
 		return
 	}
-	ui.Modal(c, open, func() {
+	uikit.Modal(c, open, func() {
 		settingsBody(c, t, cfg, prefs, up, host, open, setStatus)
 	})
 }
@@ -183,11 +183,11 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 	root.Children(func() {
 		if compact {
 			ui.Row(c).Gap(8).FillWidth().AlignItems(ui.Center).Shrink(0).Children(func() {
-				ui.Text(c, m.SettingsTitle).FontSize(uikit.UIFontSize(c, 17)).FontWeight(700).TextColor(p.Text).Grow(1).SingleLine()
+				uikit.DialogTitle(c, m.SettingsTitle).TextColor(p.Text).Grow(1).SingleLine()
 				doneButton()
 			})
 		} else {
-			ui.Text(c, m.SettingsTitle).FontSize(uikit.UIFontSize(c, 17)).FontWeight(700).TextColor(p.Text).Shrink(0)
+			uikit.DialogTitle(c, m.SettingsTitle).TextColor(p.Text).Shrink(0)
 		}
 
 		content := func() {
@@ -400,7 +400,7 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 		version = up.versionLabel(lang)
 	}
 	ui.Column(c).Gap(10).FillWidth().Children(func() {
-		ui.Text(c, titles[int(settingsCategoryAbout)]).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0.4)
+		ui.Text(c, titles[int(settingsCategoryAbout)]).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0)
 		ui.Box(c).Radius(12).BorderWidth(1).BorderColor(p.Hairline).Background(p.Sidebar).Padding(4, 12).FillWidth().Children(func() {
 			ui.Column(c).Gap(2).FillWidth().Children(func() {
 				infoRow := func(k, v string, link string) {
@@ -425,7 +425,7 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 		})
 		ui.Text(c, m.SecretNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
-		ui.Text(c, at.Updates).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0.4)
+		ui.Text(c, at.Updates).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0)
 		settingsUpdateContent(c, p, lang, host, up, setStatus)
 	})
 }
@@ -434,7 +434,7 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 // a card face (radius 12, hairline edge) holding the row's control.
 func settingsGroup(c *ui.Context, p uikit.Palette, title string, body func()) {
 	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, title).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0.4)
+		ui.Text(c, title).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0)
 		ui.Box(c).Radius(12).BorderWidth(1).BorderColor(p.Hairline).Background(p.Sidebar).
 			Padding(8, 12).FillWidth().Children(body)
 	})

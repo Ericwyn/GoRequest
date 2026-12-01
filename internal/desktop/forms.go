@@ -122,19 +122,19 @@ func (a *App) newRequestModal(c *ui.Context, t *ui.Theme) {
 		return
 	}
 	m := a.msg()
-	ui.Modal(c, &a.newReqOpen, func() {
-		ui.Column(c).Width(360).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.NewRequestTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+	uikit.Modal(c, &a.newReqOpen, func() {
+		ui.Column(c).Width(min(float32(360), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			ui.Text(c, m.NewRequestTitle).FontSize(uikit.UIFontSize(c, 16)).FontWeight(600)
 			ui.Text(c, translate(m.TargetFolder, folderLabel(a.newReqFolder))).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			ui.Text(c, m.NameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
-			if ui.TextInput(c, &a.newReqName).FillWidth().Placeholder(m.RequestNamePlaceholder).Submitted() {
+			if uikit.TextInput(c, &a.newReqName).FillWidth().Placeholder(m.RequestNamePlaceholder).Submitted() {
 				a.submitNewRequest()
 			}
 			if a.formErr != "" {
 				ui.Text(c, a.formErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.Cancel)).Clicked() {
 					a.newReqOpen = false
 				}
 				if uikit.ActionCursor(uikit.PrimaryButton(c, m.Create)).Clicked() {
@@ -150,9 +150,9 @@ func (a *App) newFolderModal(c *ui.Context, t *ui.Theme) {
 		return
 	}
 	m := a.msg()
-	ui.Modal(c, &a.newFolderOpen, func() {
-		ui.Column(c).Width(360).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.NewFolderTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+	uikit.Modal(c, &a.newFolderOpen, func() {
+		ui.Column(c).Width(min(float32(360), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			ui.Text(c, m.NewFolderTitle).FontSize(uikit.UIFontSize(c, 16)).FontWeight(600)
 			ui.Text(c, translate(m.ParentFolder, folderLabel(a.newFolderParent))).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			ui.Text(c, m.NameLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			in := folderNameInput(c, &a.newFolderName, m.FolderNamePlaceholder, m.FolderNamePlaceholder)
@@ -164,7 +164,7 @@ func (a *App) newFolderModal(c *ui.Context, t *ui.Theme) {
 				ui.Text(c, a.formErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.Cancel)).Clicked() {
 					a.newFolderOpen = false
 				}
 				if uikit.ActionCursor(uikit.PrimaryButton(c, m.CreateFolder)).Clicked() {
@@ -185,23 +185,23 @@ func (a *App) moveModal(c *ui.Context, t *ui.Theme) {
 		return
 	}
 	m := a.msg()
-	ui.Modal(c, &a.moveOpen, func() {
-		ui.Column(c).Width(400).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.MoveTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+	uikit.Modal(c, &a.moveOpen, func() {
+		ui.Column(c).Width(min(float32(400), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			ui.Text(c, m.MoveTitle).FontSize(uikit.UIFontSize(c, 16)).FontWeight(600)
 			ui.Text(c, m.MoveHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			uikit.ActionCursor(uikit.Select(c, &a.moveTarget, folderChoices(ps.project), uikit.SameIcon(uikit.IconFolder))).FillWidth()
 			if a.moveErr != "" {
 				ui.Text(c, a.moveErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.Cancel)).Clicked() {
 					a.moveOpen = false
 				}
 				if a.moveTab.Dirty {
 					if uikit.ActionCursor(uikit.PrimaryButton(c, m.SaveAndMove)).Clicked() {
 						a.doMove(true, false)
 					}
-					if uikit.ActionCursor(ui.Button(c, m.DiscardAndMove)).Clicked() {
+					if uikit.ActionCursor(uikit.Button(c, m.DiscardAndMove)).Clicked() {
 						a.doMove(false, true)
 					}
 				} else {
@@ -222,18 +222,18 @@ func (a *App) closeModal(c *ui.Context, t *ui.Theme) {
 	}
 	a.closeModalOpen = true
 	msgs := a.msg()
-	m := ui.Modal(c, &a.closeModalOpen, func() {
-		ui.Column(c).Width(420).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, msgs.UnsavedChangesTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+	m := uikit.Modal(c, &a.closeModalOpen, func() {
+		ui.Column(c).Width(min(float32(420), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			ui.Text(c, msgs.UnsavedChangesTitle).FontSize(uikit.UIFontSize(c, 16)).FontWeight(600)
 			ui.Text(c, translate(msgs.UnsavedChangesMsg, f.dirty.Title)).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			if f.err != "" {
 				ui.Text(c, f.err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, msgs.Cancel)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, msgs.Cancel)).Clicked() {
 					a.cancelClose()
 				}
-				if uikit.ActionCursor(ui.Button(c, msgs.Discard)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, msgs.Discard)).Clicked() {
 					a.resolveCloseDirty(false)
 				}
 				if uikit.ActionCursor(uikit.PrimaryButton(c, msgs.SaveAndClose)).Clicked() {

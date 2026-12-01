@@ -873,15 +873,15 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 		// 3. OIDC Issuer & Discovery URL + Fetch Discovery Button
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, om.IssuerLabel).Width(110).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &issuer).Grow(1).Font("monospace").Placeholder(om.IssuerPlaceholder).Changed() {
+			if uikit.TextInput(c, &issuer).Grow(1).Font("monospace").Placeholder(om.IssuerPlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.DiscoveryURLLabel).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &discoveryURL).Grow(1).Font("monospace").Placeholder(om.DiscoveryURLPlaceholder).Changed() {
+			if uikit.TextInput(c, &discoveryURL).Grow(1).Font("monospace").Placeholder(om.DiscoveryURLPlaceholder).Changed() {
 				changed = true
 			}
 			if !busy && (strings.TrimSpace(issuer) != "" || strings.TrimSpace(discoveryURL) != "") {
-				if ui.Button(c, om.BtnFetchDiscovery).Clicked() {
+				if uikit.Button(c, om.BtnFetchDiscovery).Clicked() {
 					a.triggerOAuthFetchDiscovery(ps, tab)
 				}
 			}
@@ -891,11 +891,11 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 		if grantType == core.OAuthGrantAuthorizationCode {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, om.AuthURLLabel).Width(140).FontSize(11).TextColor(pal.Muted)
-				if ui.TextInput(c, &authURL).Grow(1).Font("monospace").Placeholder(om.AuthURLPlaceholder).Changed() {
+				if uikit.TextInput(c, &authURL).Grow(1).Font("monospace").Placeholder(om.AuthURLPlaceholder).Changed() {
 					changed = true
 				}
 				ui.Text(c, om.RedirectURLLabel).FontSize(11).TextColor(pal.Muted)
-				if ui.TextInput(c, &redirectURI).Width(230).Font("monospace").Placeholder(om.RedirectURLPlaceholder).Changed() {
+				if uikit.TextInput(c, &redirectURI).Width(230).Font("monospace").Placeholder(om.RedirectURLPlaceholder).Changed() {
 					changed = true
 				}
 			})
@@ -903,25 +903,25 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 		if grantType == core.OAuthGrantDeviceCode {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, om.DeviceAuthURLLabel).Width(180).FontSize(11).TextColor(pal.Muted)
-				if ui.TextInput(c, &deviceURL).Grow(1).Font("monospace").Placeholder(om.DeviceAuthURLPlaceholder).Changed() {
+				if uikit.TextInput(c, &deviceURL).Grow(1).Font("monospace").Placeholder(om.DeviceAuthURLPlaceholder).Changed() {
 					changed = true
 				}
 			})
 		}
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, om.TokenURLLabel).Width(140).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &tokenURL).Grow(1).Font("monospace").Placeholder(om.TokenURLPlaceholder).Changed() {
+			if uikit.TextInput(c, &tokenURL).Grow(1).Font("monospace").Placeholder(om.TokenURLPlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.RevocationURLLabel).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &revokeURL).Grow(1).Font("monospace").Placeholder(om.RevocationURLPlaceholder).Changed() {
+			if uikit.TextInput(c, &revokeURL).Grow(1).Font("monospace").Placeholder(om.RevocationURLPlaceholder).Changed() {
 				changed = true
 			}
 		})
 		if schemeType == "oidc" || jwksURI != "" || useToken == core.OAuthUseIDToken {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Text(c, om.JWKSURILabel).Width(180).FontSize(11).TextColor(pal.Muted)
-				if ui.TextInput(c, &jwksURI).Grow(1).Font("monospace").Placeholder(om.JWKSURIPlaceholder).Changed() {
+				if uikit.TextInput(c, &jwksURI).Grow(1).Font("monospace").Placeholder(om.JWKSURIPlaceholder).Changed() {
 					changed = true
 				}
 			})
@@ -930,11 +930,11 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 		// 5. Client ID, Client Secret & Client Auth Method
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, om.ClientIDLabel).Width(110).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &clientID).Grow(1).Font("monospace").Placeholder(om.ClientIDPlaceholder).Changed() {
+			if uikit.TextInput(c, &clientID).Grow(1).Font("monospace").Placeholder(om.ClientIDPlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.ClientSecretLabel).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &clientSecret).Grow(1).Font("monospace").Placeholder(om.ClientSecretPlaceholder).Changed() {
+			if uikit.TextInput(c, &clientSecret).Grow(1).Font("monospace").Placeholder(om.ClientSecretPlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.ClientAuthMethodLabel).FontSize(11).TextColor(pal.Muted)
@@ -953,15 +953,15 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 		// 6. Scopes, Audience, Resource & Token Selection
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 			ui.Text(c, om.ScopesLabel).Width(130).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &scopesText).Grow(1).Font("monospace").Placeholder(om.ScopesPlaceholder).Changed() {
+			if uikit.TextInput(c, &scopesText).Grow(1).Font("monospace").Placeholder(om.ScopesPlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.AudienceLabel).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &audience).Width(160).Font("monospace").Placeholder(om.AudiencePlaceholder).Changed() {
+			if uikit.TextInput(c, &audience).Width(160).Font("monospace").Placeholder(om.AudiencePlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.ResourceLabel).FontSize(11).TextColor(pal.Muted)
-			if ui.TextInput(c, &resource).Width(150).Font("monospace").Placeholder(om.ResourcePlaceholder).Changed() {
+			if uikit.TextInput(c, &resource).Width(150).Font("monospace").Placeholder(om.ResourcePlaceholder).Changed() {
 				changed = true
 			}
 			ui.Text(c, om.UseTokenLabel).FontSize(11).TextColor(pal.Muted)
@@ -1013,20 +1013,20 @@ func (a *App) renderOAuthEditorMode(c *ui.Context, t *ui.Theme, tab *Tab, readOn
 					a.triggerOAuthAcquireToken(ps, tab)
 				}
 			} else {
-				if ui.Button(c, om.BtnCancelFlow).Clicked() {
+				if uikit.Button(c, om.BtnCancelFlow).Clicked() {
 					a.triggerOAuthCancelFlow(tab)
 				}
 			}
 			if !busy && hasRefresh {
-				if ui.Button(c, om.BtnRefreshToken).Clicked() {
+				if uikit.Button(c, om.BtnRefreshToken).Clicked() {
 					a.triggerOAuthRefreshToken(ps, tab)
 				}
 			}
 			if !busy && hasAnyToken {
-				if ui.Button(c, om.BtnClearLocalToken).Clicked() {
+				if uikit.Button(c, om.BtnClearLocalToken).Clicked() {
 					a.triggerOAuthClearLocalToken(ps, tab)
 				}
-				if ui.Button(c, om.BtnRevokeToken).Clicked() {
+				if uikit.Button(c, om.BtnRevokeToken).Clicked() {
 					a.triggerOAuthRevokeToken(ps, tab)
 				}
 			}
@@ -1066,7 +1066,7 @@ func renderOAuthDeviceChallengeCard(c *ui.Context, pal uikit.Palette, ps *projec
 			ui.Text(c, om.DeviceVerifyURLLabel+":").FontSize(11).TextColor(pal.Muted)
 			ui.Text(c, ch.VerificationURI).FontSize(12).Font("monospace")
 			ui.Box(c).Grow(1)
-			if ui.Button(c, om.BtnOpenVerificationPage).Clicked() {
+			if uikit.Button(c, om.BtnOpenVerificationPage).Clicked() {
 				mgr := getOrCreateOAuthProjectManager(ps)
 				if mgr.browser != nil {
 					_ = mgr.browser.OpenURL(context.Background(), verifyTarget)

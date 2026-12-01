@@ -39,10 +39,10 @@ func TestURLVarChipsAndResolvedPreviewShareOneRow(t *testing.T) {
 
 	// Same row: the chip, the preview label and the resolved URL all sit on
 	// one line, and the preview follows the chip left to right.
-	if d := chip.Y - label.Y; d > 1 || d < -1 {
+	if d := (chip.Y + chip.H/2) - (label.Y + label.H/2); d > 1 || d < -1 {
 		t.Fatalf("preview label not on the chip row: chip=%+v label=%+v", chip, label)
 	}
-	if d := chip.Y - url.Y; d > 1 || d < -1 {
+	if d := (chip.Y + chip.H/2) - (url.Y + url.H/2); d > 1 || d < -1 {
 		t.Fatalf("resolved URL not on the chip row: chip=%+v url=%+v", chip, url)
 	}
 	if label.X <= chip.X {

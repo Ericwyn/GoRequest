@@ -590,9 +590,9 @@ func (a *App) closeGuardModal(c *ui.Context, t *ui.Theme) {
 	}
 	open := true
 	m := a.msg()
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(12).MinWidth(420).Children(func() {
-			ui.Text(c, m.GuardTitle).FontSize(16).Bold()
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(420), uikit.DialogWidth(c))).Children(func() {
+			uikit.DialogTitle(c, m.GuardTitle)
 			ui.Text(c, m.GuardItems).FontSize(12).TextColor(t.TextMuted)
 			ui.Scroll(c).MaxHeight(160).Children(func() {
 				ui.Column(c).Gap(2).Children(func() {

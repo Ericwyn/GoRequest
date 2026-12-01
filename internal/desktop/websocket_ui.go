@@ -111,8 +111,8 @@ func (a *App) wsURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *
 					ui.Text(c, wm.TabBadge).Font(a.codeFont()).FontWeight(700).FontSize(13).
 						TextColor(wsTabTagColor(p)).SingleLine()
 				})
-				ui.Box(c).Width(1).Height(40).Background(p.Faint).Label("protocol separator")
-				urlBox := ui.Row(c).Grow(1).Padding(6, 10).AlignItems(ui.Center).
+				ui.Box(c).Width(1).Height(24).Background(methodURLDividerColor(p)).Label("protocol separator")
+				urlBox := ui.Row(c).Grow(1).Margin(0, 8).Padding(6, 10).AlignItems(ui.Center).
 					Radius(8).Background(p.Sidebar)
 				urlBox.Children(func() {
 					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font(a.codeFont()).Label("websocket URL")
@@ -133,19 +133,19 @@ func (a *App) wsURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *
 			})
 			a.wsStateBadge(c, t, st, m, p)
 			if open || st.busy {
-				if uikit.ActionCursor(ui.Button(c, m.BtnDisconnect)).Clicked() {
+				if uikit.Button(c, m.BtnDisconnect).Height(40).Clicked() {
 					a.wsTabDisconnect(tab)
 				}
 			} else {
-				if uikit.ActionCursor(uikit.PrimaryButton(c, m.BtnConnect)).Disabled(st.busy).Clicked() {
+				if uikit.PrimaryButton(c, m.BtnConnect).Height(40).Disabled(st.busy).Clicked() {
 					a.wsTabConnect(tab)
 				}
 			}
 		})
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, wm.ConnectHint).FontSize(11).TextColor(p.Faint).SingleLine()
+			ui.Text(c, wm.ConnectHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 			if st.notice != "" {
-				ui.Text(c, st.notice).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
+				ui.Text(c, st.notice).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine().Grow(1)
 			}
 		})
 	})
@@ -176,7 +176,7 @@ func (a *App) wsConfigSection(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabSta
 func (a *App) wsSettingsSection(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *wsMessages, wm *wsWorkspaceMessages, p uikit.Palette) {
 	ui.Scroll(c).Grow(1).FillWidth().Children(func() {
 		ui.Column(c).Gap(8).Children(func() {
-			ui.Text(c, m.FieldSubprotocols).FontSize(12).TextColor(p.Muted)
+			ui.Text(c, m.FieldSubprotocols).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			sub := uikit.ActionCursor(ui.TextInput(c, &st.subprotoDraft)).
 				Placeholder("graphql-transport-ws")
 			sub.FillWidth()
@@ -187,14 +187,14 @@ func (a *App) wsSettingsSection(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabS
 			if comp.Changed() {
 				tab.Dirty = true
 			}
-			ui.Text(c, wm.TotalTimeoutLabel).FontSize(12).TextColor(p.Muted)
+			ui.Text(c, wm.TotalTimeoutLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			timeout := uikit.ActionCursor(ui.TextInput(c, &tab.Timeout)).
 				Placeholder("30s")
 			timeout.Width(160)
 			if timeout.Changed() {
 				tab.Dirty = true
 			}
-			ui.Text(c, wm.TotalTimeoutHint).FontSize(11).TextColor(p.Faint)
+			ui.Text(c, wm.TotalTimeoutHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 		})
 	})
 }
@@ -211,10 +211,10 @@ func (a *App) wsMessagePane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState
 	}
 	ui.Column(c).Grow(1).FillHeight().Gap(6).Children(func() {
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, wm.MessagesTitle).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, wm.MessagesTitle).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			ui.Box(c).Grow(1)
 			if st.notice != "" {
-				ui.Text(c, st.notice).FontSize(11).TextColor(p.Muted).SingleLine()
+				ui.Text(c, st.notice).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine()
 			}
 		})
 		if st.session != nil {
@@ -225,7 +225,7 @@ func (a *App) wsMessagePane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState
 		}
 		if st.session == nil {
 			ui.Column(c).Grow(1).FillWidth().Center().Children(func() {
-				ui.Text(c, wm.NoSessionHint).FontSize(12).TextColor(p.Faint)
+				ui.Text(c, wm.NoSessionHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
 		} else {
 			ui.Row(c).Grow(1).FillWidth().Gap(8).Children(func() {
@@ -242,7 +242,7 @@ func (a *App) wsMessagePane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState
 					})
 				})
 				ui.Column(c).Width(320).Gap(6).Children(func() {
-					ui.Text(c, m.DetailTitle).FontSize(12).FontWeight(600).TextColor(p.Text)
+					ui.Text(c, m.DetailTitle).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 					a.wsRenderDetail(c, t, tab, st, m, p)
 				})
 			})
@@ -275,8 +275,8 @@ func (a *App) wsStateBadge(c *ui.Context, t *ui.Theme, st *wsTabState, m *wsMess
 	case gows.StateError:
 		label, color = m.StateError, t.Danger
 	}
-	ui.Text(c, "●").FontSize(12).TextColor(color)
-	ui.Text(c, label).FontSize(12).FontWeight(600).TextColor(color)
+	ui.Text(c, "●").FontSize(uikit.UIFontSize(c, 12)).TextColor(color)
+	ui.Text(c, label).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(color)
 }
 
 // wsStateBorderColor colors the URL group by the live session state.
@@ -309,20 +309,20 @@ func (a *App) wsRenderFacts(c *ui.Context, t *ui.Theme, st *wsTabState, m *wsMes
 	sn := st.session.Snapshot()
 	ui.Column(c).FillWidth().Gap(4).Padding(8, 10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 		ui.Row(c).FillWidth().Gap(12).Children(func() {
-			ui.Text(c, m.FactsProxy+": "+wsNetLabel(sn)).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, m.FactsProxy+": "+wsNetLabel(sn)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			if sn.Subprotocol != "" {
 				ui.Text(c, "subprotocol: "+sn.Subprotocol).FontSize(11).Font(a.codeFont()).TextColor(p.Muted)
 			}
 		})
 		ui.Row(c).FillWidth().Gap(12).Children(func() {
-			ui.Text(c, m.FactsDeadlines+": "+wsDeadlineLabel(sn)).FontSize(11).TextColor(p.Muted)
-			ui.Text(c, fmt.Sprintf(m.BoundsNoteFmt, sn.StreamStats.Capacity, formatByteSize(sn.MaxMessage), sn.InboxCapacity)).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, m.FactsDeadlines+": "+wsDeadlineLabel(sn)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
+			ui.Text(c, fmt.Sprintf(m.BoundsNoteFmt, sn.StreamStats.Capacity, formatByteSize(sn.MaxMessage), sn.InboxCapacity)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		})
 		if sn.StreamStats.Overflowed > 0 || sn.StreamStats.SubscriberDrops > 0 {
-			ui.Text(c, fmt.Sprintf(m.OverflowNoteFmt, sn.StreamStats.Overflowed, sn.StreamStats.SubscriberDrops)).FontSize(11).TextColor(t.Warning)
+			ui.Text(c, fmt.Sprintf(m.OverflowNoteFmt, sn.StreamStats.Overflowed, sn.StreamStats.SubscriberDrops)).FontSize(uikit.UIFontSize(c, 11)).TextColor(t.Warning)
 		}
 		if sn.CloseCode != 0 || sn.End != gows.EndNone {
-			ui.Text(c, wsEndLabel(sn)).FontSize(11).TextColor(t.Danger)
+			ui.Text(c, wsEndLabel(sn)).FontSize(uikit.UIFontSize(c, 11)).TextColor(t.Danger)
 		}
 	})
 }
@@ -330,9 +330,9 @@ func (a *App) wsRenderFacts(c *ui.Context, t *ui.Theme, st *wsTabState, m *wsMes
 // wsRenderConfirm renders the target-policy confirmation step.
 func (a *App) wsRenderConfirm(c *ui.Context, t *ui.Theme, st *wsTabState, m *wsMessages, p uikit.Palette) {
 	ui.Column(c).FillWidth().Gap(6).Padding(10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(t.Warning).Children(func() {
-		ui.Text(c, m.ConfirmRequired).FontSize(12).FontWeight(600).TextColor(t.Warning)
+		ui.Text(c, m.ConfirmRequired).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Warning)
 		if st.promptFacts != "" {
-			ui.Text(c, st.promptFacts).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, st.promptFacts).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 		}
 		uikit.ActionCursor(ui.Checkbox(c, &st.confirmChecked, m.ConfirmCheckbox))
 	})
@@ -358,7 +358,7 @@ func (a *App) wsRenderTimelineRows(c *ui.Context, t *ui.Theme, st *wsTabState, m
 		}
 		row.Children(func() {
 			ui.Text(c, ev.Time.Format("15:04:05.000")).FontSize(11).Font(a.codeFont()).TextColor(p.Faint)
-			ui.Text(c, wsDirectionGlyph(ev.Direction)).FontSize(11).TextColor(wsDirectionColor(ev.Direction, p)).Width(14)
+			ui.Text(c, wsDirectionGlyph(ev.Direction)).FontSize(uikit.UIFontSize(c, 11)).TextColor(wsDirectionColor(ev.Direction, p)).Width(14)
 			ui.Text(c, string(ev.Kind)).FontSize(11).Font(a.codeFont()).TextColor(wsKindColor(ev.Kind, t, p)).Width(64)
 			preview := wsEventPreview(ev)
 			ui.Text(c, preview).FontSize(11).Font(a.codeFont()).SingleLine().TextColor(p.Text).Grow(1)
@@ -371,7 +371,7 @@ func (a *App) wsRenderTimelineRows(c *ui.Context, t *ui.Theme, st *wsTabState, m
 		}
 	}
 	if len(events) == 0 {
-		ui.Text(c, "—").FontSize(11).TextColor(p.Faint)
+		ui.Text(c, "—").FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 	}
 }
 
@@ -379,7 +379,7 @@ func (a *App) wsRenderTimelineRows(c *ui.Context, t *ui.Theme, st *wsTabState, m
 // the save action.
 func (a *App) wsRenderDetail(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *wsMessages, p uikit.Palette) {
 	if st == nil || st.session == nil || st.selectedSeq == 0 {
-		ui.Text(c, m.DetailEmpty).FontSize(11).TextColor(p.Faint)
+		ui.Text(c, m.DetailEmpty).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 		return
 	}
 	item, ok := st.session.InboxFind(st.selectedSeq)
@@ -388,7 +388,7 @@ func (a *App) wsRenderDetail(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabStat
 		// summary and bounded preview from the event log instead.
 		ev, found := wsFindEvent(st, st.selectedSeq)
 		if !found {
-			ui.Text(c, m.DetailEmpty).FontSize(11).TextColor(p.Faint)
+			ui.Text(c, m.DetailEmpty).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 			return
 		}
 		ui.Column(c).FillWidth().Gap(6).Children(func() {

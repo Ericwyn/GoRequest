@@ -49,8 +49,8 @@ func MenuButtonWithPalette(c *ui.Context, p Palette, label string, build func(m 
 	}
 	e.Label(label)
 	e.Children(func() {
-		ui.Text(c, label).FontSize(UIFontSize(c, 13)).TextColor(textColor).SingleLine()
-		ui.Icon(c, IconChevron).FontSize(11).TextColor(iconColor)
+		ui.Text(c, label).FontSize(UIFontSize(c, 13)).TextColor(textColor).SingleLine().MinWidth(0).Shrink(1)
+		ui.Icon(c, IconChevron).FontSize(11).TextColor(iconColor).Shrink(0)
 	})
 	return e.PopoverMenuButton(build)
 }

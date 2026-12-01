@@ -522,7 +522,7 @@ func (a *App) transferModal(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
+	uikit.Modal(c, &open, func() {
 		winW, winH := c.Size()
 		ui.Column(c).Gap(10).Width(min(float32(640), max(float32(1), winW-80))).
 			Height(min(float32(520), max(float32(1), winH-80))).Children(func() {

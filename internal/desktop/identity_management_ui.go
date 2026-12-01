@@ -94,20 +94,20 @@ func (a *App) identityManagementModal(c *ui.Context, t *ui.Theme) {
 	m := a.identityManagementMsg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
+	uikit.Modal(c, &open, func() {
 		winW, winH := c.Size()
 		width := min(float32(920), max(float32(1), winW-80))
 		height := min(float32(700), max(float32(1), winH-80))
 		ui.Column(c).Width(width).Height(height).Gap(16).Label("identity-dialog").Children(func() {
 			ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Shrink(0).Children(func() {
-				ui.Text(c, m.IdentityManageTitle).FontSize(uikit.UIFontSize(c, 18)).FontWeight(700).TextColor(p.Text).Grow(1)
-				if uikit.ActionCursor(ui.Button(c, m.Close)).Label("identity-close").Clicked() {
+				uikit.DialogTitle(c, m.IdentityManageTitle).TextColor(p.Text).Grow(1)
+				if uikit.ActionCursor(uikit.Button(c, m.Close)).Label("identity-close").Clicked() {
 					st.open = false
 					st.credValue = ""
 				}
 			})
 			labels := []string{m.SchemesSection, m.FolderSection, m.CredSection, m.DiagSection}
-			ui.ScrollHorizontal(c).Height(42).Shrink(0).FillWidth().BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Label("identity-navigation").Children(func() {
+			ui.ScrollHorizontal(c).Height(42).Shrink(0).FillWidth().Label("identity-navigation").Children(func() {
 				if _, changed := uikit.UnderlineTabs(c, p, &st.section, labels, nil); changed {
 					st.notice = ""
 					st.errMsg = ""
@@ -185,11 +185,11 @@ func (a *App) renderSchemeSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 	identityPanel(c, p, "identity-scheme-list", func() {
 		ui.Text(c, fmt.Sprintf("%s (%d)", m.SchemesSection, len(infos))).FontSize(uikit.UIFontSize(c, 14)).FontWeight(600).TextColor(p.Text)
 		identityActions(c, func() {
-			if uikit.ActionCursor(ui.Button(c, m.NewScheme)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.NewScheme)).Clicked() {
 				a.beginNewAuthScheme(ps, st)
 			}
 			if !st.isNew && st.selectedID != "" {
-				if uikit.ActionCursor(ui.Button(c, m.SchemeReload)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.SchemeReload)).Clicked() {
 					a.refreshSchemeEditor(ps, st)
 				}
 			}
@@ -219,10 +219,10 @@ func (a *App) renderSchemeSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 			}
 			ui.Text(c, m.SchemeClearHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).FillWidth()
 			identityActions(c, func() {
-				if ui.Button(c, m.Close).Clicked() {
+				if uikit.Button(c, m.Close).Clicked() {
 					st.deleteDlg = nil
 				}
-				if ui.Button(c, m.SchemeClearDelete).TextColor(t.Danger).Disabled(len(dlg.DirtyNames) > 0).Clicked() {
+				if uikit.Button(c, m.SchemeClearDelete).TextColor(t.Danger).Disabled(len(dlg.DirtyNames) > 0).Clicked() {
 					a.confirmDeleteAuthScheme(ps, st)
 				}
 			})
@@ -233,7 +233,7 @@ func (a *App) renderSchemeSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 	identityPanel(c, p, "identity-scheme-editor", func() {
 		identityField(c, p, m.SchemeID, func() {
 			if st.isNew {
-				ui.TextInput(c, &st.draft.ID).FillWidth().Placeholder("team-bearer").Label(m.SchemeID)
+				uikit.TextInput(c, &st.draft.ID).FillWidth().Placeholder("team-bearer").Label(m.SchemeID)
 			} else {
 				ui.Text(c, st.draft.ID).FontSize(uikit.UIFontSize(c, 13)).Font("monospace")
 			}
@@ -252,21 +252,21 @@ func (a *App) renderSchemeSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 		if !st.draft.Unsupported {
 			switch st.draft.Type {
 			case "basic":
-				identityField(c, p, m.SchemeUsername, func() { ui.TextInput(c, &st.draft.Username).FillWidth().Label(m.SchemeUsername) })
+				identityField(c, p, m.SchemeUsername, func() { uikit.TextInput(c, &st.draft.Username).FillWidth().Label(m.SchemeUsername) })
 				identityField(c, p, m.SchemePassword, func() {
-					ui.TextInput(c, &st.draft.Password).FillWidth().Placeholder("{{secret.password}}").Label(m.SchemePassword)
+					uikit.TextInput(c, &st.draft.Password).FillWidth().Placeholder("{{secret.password}}").Label(m.SchemePassword)
 				})
 			case "apikey":
 				identityField(c, p, m.SchemeKeyLocation, func() {
 					uikit.Select(c, &st.draft.In, core.APIKeyLocations, uikit.SameIcon(uikit.IconList)).FillWidth()
 				})
-				identityField(c, p, m.SchemeKeyName, func() { ui.TextInput(c, &st.draft.Name).FillWidth().Placeholder("X-API-Key").Label(m.SchemeKeyName) })
+				identityField(c, p, m.SchemeKeyName, func() { uikit.TextInput(c, &st.draft.Name).FillWidth().Placeholder("X-API-Key").Label(m.SchemeKeyName) })
 				identityField(c, p, m.SchemeKeyValue, func() {
-					ui.TextInput(c, &st.draft.Value).FillWidth().Placeholder("{{secret.apiKey}}").Label(m.SchemeKeyValue)
+					uikit.TextInput(c, &st.draft.Value).FillWidth().Placeholder("{{secret.apiKey}}").Label(m.SchemeKeyValue)
 				})
 			default:
 				identityField(c, p, m.SchemeToken, func() {
-					ui.TextInput(c, &st.draft.Token).FillWidth().Placeholder("{{secret.apiToken}}").Label(m.SchemeToken)
+					uikit.TextInput(c, &st.draft.Token).FillWidth().Placeholder("{{secret.apiToken}}").Label(m.SchemeToken)
 				})
 			}
 		}
@@ -281,7 +281,7 @@ func (a *App) renderSchemeSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 				}
 			}
 			if !st.isNew && st.selectedID != "" {
-				if uikit.ActionCursor(ui.Button(c, m.SchemeDelete)).TextColor(t.Danger).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.SchemeDelete)).TextColor(t.Danger).Clicked() {
 					a.requestDeleteAuthScheme(ps, st)
 				}
 			}
@@ -353,30 +353,30 @@ func (a *App) renderFolderSection(c *ui.Context, t *ui.Theme, ps *projectState, 
 			})
 		case "inline-bearer":
 			identityField(c, p, m.SchemeToken, func() {
-				ui.TextInput(c, &st.folderToken).FillWidth().Placeholder("{{secret.token}}").Label(m.SchemeToken)
+				uikit.TextInput(c, &st.folderToken).FillWidth().Placeholder("{{secret.token}}").Label(m.SchemeToken)
 			})
 		case "inline-basic":
-			identityField(c, p, m.SchemeUsername, func() { ui.TextInput(c, &st.folderUser).FillWidth().Label(m.SchemeUsername) })
+			identityField(c, p, m.SchemeUsername, func() { uikit.TextInput(c, &st.folderUser).FillWidth().Label(m.SchemeUsername) })
 			identityField(c, p, m.SchemePassword, func() {
-				ui.TextInput(c, &st.folderPass).FillWidth().Placeholder("{{secret.password}}").Label(m.SchemePassword)
+				uikit.TextInput(c, &st.folderPass).FillWidth().Placeholder("{{secret.password}}").Label(m.SchemePassword)
 			})
 		case "inline-apikey":
 			identityField(c, p, m.SchemeKeyLocation, func() {
 				uikit.Select(c, &st.folderKeyIn, core.APIKeyLocations, uikit.SameIcon(uikit.IconList)).FillWidth()
 			})
-			identityField(c, p, m.SchemeKeyName, func() { ui.TextInput(c, &st.folderKeyName).FillWidth().Label(m.SchemeKeyName) })
+			identityField(c, p, m.SchemeKeyName, func() { uikit.TextInput(c, &st.folderKeyName).FillWidth().Label(m.SchemeKeyName) })
 			identityField(c, p, m.SchemeKeyValue, func() {
-				ui.TextInput(c, &st.folderKeyValue).FillWidth().Placeholder("{{secret.apiKey}}").Label(m.SchemeKeyValue)
+				uikit.TextInput(c, &st.folderKeyValue).FillWidth().Placeholder("{{secret.apiKey}}").Label(m.SchemeKeyValue)
 			})
 		}
 		identityActions(c, func() {
 			if uikit.ActionCursor(uikit.PrimaryButton(c, m.FolderSave)).Clicked() {
 				a.requestSaveFolderAuth(ps, st, false)
 			}
-			if uikit.ActionCursor(ui.Button(c, m.FolderClear)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.FolderClear)).Clicked() {
 				a.requestSaveFolderAuth(ps, st, true)
 			}
-			if uikit.ActionCursor(ui.Button(c, m.SchemeReload)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.SchemeReload)).Clicked() {
 				a.reloadFolderAuth(ps, st)
 			}
 		})
@@ -449,7 +449,7 @@ func (a *App) renderStorageSectionContent(c *ui.Context, t *ui.Theme, ps *projec
 			st.switchNotice = ""
 		}
 		identityActions(c, func() {
-			if uikit.ActionCursor(ui.Button(c, m.StorageSwitch)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.StorageSwitch)).Clicked() {
 				a.beginSecretSwitch(ps, st, a.secretBackendKindForLabel(st.storageChoice))
 			}
 		})
@@ -508,10 +508,10 @@ func (a *App) renderSecretSwitchPlan(c *ui.Context, t *ui.Theme, ps *projectStat
 	if plan.HasConflicts() {
 		ui.Text(c, fmt.Sprintf(m.StorageConflictHintFmt, plan.ConflictCount())).FontSize(uikit.UIFontSize(c, 11)).TextColor(t.Warning)
 		ui.Row(c).Gap(8).Children(func() {
-			if ui.Button(c, m.StorageKeepTarget).Clicked() {
+			if uikit.Button(c, m.StorageKeepTarget).Clicked() {
 				st.switchPolicy = platform.ConflictKeepTarget
 			}
-			if ui.Button(c, m.StorageOverwriteTarget).TextColor(t.Danger).Clicked() {
+			if uikit.Button(c, m.StorageOverwriteTarget).TextColor(t.Danger).Clicked() {
 				st.switchPolicy = platform.ConflictOverwriteTarget
 			}
 		})
@@ -522,7 +522,7 @@ func (a *App) renderSecretSwitchPlan(c *ui.Context, t *ui.Theme, ps *projectStat
 		ui.Text(c, policy).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 	}
 	ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-		if ui.Button(c, m.StorageCancel).Clicked() {
+		if uikit.Button(c, m.StorageCancel).Clicked() {
 			st.switchPlan = nil
 			st.switchErr = ""
 		}
@@ -564,9 +564,9 @@ func (a *App) renderCredentialSectionContent(c *ui.Context, t *ui.Theme, ps *pro
 		}
 	})
 	identityPanel(c, p, "identity-credential-editor", func() {
-		identityField(c, p, m.CredName, func() { ui.TextInput(c, &st.credName).FillWidth().Placeholder("apiToken").Label(m.CredName) })
+		identityField(c, p, m.CredName, func() { uikit.TextInput(c, &st.credName).FillWidth().Placeholder("apiToken").Label(m.CredName) })
 		identityField(c, p, m.CredValue, func() {
-			ui.TextInput(c, &st.credValue).FillWidth().Password().Placeholder("{{PASTE_CREDENTIAL}}").Label(m.CredValue)
+			uikit.TextInput(c, &st.credValue).FillWidth().Password().Placeholder("{{PASTE_CREDENTIAL}}").Label(m.CredValue)
 			ui.Text(c, m.CredValueHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).FillWidth()
 		})
 		identityActions(c, func() {
@@ -579,10 +579,10 @@ func (a *App) renderCredentialSectionContent(c *ui.Context, t *ui.Theme, ps *pro
 		identityPanel(c, p, "identity-credential-delete", func() {
 			ui.Text(c, fmt.Sprintf(m.CredDeleteConfirm, st.credConfirmName)).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger).FillWidth()
 			identityActions(c, func() {
-				if ui.Button(c, m.Close).Clicked() {
+				if uikit.Button(c, m.Close).Clicked() {
 					st.credConfirmName = ""
 				}
-				if ui.Button(c, m.CredDelete).TextColor(t.Danger).Clicked() {
+				if uikit.Button(c, m.CredDelete).TextColor(t.Danger).Clicked() {
 					a.confirmDeleteCredential(ps, st)
 				}
 			})
@@ -609,10 +609,10 @@ func (a *App) renderCredentialRow(c *ui.Context, t *ui.Theme, ps *projectState, 
 		ui.Text(c, status).FontSize(uikit.UIFontSize(c, 12)).TextColor(col).FillWidth()
 		ui.Text(c, strings.Join(entry.Sources, ", ")).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).FillWidth()
 		identityActions(c, func() {
-			if uikit.ActionCursor(ui.Button(c, sm.CredSetValue)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, sm.CredSetValue)).Clicked() {
 				a.openSecretEntry(ps, entry.Name)
 			}
-			if ui.Button(c, m.CredDelete).TextColor(t.Danger).Clicked() {
+			if uikit.Button(c, m.CredDelete).TextColor(t.Danger).Clicked() {
 				a.requestDeleteCredential(st, entry.Name)
 			}
 		})
@@ -632,7 +632,7 @@ func (a *App) renderDiagnosticSectionContent(c *ui.Context, t *ui.Theme, ps *pro
 	ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
 		ui.Text(c, m.DiagSection).FontSize(uikit.UIFontSize(c, 13)).FontWeight(600).TextColor(p.Text)
 		ui.Box(c).Grow(1)
-		if ui.Button(c, m.DiagRefresh).Clicked() {
+		if uikit.Button(c, m.DiagRefresh).Clicked() {
 			a.refreshDiagnostics(ps, st, true)
 		}
 	})
@@ -665,16 +665,16 @@ func (a *App) productionPolicyModal(c *ui.Context, t *ui.Theme) {
 	m := a.identityManagementMsg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
+	uikit.Modal(c, &open, func() {
 		ui.Column(c).Gap(12).MinWidth(520).Children(func() {
-			ui.Text(c, m.PolicyTitle).FontSize(uikit.UIFontSize(c, 16)).Bold().TextColor(p.Text)
+			uikit.DialogTitle(c, m.PolicyTitle).TextColor(p.Text)
 			ui.Text(c, fmt.Sprintf(m.PolicyDetailFmt, prompt.RequestID, prompt.Method, prompt.URL, prompt.EnvID)).
 				FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			ui.Text(c, prompt.Reasons).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			ui.Text(c, fmt.Sprintf(m.PolicyScopeFmt, prompt.URL)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			ui.Text(c, m.PolicyOnceHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if ui.Button(c, m.Close).Clicked() {
+				if uikit.Button(c, m.Close).Clicked() {
 					a.cancelPolicyPrompt(st)
 					open = false
 				}

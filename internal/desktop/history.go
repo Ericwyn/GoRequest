@@ -801,8 +801,8 @@ func (a *App) historyDetailModal(c *ui.Context, t *ui.Theme) {
 	p := uikit.PaletteFor(t)
 	r := a.historyUI.detail
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(10).MinWidth(560).Children(func() {
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(560), uikit.DialogWidth(c))).Children(func() {
 			title := r.RequestName
 			if strings.TrimSpace(title) == "" {
 				title = r.Method + " " + r.URL
@@ -1010,8 +1010,8 @@ func (a *App) historyClearModal(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(12).MinWidth(380).Children(func() {
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(380), uikit.DialogWidth(c))).Children(func() {
 			ui.Text(c, m.HistoryLabel).FontSize(16).Bold().TextColor(p.Text)
 			ui.Text(c, m.ConfirmClearHistory).FontSize(12).TextColor(p.Muted)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {

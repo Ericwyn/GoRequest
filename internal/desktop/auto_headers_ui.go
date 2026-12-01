@@ -170,7 +170,7 @@ func (a *App) autoHeadersModal(c *ui.Context, t *ui.Theme) {
 	if tab.autoHeaderPreview == nil {
 		tab.autoHeaderPreview = a.autoHeaderValues(tab)
 	}
-	ui.Modal(c, &tab.autoHeadersOpen, func() {
+	uikit.Modal(c, &tab.autoHeadersOpen, func() {
 		w, h := c.Size()
 		width := min(float32(560), max(float32(1), w-80))
 		keyWidth := min(float32(200), width*.52)
@@ -180,7 +180,7 @@ func (a *App) autoHeadersModal(c *ui.Context, t *ui.Theme) {
 				ui.Column(c).FillWidth().Gap(8).Children(func() {
 					ui.Text(c, m.Note).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).FillWidth()
 					for _, header := range tab.autoHeaderPreview {
-						ui.Row(c).FillWidth().Height(32).Gap(8).AlignItems(ui.Center).Children(func() {
+						ui.Row(c).FillWidth().MinHeight(uikit.ControlHeight(c)).Gap(8).AlignItems(ui.Center).Children(func() {
 							enabled := !core.AutoHeaderDisabled(tab.DisabledAutoHeaders, header[0])
 							if uikit.ActionCursor(ui.Checkbox(c, &enabled, header[0])).Label("auto-header:" + header[0]).Disabled(header[0] == "Host").Width(keyWidth).Shrink(0).Changed() {
 								setAutoHeaderEnabled(tab, header[0], enabled)
@@ -196,7 +196,7 @@ func (a *App) autoHeadersModal(c *ui.Context, t *ui.Theme) {
 				})
 			})
 			ui.Row(c).FillWidth().Justify(ui.End).Shrink(0).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, a.msg().Done)).Label("auto-headers-done").Clicked() {
+				if uikit.Button(c, a.msg().Done).Label("auto-headers-done").Clicked() {
 					tab.autoHeadersOpen = false
 				}
 			})

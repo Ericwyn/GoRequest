@@ -25,7 +25,7 @@ func (a *App) gqlSubscriptionPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlT
 	ui.Column(c).Grow(1).FillHeight().Background(p.BG).Children(func() {
 		ui.Row(c).FillWidth().Wrap().Gap(8).Padding(6, 10).AlignItems(ui.Center).
 			BorderWidth(1, 0, 0, 0).BorderColor(p.Hairline).Children(func() {
-			ui.Text(c, m.SubTitle).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, m.SubTitle).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			gqlSubStateChip(c, d, p)
 			ui.Box(c).Grow(1)
 			if d.running {
@@ -35,25 +35,25 @@ func (a *App) gqlSubscriptionPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlT
 			}
 		})
 		if d.notice != "" {
-			ui.Text(c, d.notice).FontSize(11).TextColor(p.Muted).Padding(2, 10).SingleLine()
+			ui.Text(c, d.notice).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).Padding(2, 10).SingleLine()
 		}
 		if d.closeCode != 0 || d.closeReason != "" {
-			ui.Text(c, fmt.Sprintf(m.SubCloseFmt, d.closeCode, d.closeReason)).FontSize(11).
+			ui.Text(c, fmt.Sprintf(m.SubCloseFmt, d.closeCode, d.closeReason)).FontSize(uikit.UIFontSize(c, 11)).
 				Font("monospace").TextColor(p.Faint).Padding(2, 10).SingleLine()
 		}
 		if d.confirmAsked {
 			ui.Column(c).FillWidth().Gap(6).Padding(10).Background(p.Sidebar).Radius(8).
 				BorderWidth(1).BorderColor(t.Warning).Children(func() {
-				ui.Text(c, m.SubConfirmNeeded).FontSize(12).FontWeight(600).TextColor(t.Warning)
+				ui.Text(c, m.SubConfirmNeeded).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Warning)
 				if d.promptFacts != "" {
-					ui.Text(c, d.promptFacts).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, d.promptFacts).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 				}
 				uikit.ActionCursor(ui.Checkbox(c, &d.confirmChecked, m.SubConfirmCheck))
 			})
 		}
 		if len(d.messages) == 0 {
 			ui.Column(c).Grow(1).Center().Children(func() {
-				ui.Text(c, m.SubNoMessages).FontSize(12).TextColor(p.Faint)
+				ui.Text(c, m.SubNoMessages).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
 			return
 		}

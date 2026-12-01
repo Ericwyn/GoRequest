@@ -402,28 +402,28 @@ func (a *App) wsPlanSection(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState
 			}
 		})
 		if pl.note != "" {
-			ui.Text(c, pl.note).FontSize(11).TextColor(p.Muted).SingleLine()
+			ui.Text(c, pl.note).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine()
 		}
 		if pl.err != "" {
-			ui.Text(c, pl.err).FontSize(11).TextColor(p.Danger)
+			ui.Text(c, pl.err).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Danger)
 		}
 		if pl.runErr != "" {
-			ui.Text(c, pl.runErr).FontSize(11).TextColor(p.Danger)
+			ui.Text(c, pl.runErr).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Danger)
 		}
 		if pl.confirmAsked {
 			ui.Column(c).FillWidth().Gap(6).Padding(10).Background(p.Sidebar).Radius(8).
 				BorderWidth(1).BorderColor(t.Warning).Children(func() {
-				ui.Text(c, wm.PlanConfirmNeeded).FontSize(12).FontWeight(600).TextColor(t.Warning)
+				ui.Text(c, wm.PlanConfirmNeeded).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Warning)
 				if pl.promptFacts != "" {
-					ui.Text(c, pl.promptFacts).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, pl.promptFacts).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 				}
 				uikit.ActionCursor(ui.Checkbox(c, &pl.confirmChecked, wm.PlanConfirmCheck))
 			})
 		}
-		ui.Text(c, wm.PlanReplayHint).FontSize(11).TextColor(p.Faint)
+		ui.Text(c, wm.PlanReplayHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 		if pl.plan == nil {
 			ui.Column(c).Grow(1).FillWidth().Center().Children(func() {
-				ui.Text(c, wm.PlanNoPlan).FontSize(12).TextColor(p.Faint)
+				ui.Text(c, wm.PlanNoPlan).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
 			return
 		}
@@ -436,7 +436,7 @@ func (a *App) wsPlanSection(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState
 func (a *App) wsPlanSteps(c *ui.Context, tab *Tab, pl *wsPlanState, wm *wsWorkspaceMessages, p uikit.Palette) {
 	plan := pl.plan
 	ui.Column(c).FillWidth().Gap(4).Children(func() {
-		ui.Text(c, wm.PlanStepsLabel).FontSize(11).TextColor(p.Faint)
+		ui.Text(c, wm.PlanStepsLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 		ui.Text(c, fmt.Sprintf(wm.PlanBoundsFmt,
 			formatByteSize(plan.Limits.EffectiveMaxMessageBytes()),
 			formatDuration(plan.Limits.EffectiveTotalTimeout()),
@@ -454,7 +454,7 @@ func (a *App) wsPlanSteps(c *ui.Context, tab *Tab, pl *wsPlanState, wm *wsWorksp
 							TextColor(p.Faint).Width(28)
 						ui.Text(c, string(step.Action)).FontSize(10).Font("monospace").
 							TextColor(p.Muted).Width(60)
-						ui.Text(c, label).FontSize(11).TextColor(p.Text).SingleLine().Grow(1)
+						ui.Text(c, label).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Text).SingleLine().Grow(1)
 					})
 				}
 			})
@@ -471,7 +471,7 @@ func (a *App) wsPlanResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabSt
 	ui.Column(c).Grow(1).FillHeight().Background(p.BG).Children(func() {
 		ui.Row(c).FillWidth().Wrap().Gap(8).Padding(6, 10).AlignItems(ui.Center).
 			BorderWidth(1, 0, 0, 0).BorderColor(p.Hairline).Children(func() {
-			ui.Text(c, wm.PlanResultTitle).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, wm.PlanResultTitle).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			if pl.running {
 				wsPlanStateChip(c, planStateRunning, wm, p)
 			} else if pl.result != nil {
@@ -486,7 +486,7 @@ func (a *App) wsPlanResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabSt
 		})
 		if pl.result == nil {
 			ui.Column(c).Grow(1).Center().Children(func() {
-				ui.Text(c, wm.PlanNoResult).FontSize(12).TextColor(p.Faint)
+				ui.Text(c, wm.PlanNoResult).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
 			return
 		}
@@ -495,19 +495,19 @@ func (a *App) wsPlanResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabSt
 			ui.Text(c, fmt.Sprintf(wm.PlanTotalsFmt, res.SentCount, res.ReceivedCount,
 				formatByteSize(res.BytesReceived))).FontSize(11).Font("monospace").TextColor(p.Muted)
 			if res.FailedStep >= 0 {
-				ui.Text(c, fmt.Sprintf(wm.PlanFailedStepFmt, res.FailedStep+1)).FontSize(11).TextColor(t.Danger)
+				ui.Text(c, fmt.Sprintf(wm.PlanFailedStepFmt, res.FailedStep+1)).FontSize(uikit.UIFontSize(c, 11)).TextColor(t.Danger)
 			}
 			if res.CloseCode != 0 || res.CloseReason != "" {
-				ui.Text(c, fmt.Sprintf(wm.PlanCloseFmt, res.CloseCode, res.CloseReason)).FontSize(11).
+				ui.Text(c, fmt.Sprintf(wm.PlanCloseFmt, res.CloseCode, res.CloseReason)).FontSize(uikit.UIFontSize(c, 11)).
 					Font("monospace").TextColor(p.Faint)
 			}
 			if res.EndedAt.After(res.StartedAt) {
-				ui.Text(c, formatDuration(res.EndedAt.Sub(res.StartedAt))).FontSize(11).
+				ui.Text(c, formatDuration(res.EndedAt.Sub(res.StartedAt))).FontSize(uikit.UIFontSize(c, 11)).
 					Font("monospace").TextColor(p.Faint)
 			}
 		})
 		if res.Error != "" {
-			ui.Text(c, res.Error).FontSize(11).TextColor(t.Danger).Padding(2, 10)
+			ui.Text(c, res.Error).FontSize(uikit.UIFontSize(c, 11)).TextColor(t.Danger).Padding(2, 10)
 		}
 		ui.Scroll(c).Grow(1).FillWidth().Padding(6, 10).Children(func() {
 			ui.Column(c).Gap(8).Children(func() {
@@ -529,10 +529,10 @@ func (a *App) wsPlanStepResult(c *ui.Context, t *ui.Theme, sr protocolrun.StepRe
 		ui.Row(c).FillWidth().Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, fmt.Sprintf("#%d", sr.Index+1)).FontSize(10).Font("monospace").
 				TextColor(p.Faint).Width(28)
-			ui.Text(c, wsDirectionGlyph(sr.Direction)).FontSize(12).
+			ui.Text(c, wsDirectionGlyph(sr.Direction)).FontSize(uikit.UIFontSize(c, 12)).
 				TextColor(wsDirectionColor(sr.Direction, p))
 			ui.Text(c, string(sr.Action)).FontSize(10).Font("monospace").TextColor(p.Muted).Width(56)
-			ui.Text(c, label).FontSize(11).TextColor(p.Text).SingleLine().Grow(1)
+			ui.Text(c, label).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Text).SingleLine().Grow(1)
 			wsPlanStateChip(c, sr.State, wm, p)
 		})
 		ui.Row(c).FillWidth().Wrap().Gap(12).Children(func() {

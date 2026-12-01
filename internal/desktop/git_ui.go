@@ -257,9 +257,9 @@ func (g *gitController) commitModal(c *ui.Context, t *ui.Theme) {
 	m := g.msg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Width(560).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, m.CommitTitle).FontSize(16).Bold().TextColor(p.Text)
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Width(min(float32(560), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			uikit.DialogTitle(c, m.CommitTitle).TextColor(p.Text)
 			ui.Text(c, m.CommitNote).FontSize(11).TextColor(p.Faint)
 			ui.Text(c, translate(m.SelectedCount, len(g.selectedPaths()))).FontSize(12).TextColor(p.Muted)
 			if g.status != nil {
@@ -307,8 +307,8 @@ func (g *gitController) diffModal(c *ui.Context, t *ui.Theme) {
 	m := g.msg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Width(1000).Height(640).Gap(10).Padding(16).Children(func() {
+	uikit.Modal(c, &open, func() {
+		uikit.DialogContent(c, 1000, 640).Children(func() {
 			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, translate(m.DiffTitle, g.diffPath)).Bold().FontSize(15).TextColor(p.Text).Grow(1).SingleLine()
 				idx := 0
@@ -377,9 +377,9 @@ func (g *gitController) confirmModal(c *ui.Context, t *ui.Theme) {
 		action = m.Push
 	}
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Width(520).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, title).FontSize(16).Bold().TextColor(p.Text)
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Width(min(float32(520), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			uikit.DialogTitle(c, title).TextColor(p.Text)
 			if g.confirmTarget != nil {
 				ref := g.confirmTarget.Remote + "/" + g.confirmTarget.RemoteRef
 				target := translate(m.PullConfirm, ref)

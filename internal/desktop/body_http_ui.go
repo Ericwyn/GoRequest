@@ -116,9 +116,9 @@ func (a *App) b03CustomMethodModal(c *ui.Context, t *ui.Theme) {
 	}
 	m := a.msg()
 	bm := a.bodyMsg()
-	modal := ui.Modal(c, &st.open, func() {
-		ui.Column(c).Width(380).Gap(10).Padding(16).Children(func() {
-			ui.Text(c, bm.CustomMethodTitle).Bold().FontSize(uikit.UIFontSize(c, 16))
+	modal := uikit.Modal(c, &st.open, func() {
+		ui.Column(c).Width(min(float32(380), uikit.DialogWidth(c))).Gap(uikit.GapFields).Children(func() {
+			uikit.DialogTitle(c, bm.CustomMethodTitle)
 			ui.Text(c, bm.CustomMethodHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 			inp := ui.TextInput(c, &st.draft).FillWidth().Font(a.codeFont()).Placeholder(bm.CustomMethodPlaceholder)
 			if inp.Submitted() {

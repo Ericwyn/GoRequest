@@ -30,53 +30,51 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 	}
 	m := a.perfMsg()
 	p := uikit.PaletteFor(t)
-	winW, winH := c.Size()
-	panelW := max(float32(360), min(float32(960), float32(winW)-40))
-	panelH := max(float32(280), min(float32(780), float32(winH)-56))
+	panelW, panelH := uikit.DialogSize(c, 960, 720)
 
-	ui.Modal(c, &s.open, func() {
-		ui.Column(c).Width(panelW).Height(panelH).Gap(10).Padding(18).Background(p.BG).Radius(12).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
+	uikit.Modal(c, &s.open, func() {
+		ui.Column(c).Width(panelW).Height(panelH).Gap(uikit.GapSections).Label("tool-dialog-content").Children(func() {
 			// Header bar
-			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Column(c).Gap(2).Grow(1).Children(func() {
-					ui.Text(c, m.Title).FontSize(16).FontWeight(700).TextColor(p.Text)
-					ui.Text(c, m.Subtitle).FontSize(11).TextColor(p.Muted)
-				})
+			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Shrink(0).Children(func() {
+				uikit.DialogTitle(c, m.Title).Grow(1).MinWidth(0).SingleLine().Tooltip(m.Title)
 				if s.report != nil && !s.running {
-					if ui.Button(c, m.PinBaseline).Clicked() {
+					if uikit.Button(c, m.PinBaseline).Clicked() {
 						a.PinPerformanceBaseline()
 					}
 				}
 				if s.baseline != nil && !s.running {
-					if ui.Button(c, m.ClearBaseline).Clicked() {
+					if uikit.Button(c, m.ClearBaseline).Clicked() {
 						a.ClearPerformanceBaseline()
 					}
 				}
-				if ui.Button(c, m.Cancel).Disabled(!s.running).Clicked() {
-					a.CancelPerformance()
+				if s.running {
+					if uikit.Button(c, m.Cancel).Clicked() {
+						a.CancelPerformance()
+					}
 				}
-				if ui.Button(c, m.Close).Clicked() {
+				if uikit.Button(c, m.Close).Shrink(0).Clicked() {
 					a.CancelPerformance()
 					s.open = false
 				}
 			})
 
 			// Scrollable main body
-			ui.Scroll(c).Grow(1).FillWidth().MinHeight(0).Children(func() {
+			ui.Scroll(c).Grow(1).FillWidth().MinHeight(0).Clip().Label("tool-dialog-scroll").Children(func() {
 				ui.Column(c).FillWidth().Gap(10).Children(func() {
-					ui.Text(c, m.ScopeNotice).FontSize(12).TextColor(p.Muted)
+					ui.Text(c, m.Subtitle).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+					ui.Text(c, m.ScopeNotice).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 					if a.ps != nil && a.ps.hasDirty() {
-						ui.Text(c, m.DirtyWarn).FontSize(12).TextColor(t.Warning)
+						ui.Text(c, m.DirtyWarn).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 					}
 
 					// Sampling Configuration Card
-					ui.Column(c).FillWidth().Gap(8).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+					ui.Column(c).FillWidth().Gap(8).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 						if !s.running {
-							ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
+							ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 								perfSelect(c, m.Request, &s.requestRef, s.requests, m.NoRequests)
 								perfSelect(c, m.Environment, &s.environment, s.environments, m.NoRequests)
 							})
-							ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
+							ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 								perfLabeledInput(c, p, m.Iterations, &s.iterationsText, 68)
 								perfLabeledInput(c, p, m.Concurrency, &s.concurrencyText, 60)
 								perfLabeledInput(c, p, m.Warmup, &s.warmupText, 60)
@@ -84,15 +82,15 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 								perfLabeledInput(c, p, m.DeadlineSec, &s.deadlineSecText, 68)
 								perfLabeledInput(c, p, m.Seed, &s.seedText, 76)
 							})
-							ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
-								ui.Text(c, m.Strategy).FontSize(12).TextColor(p.Muted)
+							ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
+								ui.Text(c, m.Strategy).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 								ui.Box(c).Width(320).Children(func() {
-									uikit.SimpleSegmented(c, p, &s.strategyMode, []string{m.StrategyReuse, m.StrategyFresh})
+									uikit.FormSegmented(c, p, &s.strategyMode, []string{m.StrategyReuse, m.StrategyFresh})
 								})
 								ui.Checkbox(c, &s.gateEnabled, m.EnableGate)
 							})
 							if s.gateEnabled {
-								ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
+								ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 									perfSelect(c, m.GateQuantile, &s.gateQuantile, []string{"P50", "P90", "P95", "P99", "MEAN", "MAX"}, "P95")
 									perfLabeledInput(c, p, m.GateMaxMs, &s.gateMaxMsText, 76)
 									perfLabeledInput(c, p, m.GateMinSamples, &s.gateMinSamplesText, 68)
@@ -100,7 +98,7 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 								})
 							}
 						} else {
-							ui.Text(c, fmt.Sprintf("%s: %s · %s: %s", m.Request, perfValue(s.requestRef), m.Environment, perfValue(s.environment))).FontSize(12).TextColor(p.Text)
+							ui.Text(c, fmt.Sprintf("%s: %s · %s: %s", m.Request, perfValue(s.requestRef), m.Environment, perfValue(s.environment))).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
 						}
 
 						ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -118,7 +116,7 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 						if s.report != nil && (s.report.Status == diagnostics.StatusConfigError || s.report.Status == diagnostics.StatusPolicyBlocked || s.report.Status == diagnostics.StatusGateFailed) {
 							col = t.Danger
 						}
-						ui.Text(c, s.notice).FontSize(12).TextColor(col)
+						ui.Text(c, s.notice).FontSize(uikit.UIFontSize(c, 12)).TextColor(col)
 					}
 
 					// Live progress stream (bounded to 256 events)
@@ -132,7 +130,7 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 									}
 									ui.Text(c, fmt.Sprintf("#%d · %s · sample %d (%s) · %s · HTTP %d · %s %s",
 										ev.Seq, ev.Kind, ev.SampleIndex, phase, ev.Outcome, ev.StatusCode, formatDurationMs(ev.DurationMs), ev.Message)).
-										Font("monospace").FontSize(11).TextColor(p.Text)
+										Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
 								}
 							})
 						})
@@ -140,7 +138,7 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 
 					// Detailed Report Inspector Tabs
 					if s.report != nil {
-						uikit.SimpleSegmented(c, p, &s.viewTab, []string{
+						uikit.FormSegmented(c, p, &s.viewTab, []string{
 							m.TabSummary,
 							m.TabStages,
 							m.TabTimeline,
@@ -162,28 +160,15 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 							}
 						})
 					}
+					if panelH < 360 {
+						a.performanceExportControls(c, t, p, s)
+					}
 				})
 			})
 
-			// Explicit Local Export Footer
-			ui.Column(c).FillWidth().Gap(6).Children(func() {
-				ui.Text(c, m.ExportPath).FontSize(12).TextColor(p.Muted)
-				ui.TextInput(c, &s.exportPath).FillWidth().Font("monospace")
-				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					if ui.Button(c, m.Browse).Disabled(s.running || s.report == nil).Clicked() {
-						a.choosePerformanceReportPath(diagnostics.ExportJSON)
-					}
-					if ui.Button(c, m.ExportJSON).Disabled(s.running || s.report == nil).Clicked() {
-						a.exportPerformance(diagnostics.ExportJSON)
-					}
-					if ui.Button(c, m.ExportCSV).Disabled(s.running || s.report == nil).Clicked() {
-						a.exportPerformance(diagnostics.ExportCSV)
-					}
-				})
-				if s.exportNotice != "" {
-					ui.Text(c, s.exportNotice).FontSize(12).TextColor(p.Text).MaxHeight(44).Tooltip(s.exportNotice)
-				}
-			})
+			if panelH >= 360 {
+				a.performanceExportControls(c, t, p, s)
+			}
 		})
 	})
 
@@ -193,16 +178,16 @@ func (a *App) PerformanceModals(c *ui.Context, t *ui.Theme) {
 }
 
 func renderPerfSummaryTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diagnostics.Report) {
-	ui.Column(c).FillWidth().Gap(8).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+	ui.Column(c).FillWidth().Gap(8).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 		ui.Text(c, fmt.Sprintf("Run ID: %s · Request: %s (%s %s) · Env: %s · Strategy: %s · Reuse Support: %s",
 			rep.RunID, rep.RequestPath, rep.Method, rep.TargetURL, perfValue(rep.Environment), rep.Config.ConnectionStrategy, rep.ReuseSupport)).
-			Font("monospace").FontSize(11).TextColor(p.Muted)
+			Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		ui.Text(c, fmt.Sprintf("Snapshot Digest: %s · Seed: %d · Proxy: %s · Total Elapsed: %s",
 			rep.SnapshotDigest, rep.Config.Seed, perfValue(rep.ProxyMode), formatDurationMs(rep.TotalElapsedMs))).
-			Font("monospace").FontSize(11).TextColor(p.Muted)
+			Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
 		if rep.ReuseNote != "" {
-			ui.Text(c, "TransportReuse Note: "+rep.ReuseNote).FontSize(12).TextColor(t.Warning)
+			ui.Text(c, "TransportReuse Note: "+rep.ReuseNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 		}
 
 		sum := rep.Summary
@@ -211,7 +196,7 @@ func renderPerfSummaryTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diag
 			sum.MeasuredTotal, sum.WarmupCompleted, sum.SuccessCount, sum.SuccessRate*100,
 			sum.FailureCount, sum.FailureRate*100, sum.ErrorCount, sum.TimeoutCount, sum.CanceledCount, sum.TruncatedCount,
 			sum.ReusedConnCount, sum.FreshConnCount,
-		)).FontSize(12).TextColor(p.Text)
+		)).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
 
 		if rep.SuccessLatency != nil {
 			sl := rep.SuccessLatency
@@ -220,10 +205,10 @@ func renderPerfSummaryTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diag
 				sl.Method, sl.Count, formatDurationMs(sl.MeanMs), formatDurationMs(sl.MinMs), formatDurationMs(sl.P50Ms), formatDurationMs(sl.P90Ms), formatDurationMs(sl.P95Ms), formatDurationMs(sl.P99Ms), formatDurationMs(sl.MaxMs),
 			)).Font("monospace").FontSize(12).TextColor(p.Text)
 			if sl.ResolutionNote != "" {
-				ui.Text(c, sl.ResolutionNote).FontSize(11).TextColor(p.Muted)
+				ui.Text(c, sl.ResolutionNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			}
 		} else {
-			ui.Text(c, "Success Latency: n=0 (no complete successful samples observed; quantiles not applicable)").FontSize(12).TextColor(t.Warning)
+			ui.Text(c, "Success Latency: n=0 (no complete successful samples observed; quantiles not applicable)").FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 		}
 
 		if rep.FailureLatency != nil {
@@ -245,18 +230,18 @@ func renderPerfSummaryTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diag
 				gr.Status, gr.Quantile, formatDurationMs(gr.ObservedQuantileMs), formatDurationMs(gr.MaxLatencyMs), gr.ValidSamples, gr.MinValidSamples, gr.FailureRate, gr.MaxFailureRate,
 			)).Font("monospace").FontSize(12).TextColor(col)
 			for _, reason := range gr.Reasons {
-				ui.Text(c, "  • "+reason).FontSize(11).TextColor(col)
+				ui.Text(c, "  • "+reason).FontSize(uikit.UIFontSize(c, 12)).TextColor(col)
 			}
 		}
 
 		for _, lim := range rep.Limitations {
-			ui.Text(c, "Limitation: "+lim).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, "Limitation: "+lim).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		}
 	})
 }
 
 func renderPerfStagesTab(c *ui.Context, p uikit.Palette, rep *diagnostics.Report) {
-	ui.Column(c).FillWidth().Gap(6).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+	ui.Column(c).FillWidth().Gap(6).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 		ui.Text(c, "Per-Stage Distributions (only genuinely observed & complete samples count toward independent n; reused/unobserved stages are never 0 ms):").
 			FontSize(12).TextColor(p.Muted)
 		for _, kind := range diagnostics.AllStageKinds {
@@ -283,27 +268,27 @@ func renderPerfStagesTab(c *ui.Context, p uikit.Palette, rep *diagnostics.Report
 
 func renderPerfTimelineTab(c *ui.Context, p uikit.Palette, s *performanceState) {
 	rep := s.report
-	ui.Column(c).FillWidth().Gap(8).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+	ui.Column(c).FillWidth().Gap(8).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 		if len(rep.Samples) == 0 {
-			ui.Text(c, "No measured samples available for timeline inspection.").FontSize(12).TextColor(p.Muted)
+			ui.Text(c, "No measured samples available for timeline inspection.").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			return
 		}
 		if s.selectedSampleIdx < 0 || s.selectedSampleIdx >= len(rep.Samples) {
 			s.selectedSampleIdx = 0
 		}
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, fmt.Sprintf("Inspecting Measured Sample #%d of %d", s.selectedSampleIdx+1, len(rep.Samples))).FontSize(12).FontWeight(600).TextColor(p.Text)
-			if ui.Button(c, "Prev Sample").Disabled(s.selectedSampleIdx <= 0).Clicked() {
+			ui.Text(c, fmt.Sprintf("Inspecting Measured Sample #%d of %d", s.selectedSampleIdx+1, len(rep.Samples))).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
+			if uikit.Button(c, "Prev Sample").Disabled(s.selectedSampleIdx <= 0).Clicked() {
 				s.selectedSampleIdx--
 			}
-			if ui.Button(c, "Next Sample").Disabled(s.selectedSampleIdx+1 >= len(rep.Samples)).Clicked() {
+			if uikit.Button(c, "Next Sample").Disabled(s.selectedSampleIdx+1 >= len(rep.Samples)).Clicked() {
 				s.selectedSampleIdx++
 			}
 		})
 
 		sample := rep.Samples[s.selectedSampleIdx]
 		for _, note := range sample.TimelineNotes {
-			ui.Text(c, note).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, note).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		}
 		for _, hop := range sample.Hops {
 			ui.Column(c).FillWidth().Gap(4).Padding(8).Background(p.Sidebar).Radius(6).Children(func() {
@@ -330,7 +315,7 @@ func renderPerfTimelineTab(c *ui.Context, p uikit.Palette, s *performanceState) 
 					}
 					ui.Text(c, fmt.Sprintf("  DialAttempt: %s %s%s · observed=%v · %s %s %s",
 						da.Network, da.RemoteAddr, winTag, da.Observed, formatDurationMs(da.DurationMs), ivText, da.Error)).
-						Font("monospace").FontSize(11).TextColor(p.Muted)
+						Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				}
 
 				for _, kind := range diagnostics.AllStageKinds {
@@ -352,7 +337,7 @@ func renderPerfTimelineTab(c *ui.Context, p uikit.Palette, s *performanceState) 
 				}
 
 				for _, lim := range hop.Limitations {
-					ui.Text(c, "  Limitation: "+lim).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, "  Limitation: "+lim).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				}
 			})
 		}
@@ -360,11 +345,11 @@ func renderPerfTimelineTab(c *ui.Context, p uikit.Palette, s *performanceState) 
 }
 
 func renderPerfSamplesTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diagnostics.Report) {
-	ui.Column(c).FillWidth().Gap(4).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+	ui.Column(c).FillWidth().Gap(4).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 		for _, ws := range rep.WarmupSamples {
 			ui.Text(c, fmt.Sprintf("[warmup #%d] %s · HTTP %d · %s · reused=%v · redirects=%d · %s",
 				ws.Index, ws.Outcome, ws.StatusCode, formatDurationMs(ws.DurationMs), ws.ReusedConn, ws.RedirectCount, ws.Error)).
-				Font("monospace").FontSize(11).TextColor(p.Muted)
+				Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		}
 		for _, ms := range rep.Samples {
 			col := p.Text
@@ -373,13 +358,13 @@ func renderPerfSamplesTab(c *ui.Context, t *ui.Theme, p uikit.Palette, rep *diag
 			}
 			ui.Text(c, fmt.Sprintf("[sample #%d] %s · HTTP %d (%s) · %s · reused=%v · body=%s (truncated=%v) · redirects=%d · %s",
 				ms.Index, ms.Outcome, ms.StatusCode, perfValue(ms.Proto), formatDurationMs(ms.DurationMs), ms.ReusedConn, formatByteSize(ms.BodySize), ms.Truncated, ms.RedirectCount, ms.Error)).
-				Font("monospace").FontSize(11).TextColor(col)
+				Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(col)
 		}
 	})
 }
 
 func renderPerfCompareTab(c *ui.Context, t *ui.Theme, p uikit.Palette, s *performanceState) {
-	ui.Column(c).FillWidth().Gap(6).Padding(10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
+	ui.Column(c).FillWidth().Gap(6).Padding(12).BorderWidth(1).BorderColor(p.Hairline).Radius(8).Children(func() {
 		if s.baseline == nil {
 			ui.Text(c, "No baseline report pinned yet. Click 'Pin Current as Baseline' after a run to compare subsequent diagnostic runs.").
 				FontSize(12).TextColor(p.Muted)
@@ -393,10 +378,10 @@ func renderPerfCompareTab(c *ui.Context, t *ui.Theme, p uikit.Palette, s *perfor
 		if comp == nil {
 			return
 		}
-		ui.Text(c, comp.AttributionDisclaimer).FontSize(11).TextColor(t.Warning)
+		ui.Text(c, comp.AttributionDisclaimer).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 		ui.Text(c, fmt.Sprintf("Baseline=%s vs Candidate=%s · Comparable=%v · SnapshotMatched=%v · EnvMatched=%v · StrategyMatched=%v · SeedMatched=%v",
 			comp.BaselineRunID, comp.CandidateRunID, comp.Comparable, comp.SnapshotMatched, comp.EnvironmentMatched, comp.StrategyMatched, comp.SeedMatched)).
-			Font("monospace").FontSize(11).TextColor(p.Text)
+			Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
 
 		for _, diff := range comp.ConfigDiffs {
 			col := p.Muted
@@ -420,7 +405,7 @@ func renderPerfCompareTab(c *ui.Context, t *ui.Theme, p uikit.Palette, s *perfor
 			}
 			ui.Text(c, fmt.Sprintf("%-12s | base=%s (n=%d) | cand=%s (n=%d) | delta=%s (%+0.1f%%) | comparable=%v %s",
 				d.Metric, base, d.BaselineN, candidate, d.CandidateN, delta, d.DeltaPct, d.Comparable, d.Note)).
-				Font("monospace").FontSize(11).TextColor(p.Text)
+				Font("monospace").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
 		}
 	})
 }
@@ -434,7 +419,7 @@ func perfValue(s string) string {
 
 func perfSelect(c *ui.Context, label string, selected *string, choices []string, empty string) {
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, label).FontSize(12)
+		ui.Text(c, label).Shrink(0).FontSize(uikit.UIFontSize(c, 12))
 		uikit.MenuButton(c, perfValue(*selected), func(mm *ui.Menu) {
 			if len(choices) == 0 {
 				mm.Item(empty).Disabled(true)
@@ -450,8 +435,8 @@ func perfSelect(c *ui.Context, label string, selected *string, choices []string,
 
 func perfLabeledInput(c *ui.Context, p uikit.Palette, label string, value *string, width float32) {
 	ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, label).FontSize(11).TextColor(p.Muted)
-		ui.TextInput(c, value).Width(width).Font("monospace")
+		ui.Text(c, label).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+		uikit.TextInput(c, value).Width(width).Font("monospace")
 	})
 }
 
@@ -513,4 +498,26 @@ func (a *App) choosePerformanceReportPath(format diagnostics.ExportFormat) {
 			}
 		})
 	}()
+}
+
+func (a *App) performanceExportControls(c *ui.Context, t *ui.Theme, p uikit.Palette, s *performanceState) {
+	m := a.perfMsg()
+	ui.Column(c).FillWidth().Gap(6).Children(func() {
+		ui.Text(c, m.ExportPath).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+		uikit.TextInput(c, &s.exportPath).FillWidth().Font("monospace")
+		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+			if uikit.Button(c, m.Browse).Disabled(s.running || s.report == nil).Clicked() {
+				a.choosePerformanceReportPath(diagnostics.ExportJSON)
+			}
+			if uikit.Button(c, m.ExportJSON).Disabled(s.running || s.report == nil).Clicked() {
+				a.exportPerformance(diagnostics.ExportJSON)
+			}
+			if uikit.Button(c, m.ExportCSV).Disabled(s.running || s.report == nil).Clicked() {
+				a.exportPerformance(diagnostics.ExportCSV)
+			}
+		})
+		if s.exportNotice != "" {
+			ui.Text(c, s.exportNotice).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text).MaxHeight(44).Tooltip(s.exportNotice)
+		}
+	})
 }

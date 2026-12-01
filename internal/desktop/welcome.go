@@ -99,16 +99,16 @@ func (w *welcomeState) view(c *ui.Context) {
 			if uikit.ActionCursor(uikit.PrimaryButton(c, m.OpenProject)).Tooltip(m.ChooseFolderTip).Clicked() {
 				mgr.pickProject(w.win)
 			}
-			if uikit.ActionCursor(ui.Button(c, m.NewProject)).Tooltip(m.NewProjectTip).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.NewProject)).Tooltip(m.NewProjectTip).Clicked() {
 				w.openNewProject()
 			}
-			if uikit.ActionCursor(ui.Button(c, m.GlobalWorkspace)).Tooltip(m.GlobalWorkspaceTip).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.GlobalWorkspace)).Tooltip(m.GlobalWorkspaceTip).Clicked() {
 				if err := mgr.openGlobalWorkspace(); err != nil {
 					w.status = translate(m.OpenFailed, err.Error())
 				}
 			}
 			ui.Box(c).Grow(1)
-			if uikit.ActionCursor(ui.Button(c, m.Settings)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.Settings)).Clicked() {
 				w.showSettings = true
 			}
 		})
@@ -278,11 +278,11 @@ func (w *welcomeState) newProjectModal(c *ui.Context, t *ui.Theme) {
 	pm := w.projectMsg()
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
+	uikit.Modal(c, &open, func() {
 		winW, winH := c.Size()
 		width, height := newProjectGeometryFor(winW, winH)
 		ui.Column(c).Gap(12).Width(width).Height(height).Children(func() {
-			ui.Text(c, m.NewProjectTitle).FontSize(uikit.UIFontSize(c, 16)).Bold().TextColor(p.Text).Shrink(0)
+			uikit.DialogTitle(c, m.NewProjectTitle).TextColor(p.Text).Shrink(0)
 			ui.Text(c, m.NewProjectHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Shrink(0)
 
 			ui.Scroll(c).Grow(1).FillWidth().MinHeight(0).Children(func() {
@@ -310,11 +310,11 @@ func (w *welcomeState) newProjectModal(c *ui.Context, t *ui.Theme) {
 
 			ui.Row(c).Gap(8).Justify(ui.End).Shrink(0).Children(func() {
 				if w.newProjOpenPath != "" {
-					if uikit.ActionCursor(ui.Button(c, pm.OpenExisting)).Clicked() {
+					if uikit.ActionCursor(uikit.Button(c, pm.OpenExisting)).Clicked() {
 						w.openExistingProject()
 					}
 				}
-				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.Cancel)).Clicked() {
 					w.newProjOpen = false
 					open = false
 				}
@@ -377,7 +377,7 @@ func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messa
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, pm.ExistingLocationLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(88).Shrink(0)
 			ui.TextInput(c, &w.newProjDir).Grow(1).SingleLine().Font("monospace")
-			if uikit.ActionCursor(ui.Button(c, m.Browse)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.Browse)).Clicked() {
 				w.mgr.pickDirectory(w.win, pm.ChooseExistingLocation, pm.ChooseExistingLocationMsg, func(path string) {
 					w.newProjDir = path
 					w.newProjErr = ""
@@ -404,7 +404,7 @@ func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messa
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, m.ProjectLocationLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(88).Shrink(0)
 		ui.TextInput(c, &w.newProjParent).Grow(1).SingleLine().Font("monospace")
-		if uikit.ActionCursor(ui.Button(c, m.Browse)).Clicked() {
+		if uikit.ActionCursor(uikit.Button(c, m.Browse)).Clicked() {
 			w.mgr.pickDirectory(w.win, m.ChooseProjectLocation, m.ChooseProjectLocationMsg, func(path string) {
 				w.newProjParent = path
 			})

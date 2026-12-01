@@ -40,8 +40,8 @@ func (u *updateController) renderModal(c *ui.Context, t *ui.Theme, l language) {
 	um := updateMessagesFor(l)
 	p := uikit.PaletteFor(t)
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(12).MinWidth(420).Children(func() {
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(420), uikit.DialogWidth(c))).Children(func() {
 			switch u.dialogKind {
 			case updateDialogChecking:
 				u.renderChecking(c, p, um)
@@ -67,7 +67,7 @@ func (u *updateController) renderModal(c *ui.Context, t *ui.Theme, l language) {
 }
 
 func (u *updateController) renderChecking(c *ui.Context, p uikit.Palette, um *updateMessages) {
-	ui.Text(c, um.CheckingTitle).FontSize(16).Bold().TextColor(p.Text)
+	uikit.DialogTitle(c, um.CheckingTitle).TextColor(p.Text)
 	ui.Text(c, um.CheckingBody).FontSize(12).TextColor(p.Muted)
 	ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 		if uikit.ActionCursor(ui.Button(c, um.Cancel)).Clicked() {
@@ -81,7 +81,7 @@ func (u *updateController) renderAvailable(c *ui.Context, p uikit.Palette, um *u
 		return
 	}
 	target := u.candidate.Release.Version.String()
-	ui.Text(c, translate(um.AvailableTitle, target)).FontSize(16).Bold().TextColor(p.Text)
+	uikit.DialogTitle(c, translate(um.AvailableTitle, target)).TextColor(p.Text)
 	ui.Column(c).Gap(2).Children(func() {
 		versionRow(c, p, um.CurrentLabel, u.current)
 		versionRow(c, p, um.TargetLabel, target)
@@ -121,7 +121,7 @@ func (u *updateController) renderDownloading(c *ui.Context, p uikit.Palette, um 
 	if u.candidate != nil {
 		target = u.candidate.Release.Version.String()
 	}
-	ui.Text(c, um.DownloadingTitle).FontSize(16).Bold().TextColor(p.Text)
+	uikit.DialogTitle(c, um.DownloadingTitle).TextColor(p.Text)
 	ui.Text(c, translate(um.DownloadingBody, target)).FontSize(12).TextColor(p.Muted)
 	ui.Text(c, translate(um.DownloadProgress, formatByteSize(u.progress), formatByteSize(u.total))).
 		FontSize(12).TextColor(p.Text).SingleLine()
@@ -134,7 +134,7 @@ func (u *updateController) renderDownloading(c *ui.Context, p uikit.Palette, um 
 
 func (u *updateController) renderResult(c *ui.Context, t *ui.Theme, p uikit.Palette, um *updateMessages) {
 	title, body := u.resultText(um)
-	ui.Text(c, title).FontSize(16).Bold().TextColor(p.Text)
+	uikit.DialogTitle(c, title).TextColor(p.Text)
 	if body != "" {
 		bodyText := ui.Text(c, body).FontSize(12)
 		if u.result == updateResultError {

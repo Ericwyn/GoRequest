@@ -79,10 +79,10 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 	jar := st.cookieJar
 	cui := st.cookieUI
 
-	modal := ui.Modal(c, &cui.open, func() {
-		ui.Column(c).Width(680).MaxHeight(560).Gap(10).Padding(16).Children(func() {
+	modal := uikit.Modal(c, &cui.open, func() {
+		uikit.DialogContentAuto(c, 680, 560).Children(func() {
 			ui.Row(c).AlignItems(ui.Center).Gap(8).FillWidth().Children(func() {
-				ui.Text(c, nm.CookieJarTitle).FontSize(16).Bold()
+				uikit.DialogTitle(c, nm.CookieJarTitle)
 				scopeName := "session"
 				if ps != nil {
 					scopeName = ps.name()
@@ -91,7 +91,7 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 					FontSize(12).FontFeatures("tnum").TextColor(p.Muted)
 				ui.Box(c).Grow(1)
 				if jar.Count() > 0 {
-					if uikit.ActionCursor(ui.Button(c, nm.CookieClearAll)).TextColor(t.Danger).Clicked() {
+					if uikit.ActionCursor(uikit.Button(c, nm.CookieClearAll)).TextColor(t.Danger).Clicked() {
 						jar.Clear()
 						cui.errMsg = ""
 						a.status = nm.CookieClearedStatus
@@ -99,12 +99,12 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 				}
 			})
 
-			ui.Text(c, nm.CookieIsolationNote).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, nm.CookieIsolationNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
 			// Filter bar
 			ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
 				ui.Icon(c, uikit.IconSearch).FontSize(13).TextColor(p.Muted)
-				ui.TextInput(c, &cui.filter).Grow(1).Placeholder(nm.CookieFilterPlaceholder)
+				uikit.TextInput(c, &cui.filter).Grow(1).Placeholder(nm.CookieFilterPlaceholder)
 			})
 
 			// Existing cookies list
@@ -123,7 +123,7 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 			ui.Scroll(c).MaxHeight(210).FillWidth().BorderWidth(1).BorderColor(p.Hairline).Radius(8).Padding(6, 8).Children(func() {
 				if len(filtered) == 0 {
 					ui.Column(c).Padding(16, 8).Center().FillWidth().Children(func() {
-						ui.Text(c, nm.CookieEmptyHint).FontSize(12).TextColor(p.Muted)
+						ui.Text(c, nm.CookieEmptyHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 					})
 					return
 				}
@@ -139,7 +139,7 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 								domLabel = "." + domLabel
 							}
 							ui.Text(c, domLabel+ck.Path).Width(160).FontSize(11).Font("monospace").SingleLine().TextColor(p.Muted)
-							ui.Text(c, ck.Name).Width(110).FontSize(12).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
+							ui.Text(c, ck.Name).Width(110).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
 							valText := "***"
 							if revealed {
 								valText = ck.Value
@@ -157,17 +157,17 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 								flags = append(flags, "SameSite="+ck.SameSite)
 							}
 							if len(flags) > 0 {
-								ui.Text(c, strings.Join(flags, " · ")).FontSize(10).TextColor(p.Faint).SingleLine()
+								ui.Text(c, strings.Join(flags, " · ")).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 							}
 
 							revealLabel := nm.RevealSecret
 							if revealed {
 								revealLabel = nm.HideSecret
 							}
-							if uikit.ActionCursor(ui.Button(c, revealLabel)).Clicked() {
+							if uikit.ActionCursor(uikit.Button(c, revealLabel)).Clicked() {
 								cui.revealedKeys[key] = !revealed
 							}
-							if uikit.ActionCursor(ui.Button(c, nm.CookieEditBtn)).Clicked() {
+							if uikit.ActionCursor(uikit.Button(c, nm.CookieEditBtn)).Clicked() {
 								cui.editDomain = ck.Domain
 								cui.editPath = ck.Path
 								cui.editName = ck.Name
@@ -178,7 +178,7 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 								cui.editSameSite = ck.SameSite
 								cui.errMsg = ""
 							}
-							if uikit.ActionCursor(ui.Button(c, m.Delete)).TextColor(t.Danger).Clicked() {
+							if uikit.ActionCursor(uikit.Button(c, m.Delete)).TextColor(t.Danger).Clicked() {
 								jar.Delete(ck.Domain, ck.Path, ck.Name)
 							}
 						})
@@ -188,12 +188,12 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 
 			// Add / Edit Cookie form
 			ui.Column(c).Gap(6).Padding(8, 10).BorderWidth(1).BorderColor(p.Hairline).Radius(8).FillWidth().Children(func() {
-				ui.Text(c, nm.CookieUpsertHeader).FontSize(12).FontWeight(600)
+				ui.Text(c, nm.CookieUpsertHeader).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600)
 				ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-					ui.TextInput(c, &cui.editDomain).Width(170).Font("monospace").Placeholder(nm.CookieDomainPlaceholder)
-					ui.TextInput(c, &cui.editPath).Width(90).Font("monospace").Placeholder("/")
-					ui.TextInput(c, &cui.editName).Width(130).Font("monospace").Placeholder(nm.CookieNamePlaceholder)
-					ui.TextInput(c, &cui.editValue).Grow(1).Font("monospace").Placeholder(nm.CookieValuePlaceholder)
+					uikit.TextInput(c, &cui.editDomain).Width(170).Font("monospace").Placeholder(nm.CookieDomainPlaceholder)
+					uikit.TextInput(c, &cui.editPath).Width(90).Font("monospace").Placeholder("/")
+					uikit.TextInput(c, &cui.editName).Width(130).Font("monospace").Placeholder(nm.CookieNamePlaceholder)
+					uikit.TextInput(c, &cui.editValue).Grow(1).Font("monospace").Placeholder(nm.CookieValuePlaceholder)
 				})
 				ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().Children(func() {
 					uikit.ActionCursor(ui.Checkbox(c, &cui.editHostOnly, "HostOnly"))
@@ -222,12 +222,12 @@ func (a *App) cookieJarModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 					}
 				})
 				if cui.errMsg != "" {
-					ui.Text(c, cui.errMsg).FontSize(11).TextColor(t.Danger)
+					ui.Text(c, cui.errMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 				}
 			})
 
 			ui.Row(c).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.Close)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.Close)).Clicked() {
 					cui.open = false
 				}
 			})
@@ -279,14 +279,14 @@ func (a *App) responseCookiesView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.
 				nm.CookieJarTitle, jar.Count())).
 				FontSize(12).FontFeatures("tnum").TextColor(p.Muted)
 			ui.Box(c).Grow(1)
-			if uikit.ActionCursor(ui.Button(c, nm.OpenCookieJarBtn)).Height(28).Padding(0, 10).FontSize(uikit.UIFontSize(c, 12)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, nm.OpenCookieJarBtn)).Height(28).Padding(0, 10).FontSize(uikit.UIFontSize(c, 12)).Clicked() {
 				a.openCookieJarModal(ps)
 			}
 		})
 
 		if len(respCookies) == 0 {
 			ui.Column(c).Grow(1).Center().Gap(6).Children(func() {
-				ui.Text(c, nm.NoResponseCookies).FontSize(12).TextColor(p.Muted)
+				ui.Text(c, nm.NoResponseCookies).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			})
 			return
 		}
@@ -299,7 +299,7 @@ func (a *App) responseCookiesView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.
 					revealed := st != nil && st.cookieUI.revealedKeys[key]
 					ui.Row(c).Key(i).Gap(10).AlignItems(ui.Center).Padding(4, 0).FillWidth().
 						BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Children(func() {
-						ui.Text(c, ck.Name).Width(150).FontSize(12).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
+						ui.Text(c, ck.Name).Width(150).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).SingleLine().Selectable().TextColor(p.Text)
 						val := "***"
 						if revealed {
 							val = ck.Value
@@ -311,7 +311,7 @@ func (a *App) responseCookiesView(c *ui.Context, t *ui.Theme, tab *Tab, p uikit.
 							if revealed {
 								lbl = nm.HideSecret
 							}
-							if uikit.ActionCursor(ui.Button(c, lbl)).Clicked() {
+							if uikit.ActionCursor(uikit.Button(c, lbl)).Clicked() {
 								st.cookieUI.revealedKeys[key] = !revealed
 							}
 						}

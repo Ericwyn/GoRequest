@@ -318,46 +318,49 @@ func (a *App) envEditorModal(c *ui.Context, t *ui.Theme) {
 		}
 	}
 	e.visible = true
-	ui.Modal(c, &e.visible, func() {
-		a.envEditorBody(c, t, ps, e)
+	uikit.Modal(c, &e.visible, func() {
+		uikit.DialogContent(c, 680, 640).Children(func() {
+			title := a.msg().NewEnvTitle
+			if e.mode == "edit" {
+				title = translate(a.msg().EditEnvTitle, e.envID)
+			}
+			uikit.DialogTitle(c, title).Shrink(0)
+			ui.Scroll(c).Grow(1).FillWidth().MinHeight(0).Label("environment-editor-scroll").Children(func() { a.envEditorBody(c, t, ps, e) })
+			a.envEditorFooter(c, t, ps, e)
+		})
 	})
 }
 
 func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *environmentEditor) {
 	m := a.msg()
-	title := m.NewEnvTitle
-	if e.mode == "edit" {
-		title = translate(m.EditEnvTitle, e.envID)
-	}
-	ui.Column(c).Gap(12).MinWidth(480).MaxWidth(720).Children(func() {
-		ui.Text(c, title).FontSize(18).Bold()
-		ui.Text(c, translate(m.ProjectLabel, ps.name())).FontSize(12).TextColor(t.TextMuted).SingleLine()
+	ui.Column(c).Gap(uikit.GapFields).FillWidth().Children(func() {
+		ui.Text(c, translate(m.ProjectLabel, ps.name())).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).SingleLine()
 
 		// Environment ID.
-		ui.Text(c, m.EnvIDLabel).FontSize(12).Bold().TextColor(t.TextMuted)
+		ui.Text(c, m.EnvIDLabel).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.TextMuted)
 		if e.idLocked {
-			ui.Text(c, e.idText).FontSize(13)
-			ui.Text(c, m.EnvIDLockedHint).FontSize(11).TextColor(t.TextMuted)
+			ui.Text(c, e.idText).FontSize(uikit.UIFontSize(c, 13))
+			ui.Text(c, m.EnvIDLockedHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 		} else {
-			ui.TextInput(c, &e.idText).Placeholder(m.EnvIDPlaceholder).Changed()
-			ui.Text(c, m.EnvIDHint).FontSize(11).TextColor(t.TextMuted)
+			uikit.TextInput(c, &e.idText).Placeholder(m.EnvIDPlaceholder).Changed()
+			ui.Text(c, m.EnvIDHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 		}
 
 		// Variables: a real per-row Key/Value table, not a free-form text blob.
-		ui.Text(c, m.VariablesLabel).FontSize(12).Bold().TextColor(t.TextMuted)
+		ui.Text(c, m.VariablesLabel).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.TextMuted)
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, m.Key).FontSize(12).Bold().Width(200)
-			ui.Text(c, m.Value).FontSize(12).Bold().Grow(1)
-			ui.Box(c).Width(24)
+			ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).Width(environmentKeyWidth(c))
+			ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).Grow(1)
+			ui.Box(c).Width(uikit.ControlHeight(c))
 		})
 		ui.Scroll(c).MaxHeight(220).FillWidth().Children(func() {
-			ui.Column(c).Gap(4).FillWidth().Children(func() {
+			ui.Column(c).Gap(8).FillWidth().Children(func() {
 				for _, row := range e.varRows {
 					e.envVarRow(c, t, ps, row, m)
 				}
 			})
 		})
-		if uikit.ActionCursor(ui.Button(c, m.AddVariable)).Clicked() {
+		if uikit.ActionCursor(uikit.Button(c, m.AddVariable)).Clicked() {
 			e.varRows = append(e.varRows, newEnvVarRow())
 		}
 
@@ -366,28 +369,34 @@ func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *env
 		// Secret names: declarations only, never values. FIX09 adds an
 		// actionable hint and a per-name entry to set the real local value,
 		// so declaring a name is immediately followed by a discoverable step.
-		ui.Text(c, m.SecretNamesLabel).FontSize(12).Bold().TextColor(t.TextMuted)
-		ui.Text(c, m.SecretNamesHint).FontSize(11).TextColor(t.TextMuted)
+		ui.Text(c, m.SecretNamesLabel).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.TextMuted)
+		ui.Text(c, m.SecretNamesHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 		a.refreshEnvSecretStatuses(ps, e)
-		ui.Column(c).Gap(4).FillWidth().Children(func() {
+		ui.Column(c).Gap(8).FillWidth().Children(func() {
 			for _, row := range e.secretRows {
 				a.envSecretRow(c, t, ps, e, row, m)
 			}
 		})
-		if uikit.ActionCursor(ui.Button(c, m.AddSecretName)).Clicked() {
+		if uikit.ActionCursor(uikit.Button(c, m.AddSecretName)).Clicked() {
 			e.secretRows = append(e.secretRows, &envSecretRow{ID: nextRowID()})
 		}
 		sm := a.secretEntryMessages()
-		ui.Text(c, sm.EnvHint).FontSize(11).TextColor(t.TextMuted)
+		ui.Text(c, sm.EnvHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted)
 
+	})
+}
+
+func (a *App) envEditorFooter(c *ui.Context, t *ui.Theme, ps *projectState, e *environmentEditor) {
+	m := a.msg()
+	ui.Column(c).FillWidth().Gap(8).Shrink(0).Children(func() {
 		if e.err != "" {
-			ui.Text(c, e.err).FontSize(12).TextColor(t.Danger)
+			ui.Text(c, e.err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 		}
 
 		if e.confirmDiscard {
-			ui.Text(c, m.DiscardEnvConfirm).FontSize(12).TextColor(t.Danger)
+			ui.Text(c, m.DiscardEnvConfirm).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if uikit.ActionCursor(ui.Button(c, m.KeepEditing)).Clicked() {
+				if uikit.ActionCursor(uikit.Button(c, m.KeepEditing)).Clicked() {
 					e.confirmDiscard = false
 				}
 				if uikit.ActionCursor(uikit.PrimaryButton(c, m.Discard)).Clicked() {
@@ -397,7 +406,7 @@ func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *env
 			return
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, m.Cancel)).Clicked() {
 				if e.dirty() {
 					e.confirmDiscard = true
 				} else {
@@ -415,13 +424,13 @@ func (a *App) envEditorBody(c *ui.Context, t *ui.Theme, ps *projectState, e *env
 
 func (e *environmentEditor) envVarRow(c *ui.Context, t *ui.Theme, ps *projectState, row *envVarRow, m *messages) {
 	ui.Row(c).Key(row.ID).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-		ui.TextInput(c, &row.Key).Width(200).Placeholder(m.Key).Changed()
-		ui.TextInput(c, &row.Value).Grow(1).Placeholder(m.Value).Changed()
+		uikit.TextInput(c, &row.Key).Label("env-key:" + row.ID).Width(environmentKeyWidth(c)).Placeholder(m.Key).Changed()
+		uikit.TextInput(c, &row.Value).Label("env-value:" + row.ID).Grow(1).Placeholder(m.Value).Changed()
 		if strings.TrimSpace(row.Key) == "" && row.Value == "" {
-			ui.Box(c).Width(24)
+			ui.Box(c).Width(uikit.ControlHeight(c))
 			return
 		}
-		if uikit.ActionCursor(ui.Button(c, "✕")).Clicked() {
+		if uikit.Button(c, "✕").Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
 			e.removeVarRow(row.ID)
 		}
 	})
@@ -430,10 +439,10 @@ func (e *environmentEditor) envVarRow(c *ui.Context, t *ui.Theme, ps *projectSta
 func (a *App) envSecretRow(c *ui.Context, t *ui.Theme, ps *projectState, e *environmentEditor, row *envSecretRow, m *messages) {
 	sm := a.secretEntryMessages()
 	ui.Row(c).Key(row.ID).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-		ui.TextInput(c, &row.Name).Grow(1).Placeholder(m.SecretPlaceholder).Changed()
+		uikit.TextInput(c, &row.Name).Grow(1).Placeholder(m.SecretPlaceholder).Changed()
 		name := strings.TrimSpace(row.Name)
 		if name == "" {
-			ui.Box(c).Width(24)
+			ui.Box(c).Width(uikit.ControlHeight(c))
 			return
 		}
 		// Non-sensitive binding status for this declared name. Values are
@@ -446,18 +455,18 @@ func (a *App) envSecretRow(c *ui.Context, t *ui.Theme, ps *projectState, e *envi
 		case core.SecretStateUnavailable:
 			label, col = sm.EnvStatusUnavail, t.Danger
 		}
-		ui.Text(c, label).FontSize(11).TextColor(col).Width(84).SingleLine()
+		ui.Text(c, label).FontSize(uikit.UIFontSize(c, 12)).TextColor(col).Width(84).SingleLine()
 		btn := sm.EnvSetValue
 		if st.State == core.SecretStateBound {
 			btn = sm.EnvUpdateValue
 		}
-		if uikit.ActionCursor(ui.Button(c, btn)).Clicked() {
+		if uikit.ActionCursor(uikit.Button(c, btn)).Clicked() {
 			// Pre-fill the same name; the focused dialog writes only to the
 			// project-scoped OS credential store. The unsaved environment
 			// draft stays open behind a single overlay.
 			a.openSecretEntry(ps, name)
 		}
-		if uikit.ActionCursor(ui.Button(c, "✕")).Clicked() {
+		if uikit.Button(c, "✕").Width(uikit.ControlHeight(c)).Padding(0).Clicked() {
 			e.removeSecretRow(row.ID)
 		}
 	})
@@ -539,4 +548,8 @@ func (e *environmentEditor) removeSecretRow(id string) {
 		}
 	}
 	e.secretRows = kept
+}
+
+func environmentKeyWidth(c *ui.Context) float32 {
+	return min(float32(200), min(float32(680), uikit.DialogWidth(c))*.35)
 }

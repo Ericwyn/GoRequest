@@ -159,7 +159,8 @@ func PrimaryButton(c *ui.Context, label string) ui.Element {
 	t.AccentHover = BrandAccentHover(p)
 	t.AccentPressed = BrandAccentPressed(p)
 	t.AccentText = p.OnAccent
-	btn := ui.PrimaryButton(c, label)
+	btn := ActionCursor(ui.PrimaryButton(c, label)).Height(ControlHeight(c)).Padding(4, 12).
+		Radius(RadiusControl).FontSize(UIFontSize(c, TypeBody)).AlignItems(ui.Center)
 	t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = savedAccent, savedHover, savedPressed, savedText
 	return btn
 }
@@ -187,7 +188,7 @@ func syncInputTheme(c *ui.Context) {
 // when marked invalid via .Error).
 func TextInput(c *ui.Context, value *string) ui.Element {
 	syncInputTheme(c)
-	return ui.TextInput(c, value)
+	return ui.TextInput(c, value).Height(ControlHeight(c)).Padding(4, 10).Radius(RadiusControl).FontSize(UIFontSize(c, TypeBody))
 }
 
 // TextArea creates a multi-line text input whose focused border, caret and

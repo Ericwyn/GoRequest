@@ -189,10 +189,10 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - Seen 1× (2026-11-10).
 
 **调用已有接口前也要核实参数类型，不能凭变量名猜测签名。**
-- 本次集成未提交编辑中，将Plan误传给buildExecuteOptionsForTab的AuthScheme参数，编译立即失败；没有进入来源或功能提交。2026-11-30 标题栏开发又误把整数颜色传给要求字符串的 `ui.Hex`，定向编译立即失败，错误调用未进入功能提交。本轮鉴权界面重构又误将已存在的 `AuthSchemeReferences` 写成不存在的 `IdentityReferences`，定向编译失败，随后按声明修正。2026-11-30 批量菜单回归测试又臆写了不存在的 `SaveCollectionVars`，编译失败；改为测试 fixture 中设置已读取的 collection 结构，不为测试发明产品 API。
+- 本次集成未提交编辑中，将Plan误传给buildExecuteOptionsForTab的AuthScheme参数，编译立即失败；没有进入来源或功能提交。2026-11-30 标题栏开发又误把整数颜色传给要求字符串的 `ui.Hex`，定向编译立即失败，错误调用未进入功能提交。本轮鉴权界面重构又误将已存在的 `AuthSchemeReferences` 写成不存在的 `IdentityReferences`，定向编译失败，随后按声明修正。2026-11-30 批量菜单回归测试又臆写了不存在的 `SaveCollectionVars`，编译失败；改为测试 fixture 中设置已读取的 collection 结构，不为测试发明产品 API。2026-12-01 UI Audit 又臆用了 `TextLayout.Width()`，定向编译拒绝后读取声明，改为实际 `Size()` 返回值。
 - 修复 commit：`bd1978d`（改为解析并传入实际有效AuthScheme）；2026-11-30 修正为 `ui.Hex("#101010")` 等字符串参数，对应 `688ae71`（本次功能提交）。
 - Done right: 修改调用前读取声明与相邻调用点，随后立即编译最小相关包；静态类型错误在继续组合验证前解决，不把失败输出掩盖为通过。
-- Seen 4× (2026-11-10, 2026-11-30, 2026-11-30, 2026-11-30).
+- Seen 5× (2026-11-10, 2026-11-30, 2026-11-30, 2026-11-30, 2026-12-01).
 
 **HTTP取消测试的服务端必须先消费请求体，再观察断连，并在失败时清理连接。**
 - 本次集成临时TestFormal4CloseCancelsIntrospection的handler未读POST正文就等待Context.Done，出现取消断言失败并在Server.Close阻塞，最终30秒测试超时；这是测试夹具错误，不是据此证明产品取消失败。
@@ -361,3 +361,33 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的 `ci: release all desktop platforms through shared scripts` 功能提交；恢复 input 并将 verify 放回 jobs，同步验证 jobs 集合及 dispatch inputs 层级。
 - Done right: YAML 解析后断言 jobs、矩阵数量和权限结构，再运行 actionlint；文本替换必须锚定完整行及正确层级，不能只看局部 diff。
 - Seen 1× (2026-11-30).
+
+**给 UI 增加滚动闭包时，按完整函数结构修改，不能用近似注释/重复 switch 作为边界。**
+- 2026-12-01 UI Audit 未提交初版自动包裹 OpenAPI/import-export 滚动体，误选处理变更的 switch 与另一函数的 Footer 注释，产生缺失/多余 Children 闭包；gofmt/定向编译立即拒绝，未执行或提交。
+- 修复 commit：本条所在的 `style(desktop): unify UI foundations and audit tool dialogs` 功能提交；恢复完整函数结构，分别确定每个 modal 的内容/页脚边界后编译。
+- Done right: 每次包裹只改一个完整函数，立刻 gofmt 与最小编译；滚动可达性再用实际 headless 点击/滚轮验证，不以文本替换成功视作实现完成。
+- Seen 1× (2026-12-01).
+
+**同一行的混合字体对齐测试应比较居中线或 baseline，不应比较不同字体行框的顶边。**
+- 2026-12-01 UI Audit 全量回归中 `TestURLVarChipsAndResolvedPreviewShareOneRow` 偶发失败：UI 行框 17 DIP 与 monospace 行框 14 DIP，Y 差 1.5 但中心均相同；基线副本及当前代码单独重跑均通过，表明测试依赖同进程字体度量状态，未查明底层缓存影响的完整原因。
+- 修复 commit：本条所在的 `style(desktop): unify UI foundations and audit tool dialogs` 功能提交；same-row 用例按 Center 行的实际语义比较行框中心，不放宽 1 DIP 容差，不改产品字体去迁就测试。
+- Done right: 读取失败几何并计算中心，核对 ui.Row 的 AlignItems，既保留单独重跑结果，也重跑全量；不把未改动字体缓存的假设当成已确认根因。
+- Seen 1× (2026-12-01).
+
+**同组控件必须共用显式且足够大的字号相关高度，MinHeight 不能保证主次按钮等高。**
+- 2026-12-01 UI Audit 第一轮以 `MinHeight(max(32, 字号+16))` 统一主次按钮；全量用例在 UI20 捕获次按钮自然行高38、主按钮36，最小值未约束实际高度，字体度量缓存影响让单测独立通过却组合失败。
+- 修复 commit：本条所在的 `style(desktop): unify UI foundations and audit tool dialogs` 功能提交；为输入、主次按钮与表单分段统一 `Height`，按 `max(32, ceil((1.5×角色字号+12)/4)×4)` 为自然行框保留余量；代码/紧凑工具栏/窗口控件各自独立。
+- Done right: 在同一 Row 实测三类控件与 FormSegmented 的高度/中心，并覆盖11/14/20字号、1/1.5/2缩放；实看高字号截图，关闭必须真实点击后消失，滚动必须保留可用视口，不能只靠 Find 非零几何。
+- Seen 1× (2026-12-01).
+
+**多列弹窗的滚动子区域必须受内容高度约束并裁剪，不能让长表单覆盖固定标题/页脚。**
+- 2026-12-01 UI Audit 的 Suite 窄屏自适应改造在较宽2×视口遗漏右侧 scroll 的 FillHeight/Clip，内容向上覆盖标题与关闭按钮；真实点击消失断言失败，原尺寸PNG确认覆盖，不是保存逻辑失败。
+- 修复 commit：本条所在的 `style(desktop): unify UI foundations and audit tool dialogs` 功能提交；约束多列行与滚动子区并 Clip，窄视口改纵向导航和表单，关闭/保存保持在滚动区外。
+- Done right: 同时查看宽/窄2×UI20原图，实点关闭后判定消失或真实进入丢弃确认，不能只以找到按钮坐标或修改关态方法掩盖遮挡。
+- Seen 1× (2026-12-01).
+
+**可换行表单变高后，预览/确认等主要动作必须独立在滚动区外，且窄高视口的导航也要可滚动。**
+- 2026-12-01 UI Audit 将 OpenAPI 选项改为可换行后，三路同步回归稳定失败：Stage Preview 被挤出内容视口，Click 未真正生成计划（ImportErr为空）；不是同步数据逻辑故障。
+- 修复 commit：本条所在的 `style(desktop): unify UI foundations and audit tool dialogs` 功能提交；抽出同一套 OpenAPI actions 固定于页脚，保留显式预览/确认/禁用语义；小高度下导航随主体滚动，留出实际内容视口。
+- Done right: 实际点击 Stage→Confirm 后断言计划/磁盘更新，2×UI20验证关闭与可用滚动区；不能靠滚动测试夹具掩盖必要操作长期隐藏或把失败归因于业务随机性。
+- Seen 1× (2026-12-01).

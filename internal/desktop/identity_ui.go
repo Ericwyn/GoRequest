@@ -426,7 +426,7 @@ func (a *App) renderAuthEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 		ui.Text(c, im.SchemeRefLabel).FontSize(12).TextColor(t.TextMuted)
 		schemeIDs := sortedAuthSchemeIDs(proj)
 		ui.Row(c).Gap(8).AlignItems(ui.Center).FillWidth().Children(func() {
-			if ui.TextInput(c, &tab.AuthRefID).Grow(1).Placeholder("bearer").Changed() {
+			if uikit.TextInput(c, &tab.AuthRefID).Grow(1).Placeholder("bearer").Changed() {
 				tab.Dirty = true
 			}
 			if len(schemeIDs) > 0 {
@@ -454,17 +454,17 @@ func (a *App) renderAuthEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 
 	case "bearer":
 		ui.Text(c, m.TokenHint).FontSize(12).TextColor(t.TextMuted)
-		if ui.TextInput(c, &tab.AuthToken).Placeholder("{{secret.apiToken}}").Changed() {
+		if uikit.TextInput(c, &tab.AuthToken).Placeholder("{{secret.apiToken}}").Changed() {
 			tab.Dirty = true
 		}
 
 	case "basic":
 		ui.Text(c, m.Username).FontSize(12).TextColor(t.TextMuted)
-		if ui.TextInput(c, &tab.AuthUser).Changed() {
+		if uikit.TextInput(c, &tab.AuthUser).Changed() {
 			tab.Dirty = true
 		}
 		ui.Text(c, m.Password).FontSize(12).TextColor(t.TextMuted)
-		if ui.TextInput(c, &tab.AuthPass).Placeholder("{{secret.password}}").Changed() {
+		if uikit.TextInput(c, &tab.AuthPass).Placeholder("{{secret.password}}").Changed() {
 			tab.Dirty = true
 		}
 
@@ -479,11 +479,11 @@ func (a *App) renderAuthEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 			}
 		})
 		ui.Text(c, im.APIKeyName).FontSize(12).TextColor(t.TextMuted)
-		if ui.TextInput(c, &tab.AuthKeyName).Placeholder("X-API-Key").Changed() {
+		if uikit.TextInput(c, &tab.AuthKeyName).Placeholder("X-API-Key").Changed() {
 			tab.Dirty = true
 		}
 		ui.Text(c, im.APIKeyValue).FontSize(12).TextColor(t.TextMuted)
-		if ui.TextInput(c, &tab.AuthKeyValue).Placeholder("{{secret.apiKey}}").Changed() {
+		if uikit.TextInput(c, &tab.AuthKeyValue).Placeholder("{{secret.apiKey}}").Changed() {
 			tab.Dirty = true
 		}
 

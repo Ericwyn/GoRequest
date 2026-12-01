@@ -137,7 +137,7 @@ func TabItemWithActions(c *ui.Context, p Palette, key any, s TabSpec, closeLabel
 					color = *s.MethodColor
 				}
 				ui.Text(c, s.Method).Font("monospace").FontWeight(700).FontSize(11).
-					TextColor(color).Width(38).SingleLine()
+					TextColor(color).Width(tabMethodWidth(s.Method)).Shrink(0).SingleLine()
 			}
 			ui.Text(c, s.Title).FontSize(UIFontSize(c, 13)).TextColor(titleColor).Grow(1).SingleLine()
 			if s.Badge != "" {
@@ -200,4 +200,9 @@ func TabClose(c *ui.Context, p Palette, label string, dirty, hovered bool, disab
 		}
 	})
 	return b
+}
+
+func tabMethodWidth(method string) float32 {
+	w, _ := ui.ShapeText(method, ui.Font{Family: "monospace", Size: 11, Weight: 700}, 0).Size()
+	return max(38, min(float32(80), w+2))
 }

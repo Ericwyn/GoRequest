@@ -321,8 +321,8 @@ func (a *App) secretEntryModal(c *ui.Context, t *ui.Theme) {
 	p := uikit.PaletteFor(t)
 
 	open := true
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(12).MinWidth(460).MaxWidth(620).Children(func() {
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(620), uikit.DialogWidth(c))).Children(func() {
 			ui.Text(c, m.Title).FontSize(17).Bold().TextColor(p.Text)
 			ui.Text(c, fmt.Sprintf(m.ProjectFmt, ps.name())).FontSize(11).TextColor(p.Muted).SingleLine()
 

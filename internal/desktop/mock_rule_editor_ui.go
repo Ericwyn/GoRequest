@@ -36,9 +36,9 @@ func mockRuleApplies(r mockserver.MockRule, scenario string) bool {
 // renderMockSectionCard wraps one labeled section of the editor form.
 func (a *App) renderMockSectionCard(c *ui.Context, t *ui.Theme, p uikit.Palette, title, hint string, body func()) {
 	ui.Column(c).FillWidth().Gap(8).Padding(10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
-		ui.Text(c, title).FontSize(12).FontWeight(700).TextColor(p.Text)
+		uikit.SectionTitle(c, title)
 		if hint != "" {
-			ui.Text(c, hint).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, hint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		}
 		body()
 	})
@@ -48,7 +48,7 @@ func renderMockEditorFieldError(c *ui.Context, t *ui.Theme, msg string) {
 	if msg == "" {
 		return
 	}
-	ui.Text(c, msg).FontSize(11).TextColor(t.Danger)
+	ui.Text(c, msg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 }
 
 // mockCondOpLabel renders an unset condition as a visible dash.
@@ -60,7 +60,7 @@ func mockCondOpLabel(op string) string {
 }
 
 func mockMatcherRemoveBtn(c *ui.Context, a *App, clicked *bool) {
-	if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.remove"))).Clicked() {
+	if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.remove"))).Clicked() {
 		*clicked = true
 	}
 }
@@ -80,9 +80,9 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 	ui.Column(c).FillWidth().Gap(10).Children(func() {
 		// Header: title, dirty badge, target file.
 		ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, title).FontSize(15).FontWeight(700).TextColor(p.Text)
+			ui.Text(c, title).FontSize(15).FontWeight(600).TextColor(p.Text)
 			if ed.dirty() {
-				ui.Text(c, mockT(a, "mock.edit.dirty.badge")).FontSize(11).TextColor(t.Warning)
+				ui.Text(c, mockT(a, "mock.edit.dirty.badge")).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 			}
 			ui.Box(c).Grow(1)
 			ui.Text(c, mockTf(a, "mock.edit.file_caption", ed.fileRelPath)).Font("monospace").FontSize(11).TextColor(p.Muted)
@@ -97,44 +97,44 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 		}
 		if ed.editErr != "" {
 			ui.Row(c).FillWidth().Padding(8, 10).Background(p.Sidebar).Radius(6).BorderWidth(1).BorderColor(t.Danger).Children(func() {
-				ui.Text(c, ed.editErr).FontSize(12).TextColor(t.Danger)
+				ui.Text(c, ed.editErr).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			})
 		}
 
 		// --- Identity ------------------------------------------------------
 		a.renderMockSectionCard(c, t, p, mockT(a, "mock.edit.section.identity"), "", func() {
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.id")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.idText).Width(180).Font("monospace")
+				ui.Text(c, mockT(a, "mock.edit.field.id")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.idText).Width(180).Font("monospace")
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldID])
 				ui.Box(c).Grow(1)
-				ui.Text(c, mockT(a, "mock.edit.field.priority")).FontSize(11).TextColor(p.Muted)
-				ui.TextInput(c, &ed.priorityText).Width(64)
+				ui.Text(c, mockT(a, "mock.edit.field.priority")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+				uikit.TextInput(c, &ed.priorityText).Width(64)
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldPriority])
 				enabledToggle := ui.Checkbox(c, &ed.enabled, mockT(a, "mock.edit.field.enabled"))
 				uikit.ActionCursor(enabledToggle)
 			})
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.name")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.nameText).Grow(1)
+				ui.Text(c, mockT(a, "mock.edit.field.name")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.nameText).Grow(1)
 			})
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.desc")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.descText).Grow(1)
+				ui.Text(c, mockT(a, "mock.edit.field.desc")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.descText).Grow(1)
 			})
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.scenarios")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.scenariosTxt).Grow(1)
+				ui.Text(c, mockT(a, "mock.edit.field.scenarios")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.scenariosTxt).Grow(1)
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldScenarios])
 			})
-			ui.Text(c, mockT(a, "mock.edit.hint.scenarios")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.hint.scenarios")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		})
 
 		// --- Match ----------------------------------------------------------
 		a.renderMockSectionCard(c, t, p, mockT(a, "mock.edit.section.match"), mockT(a, "mock.edit.hint.kvop"), func() {
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.method")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.methodText).Width(96).Font("monospace")
+				ui.Text(c, mockT(a, "mock.edit.field.method")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.methodText).Width(96).Font("monospace")
 				uikit.MenuButton(c, mockT(a, "mock.edit.field.method"), func(mm *ui.Menu) {
 					for _, m := range []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"} {
 						choice := m
@@ -146,11 +146,11 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldMethod])
 			})
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.path")).FontSize(11).TextColor(p.Muted).Width(72)
-				ui.TextInput(c, &ed.pathText).Grow(1).Font("monospace")
+				ui.Text(c, mockT(a, "mock.edit.field.path")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
+				uikit.TextInput(c, &ed.pathText).Grow(1).Font("monospace")
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldPath])
 			})
-			ui.Text(c, mockT(a, "mock.edit.hint.path")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.hint.path")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
 			a.renderMockMatcherGroup(c, t, p, mockT(a, "mock.edit.section.pathparams"), false, &ed.pathParamRows)
 			a.renderMockMatcherGroup(c, t, p, mockT(a, "mock.edit.section.query"), true, &ed.queryRows)
@@ -158,10 +158,10 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 
 			// Request body condition.
 			ui.Column(c).FillWidth().Gap(6).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.section.body")).FontSize(12).FontWeight(600).TextColor(p.Text)
+				ui.Text(c, mockT(a, "mock.edit.section.body")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 				if ed.lockedBody != nil {
-					ui.Text(c, mockT(a, "mock.edit.body.locked")).FontSize(11).TextColor(t.Warning)
-					ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(11).TextColor(p.Muted)
+					ui.Text(c, mockT(a, "mock.edit.body.locked")).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
+					ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 					return
 				}
 				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
@@ -177,7 +177,7 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 							}
 						}
 					})
-					bodyValIn := ui.TextInput(c, &ed.bodyValueText).Grow(1)
+					bodyValIn := uikit.TextInput(c, &ed.bodyValueText).Grow(1)
 					_ = bodyValIn
 				})
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldBodyMatch])
@@ -187,59 +187,59 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 		// --- Response --------------------------------------------------------
 		a.renderMockSectionCard(c, t, p, mockT(a, "mock.edit.section.response"), "", func() {
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.status")).FontSize(11).TextColor(p.Muted).Width(96)
-				ui.TextInput(c, &ed.statusText).Width(64)
+				ui.Text(c, mockT(a, "mock.edit.field.status")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(96)
+				uikit.TextInput(c, &ed.statusText).Width(64)
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldStatus])
 				ui.Box(c).Grow(1)
-				ui.Text(c, mockT(a, "mock.edit.field.content_type")).FontSize(11).TextColor(p.Muted)
-				ui.TextInput(c, &ed.contentTypeTxt).Width(180).Font("monospace")
+				ui.Text(c, mockT(a, "mock.edit.field.content_type")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+				uikit.TextInput(c, &ed.contentTypeTxt).Width(180).Font("monospace")
 			})
 
 			// Response headers.
 			removeKV := -1
-			ui.Text(c, mockT(a, "mock.edit.section.respheaders")).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, mockT(a, "mock.edit.section.respheaders")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			for i, row := range ed.respHeaderRows {
 				ui.Row(c).Key(row.ID).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
 					caseToggle := ui.Checkbox(c, &row.Enabled, "")
 					uikit.ActionCursor(caseToggle)
-					ui.TextInput(c, &row.Name).Width(170).Font("monospace")
-					ui.TextInput(c, &row.Value).Grow(1).Font("monospace")
+					uikit.TextInput(c, &row.Name).Width(170).Font("monospace")
+					uikit.TextInput(c, &row.Value).Grow(1).Font("monospace")
 					clicked := false
 					mockMatcherRemoveBtn(c, a, &clicked)
 					if clicked {
 						removeKV = i
 					}
 					if row.Err != "" {
-						ui.Text(c, row.Err).FontSize(11).TextColor(t.Danger)
+						ui.Text(c, row.Err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 					}
 				})
 			}
 			if removeKV >= 0 && removeKV < len(ed.respHeaderRows) {
 				ed.respHeaderRows = append(ed.respHeaderRows[:removeKV], ed.respHeaderRows[removeKV+1:]...)
 			}
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.add_header"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.add_header"))).Clicked() {
 				ed.respHeaderRows = append(ed.respHeaderRows, newMockKVRow())
 			}
 
 			// Response body.
-			ui.Text(c, mockT(a, "mock.edit.field.body")).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, mockT(a, "mock.edit.field.body")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			ui.Box(c).Height(150).FillWidth().Radius(8).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 				ui.TextArea(c, &ed.bodyText).Grow(1).FillWidth().Font("monospace")
 			})
-			ui.Text(c, mockT(a, "mock.edit.hint.bodytpl")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.hint.bodytpl")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 
 			// Delays.
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, mockT(a, "mock.edit.field.delayms")).FontSize(11).TextColor(p.Muted).Width(96)
-				ui.TextInput(c, &ed.delayMsText).Width(64)
+				ui.Text(c, mockT(a, "mock.edit.field.delayms")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(96)
+				uikit.TextInput(c, &ed.delayMsText).Width(64)
 				renderMockEditorFieldError(c, t, ed.errs[mockFieldDelay])
 			})
 			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 				rangeToggle := ui.Checkbox(c, &ed.delayRangeOn, mockT(a, "mock.edit.field.delayrange"))
 				uikit.ActionCursor(rangeToggle)
-				ui.TextInput(c, &ed.delayMinText).Width(56)
-				ui.Text(c, "–").FontSize(11).TextColor(p.Muted)
-				ui.TextInput(c, &ed.delayMaxText).Width(56)
+				uikit.TextInput(c, &ed.delayMinText).Width(56)
+				ui.Text(c, "–").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+				uikit.TextInput(c, &ed.delayMaxText).Width(56)
 			})
 		})
 
@@ -254,7 +254,7 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 			}
 			candidates := a.mockVariantAddCandidates(s, ed)
 			if len(candidates) == 0 {
-				ui.Text(c, mockT(a, "mock.edit.variant.no_more")).FontSize(11).TextColor(p.Muted)
+				ui.Text(c, mockT(a, "mock.edit.variant.no_more")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 				return
 			}
 			uikit.MenuButton(c, mockT(a, "mock.edit.variant.add"), func(mm *ui.Menu) {
@@ -272,7 +272,7 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 
 		// --- Footer -------------------------------------------------------------
 		ui.Row(c).FillWidth().Gap(8).Justify(ui.End).Children(func() {
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.action.cancel"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.action.cancel"))).Clicked() {
 				if ed.dirty() {
 					ed.confirmDiscard = true
 				} else {
@@ -292,15 +292,15 @@ func (a *App) renderMockRuleEditor(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 // panel close, cancel, and modal-dismissal actions.
 func (a *App) renderMockEditorConfirmDiscard(c *ui.Context, t *ui.Theme, p uikit.Palette, s *mockState) {
 	ui.Column(c).FillWidth().Gap(8).Padding(10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(t.Warning).Children(func() {
-		ui.Text(c, mockT(a, "mock.edit.confirm_discard")).FontSize(12).FontWeight(700).TextColor(t.Warning)
+		ui.Text(c, mockT(a, "mock.edit.confirm_discard")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Warning)
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.action.keep_editing"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.action.keep_editing"))).Clicked() {
 				if s.editor != nil {
 					s.editor.confirmDiscard = false
 					s.editor.saveConflict = false
 				}
 			}
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.action.discard"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.action.discard"))).Clicked() {
 				if s.editor != nil && s.editor.saveConflict {
 					// From the external-conflict banner this discards the
 					// draft and reloads from disk; from cancel it simply drops
@@ -318,10 +318,10 @@ func (a *App) renderMockEditorConfirmDiscard(c *ui.Context, t *ui.Theme, p uikit
 // offers the two explicit ways out.
 func (a *App) renderMockEditorSaveConflict(c *ui.Context, t *ui.Theme, p uikit.Palette, s *mockState) {
 	ui.Column(c).FillWidth().Gap(6).Padding(10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(t.Danger).Children(func() {
-		ui.Text(c, mockT(a, "mock.edit.saveconflict.title")).FontSize(12).FontWeight(700).TextColor(t.Danger)
-		ui.Text(c, mockT(a, "mock.edit.saveconflict.hint")).FontSize(11).TextColor(p.Muted)
+		ui.Text(c, mockT(a, "mock.edit.saveconflict.title")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Danger)
+		ui.Text(c, mockT(a, "mock.edit.saveconflict.hint")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		ui.Row(c).Gap(8).Children(func() {
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.saveconflict.reload"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.saveconflict.reload"))).Clicked() {
 				if s.editor != nil && s.editor.dirty() {
 					// Dropping the draft for the reloaded file is a second
 					// explicit step, not an accident.
@@ -330,7 +330,7 @@ func (a *App) renderMockEditorSaveConflict(c *ui.Context, t *ui.Theme, p uikit.P
 					a.ResolveMockEditorExternalConflict(true)
 				}
 			}
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.saveconflict.keep"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.saveconflict.keep"))).Clicked() {
 				a.ResolveMockEditorExternalConflict(false)
 			}
 		})
@@ -342,14 +342,14 @@ func (a *App) renderMockEditorSaveConflict(c *ui.Context, t *ui.Theme, p uikit.P
 func (a *App) renderMockMatcherGroup(c *ui.Context, t *ui.Theme, p uikit.Palette, label string, allowIgnoreCase bool, rows *[]*mockMatcherRow) {
 	ui.Column(c).FillWidth().Gap(4).Children(func() {
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, label).FontSize(12).FontWeight(600).TextColor(p.Text)
+			ui.Text(c, label).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Text)
 			ui.Box(c).Grow(1)
-			if uikit.ActionCursor(ui.Button(c, mockT(a, "mock.edit.add_matcher"))).Clicked() {
+			if uikit.ActionCursor(uikit.Button(c, mockT(a, "mock.edit.add_matcher"))).Clicked() {
 				*rows = append(*rows, newMockMatcherRow())
 			}
 		})
 		if len(*rows) == 0 {
-			ui.Text(c, "–").FontSize(11).TextColor(p.Faint)
+			ui.Text(c, "–").FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			return
 		}
 		removeIdx := -1
@@ -372,11 +372,11 @@ func (a *App) renderMockMatcherRow(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 			// Predicate combination the structured editor cannot author:
 			// show it read-only and keep it byte-identical on save.
 			ui.Text(c, row.Name).Width(150).Font("monospace").FontSize(12).TextColor(p.Muted)
-			ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(11).TextColor(t.Warning)
+			ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Warning)
 			mockMatcherRemoveBtn(c, a, clicked)
 			return
 		}
-		ui.TextInput(c, &row.Name).Width(150).Font("monospace")
+		uikit.TextInput(c, &row.Name).Width(150).Font("monospace")
 		uikit.MenuButton(c, mockCondOpLabel(row.Op), func(mm *ui.Menu) {
 			for _, op := range mockMatcherOps {
 				choice := op
@@ -388,7 +388,7 @@ func (a *App) renderMockMatcherRow(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 				}
 			}
 		})
-		ui.TextInput(c, &row.Value).Grow(1)
+		uikit.TextInput(c, &row.Value).Grow(1)
 		if allowIgnoreCase {
 			caseToggle := ui.Checkbox(c, &row.IgnoreCase, mockT(a, "mock.edit.ignore_case"))
 			uikit.ActionCursor(caseToggle)
@@ -396,7 +396,7 @@ func (a *App) renderMockMatcherRow(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 		mockMatcherRemoveBtn(c, a, clicked)
 	})
 	if row.Err != "" {
-		ui.Text(c, row.Err).FontSize(11).TextColor(t.Danger)
+		ui.Text(c, row.Err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 	}
 }
 
@@ -404,13 +404,13 @@ func (a *App) renderMockMatcherRow(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 func (a *App) renderMockVariantRow(c *ui.Context, t *ui.Theme, p uikit.Palette, row *mockVariantRow, idx int, removeIdx *int) {
 	ui.Column(c).Key(row.ID).FillWidth().Gap(4).Children(func() {
 		ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.TextInput(c, &row.Scenario).Width(120).Font("monospace")
-			ui.Text(c, mockT(a, "mock.edit.field.status")).FontSize(11).TextColor(p.Muted)
-			ui.TextInput(c, &row.statusText).Width(52)
-			ui.Text(c, mockT(a, "mock.edit.field.content_type")).FontSize(11).TextColor(p.Muted)
-			ui.TextInput(c, &row.ctype).Width(150).Font("monospace")
-			ui.Text(c, mockT(a, "mock.edit.field.delayms")).FontSize(11).TextColor(p.Muted)
-			ui.TextInput(c, &row.delayText).Width(52)
+			uikit.TextInput(c, &row.Scenario).Width(120).Font("monospace")
+			ui.Text(c, mockT(a, "mock.edit.field.status")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+			uikit.TextInput(c, &row.statusText).Width(52)
+			ui.Text(c, mockT(a, "mock.edit.field.content_type")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+			uikit.TextInput(c, &row.ctype).Width(150).Font("monospace")
+			ui.Text(c, mockT(a, "mock.edit.field.delayms")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+			uikit.TextInput(c, &row.delayText).Width(52)
 			ui.Box(c).Grow(1)
 			clicked := false
 			mockMatcherRemoveBtn(c, a, &clicked)
@@ -419,16 +419,16 @@ func (a *App) renderMockVariantRow(c *ui.Context, t *ui.Theme, p uikit.Palette, 
 			}
 		})
 		ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, mockT(a, "mock.edit.field.body")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.field.body")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			ui.Box(c).Height(84).Grow(1).Radius(8).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
 				ui.TextArea(c, &row.body).Grow(1).FillWidth().Font("monospace")
 			})
 			if row.resp.Headers != nil || row.resp.DelayRangeMs != nil {
-				ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(11).TextColor(p.Muted)
+				ui.Text(c, mockT(a, "mock.edit.locked.badge")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 			}
 		})
 		if row.Err != "" {
-			ui.Text(c, row.Err).FontSize(11).TextColor(t.Danger)
+			ui.Text(c, row.Err).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 		}
 	})
 }
@@ -467,10 +467,10 @@ func (a *App) mockVariantAddCandidates(s *mockState, ed *mockRuleEditor) []strin
 // errors, then the healthy snapshot summary and digest.
 func (a *App) renderMockEditorPreview(c *ui.Context, t *ui.Theme, p uikit.Palette, s *mockState, ed *mockRuleEditor, seed int64) {
 	ui.Column(c).FillWidth().Gap(6).Padding(10).Background(p.Sidebar).Radius(8).BorderWidth(1).BorderColor(p.Hairline).Children(func() {
-		ui.Text(c, mockTf(a, "mock.edit.preview.caption", s.scenario, seed)).FontSize(11).FontWeight(700).TextColor(p.Muted)
+		ui.Text(c, mockTf(a, "mock.edit.preview.caption", s.scenario, seed)).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted)
 
 		if ed.errorCount() > 0 {
-			ui.Text(c, mockTf(a, "mock.edit.err.fix_fields_first", ed.errorCount())).FontSize(12).TextColor(t.Danger)
+			ui.Text(c, mockTf(a, "mock.edit.err.fix_fields_first", ed.errorCount())).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			for _, field := range []string{
 				mockFieldID, mockFieldPriority, mockFieldScenarios, mockFieldMethod,
 				mockFieldPath, mockFieldBodyMatch, mockFieldStatus, mockFieldDelay,
@@ -484,14 +484,14 @@ func (a *App) renderMockEditorPreview(c *ui.Context, t *ui.Theme, p uikit.Palett
 
 		switch {
 		case ed.previewConflict:
-			ui.Text(c, mockT(a, "mock.edit.preview.conflict")).FontSize(12).FontWeight(700).TextColor(t.Danger)
+			ui.Text(c, mockT(a, "mock.edit.preview.conflict")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Danger)
 			for _, cf := range ed.previewConflicts {
 				ui.Text(c, "• "+cf.String()).Font("monospace").FontSize(11).TextColor(t.Danger)
 			}
-			ui.Text(c, mockT(a, "mock.edit.preview.dirty_note")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.preview.dirty_note")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		case ed.previewErrMsg != "":
-			ui.Text(c, mockT(a, "mock.edit.preview.invalid")).FontSize(12).FontWeight(700).TextColor(t.Danger)
-			ui.Text(c, ed.previewErrMsg).FontSize(11).TextColor(t.Danger)
+			ui.Text(c, mockT(a, "mock.edit.preview.invalid")).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(t.Danger)
+			ui.Text(c, ed.previewErrMsg).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Danger)
 			if ed.previewErrDetail != "" {
 				ui.Text(c, ed.previewErrDetail).Font("monospace").FontSize(11).TextColor(t.Danger)
 			}
@@ -500,10 +500,10 @@ func (a *App) renderMockEditorPreview(c *ui.Context, t *ui.Theme, p uikit.Palett
 			if len(digest) >= 16 {
 				digest = digest[:16]
 			}
-			ui.Text(c, mockTf(a, "mock.edit.preview.ok", ed.previewRuleCount, s.scenario, digest)).FontSize(12).TextColor(t.Success)
-			ui.Text(c, mockT(a, "mock.edit.preview.dirty_note")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockTf(a, "mock.edit.preview.ok", ed.previewRuleCount, s.scenario, digest)).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.Success)
+			ui.Text(c, mockT(a, "mock.edit.preview.dirty_note")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		default:
-			ui.Text(c, mockT(a, "mock.edit.preview.invalid")).FontSize(11).TextColor(p.Muted)
+			ui.Text(c, mockT(a, "mock.edit.preview.invalid")).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
 		}
 	})
 }

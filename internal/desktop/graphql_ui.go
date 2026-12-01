@@ -114,8 +114,8 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 			var urlInput ui.Element
 			grp.Children(func() {
 				a.gqlMethodPicker(c, p, tab)
-				ui.Box(c).Width(1).Height(40).Background(methodURLDividerColor(p)).Label("method separator")
-				urlBox := ui.Row(c).Grow(1).Padding(6, 10).AlignItems(ui.Center).
+				ui.Box(c).Width(1).Height(24).Background(methodURLDividerColor(p)).Label("method separator")
+				urlBox := ui.Row(c).Grow(1).Margin(0, 8).Padding(6, 10).AlignItems(ui.Center).
 					Radius(8).Background(p.Sidebar)
 				urlBox.Children(func() {
 					urlInput = ui.TextInputBase(c, &tab.URL).Grow(1).Font(a.codeFont()).Label("graphql URL")
@@ -148,12 +148,12 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 			}
 		})
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, m.DocumentHint).FontSize(11).TextColor(p.Faint).SingleLine()
+			ui.Text(c, m.DocumentHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()
 			if st.parseErr != "" {
-				ui.Text(c, fmt.Sprintf(m.ParseErrorFmt, st.parseErr)).FontSize(11).
+				ui.Text(c, fmt.Sprintf(m.ParseErrorFmt, st.parseErr)).FontSize(uikit.UIFontSize(c, 11)).
 					TextColor(p.Danger).SingleLine().Grow(1)
 			} else if st.notice != "" {
-				ui.Text(c, st.notice).FontSize(11).TextColor(p.Muted).SingleLine().Grow(1)
+				ui.Text(c, st.notice).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine().Grow(1)
 			}
 		})
 	})
@@ -162,9 +162,9 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 // gqlMethodPicker offers only POST and GET; GET cannot execute a mutation.
 func (a *App) gqlMethodPicker(c *ui.Context, p uikit.Palette, tab *Tab) {
 	method := tab.gqlMethod()
-	row := ui.Row(c).Width(108).Height(40).Padding(0, 10).Gap(4).AlignItems(ui.Center)
+	row := ui.Row(c).Width(108).Height(40).Padding(0, 12).Gap(8).AlignItems(ui.Center)
 	row.Children(func() {
-		ui.Text(c, method).Font(a.codeFont()).FontWeight(700).FontSize(13).
+		ui.Text(c, method).Font(a.codeFont()).FontWeight(600).FontSize(13).Grow(1).MinWidth(0).
 			TextColor(uikit.MethodColor(method, p)).SingleLine()
 		ui.Icon(c, uikit.IconChevron).FontSize(11).TextColor(p.Muted)
 	})
@@ -187,7 +187,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 		}
 	}
 	ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, m.OperationLabel).FontSize(12).TextColor(p.Muted).Width(72)
+		ui.Text(c, m.OperationLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Width(72)
 		op := ui.Autocomplete(c, &st.operationName, names).Grow(1).Font(a.codeFont()).
 			Placeholder(m.OperationPlaceholder)
 		if op.Changed() {
@@ -197,7 +197,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 		if len(names) > 0 {
 			btn := ui.Row(c).Height(30).Padding(0, 8).Gap(4).AlignItems(ui.Center)
 			btn.Children(func() {
-				ui.Text(c, m.OperationLabel).FontSize(11).TextColor(p.Muted)
+				ui.Text(c, m.OperationLabel).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 				ui.Icon(c, uikit.IconChevron).FontSize(10).TextColor(p.Muted)
 			})
 			uikit.ActionCursor(btn).PopoverMenuButton(func(mm *ui.Menu) {
@@ -210,7 +210,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 		}
 	})
 	if len(st.parsed) > 1 && strings.TrimSpace(st.operationName) == "" {
-		ui.Text(c, m.OperationHint).FontSize(11).TextColor(p.Warning)
+		ui.Text(c, m.OperationHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Warning)
 	}
 	if st.parseErr == "" && len(st.parsed) > 0 {
 		selected := ""
@@ -224,7 +224,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 		if selected != "" {
 			line += " · " + selected
 		}
-		ui.Text(c, line).FontSize(11).TextColor(p.Success)
+		ui.Text(c, line).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Success)
 	}
 
 	if st.docEditor == nil {
@@ -237,7 +237,7 @@ func (a *App) gqlDocumentSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTa
 		tab.Dirty = true
 	}
 	editor.View(c, st.docEditor).Grow(1).FillWidth()
-	ui.Text(c, m.DocumentHint).FontSize(11).TextColor(p.Faint)
+	ui.Text(c, m.DocumentHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 }
 
 // gqlVariablesSection edits the variables JSON object.
@@ -253,7 +253,7 @@ func (a *App) gqlVariablesSection(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlT
 		tab.Dirty = true
 	}
 	editor.View(c, st.varEditor).Grow(1).FillWidth()
-	ui.Text(c, m.VariablesHint).FontSize(11).TextColor(p.Faint)
+	ui.Text(c, m.VariablesHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 }
 
 // gqlResultPane is the lower half: HTTP facts plus Data/Errors/Raw/Headers, or
@@ -274,7 +274,7 @@ func (a *App) gqlResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabStat
 	}
 	if tab.RespErr != "" {
 		ui.Column(c).Grow(1).FillWidth().Center().Gap(12).Children(func() {
-			ui.Text(c, tab.RespErr).FontSize(13).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
+			ui.Text(c, tab.RespErr).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted).MaxWidth(460).TextAlign(ui.Center)
 			if b := uikit.PillButton(c, p, uikit.PillPrimary, a.msg().Retry, uikit.IconRetry).Cursor(ui.CursorPointer); b.Clicked() {
 				a.send(tab)
 			}
@@ -284,8 +284,8 @@ func (a *App) gqlResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabStat
 	if tab.Resp == nil {
 		ui.Column(c).Grow(1).Center().Gap(8).Children(func() {
 			ui.Icon(c, uikit.IconSend).FontSize(28).TextColor(p.Faint)
-			ui.Text(c, a.msg().NoResponseHint).FontSize(13).TextColor(p.Muted)
-			ui.Text(c, a.msg().SendShortcutHint).FontSize(12).TextColor(p.Faint)
+			ui.Text(c, a.msg().NoResponseHint).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted)
+			ui.Text(c, a.msg().SendShortcutHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 		})
 		return
 	}
@@ -326,7 +326,7 @@ func (a *App) gqlResultPane(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabStat
 
 func (a *App) gqlClassificationChips(c *ui.Context, cls core.GraphQLResult, m *gqlMessages, p uikit.Palette) {
 	chip := func(text string, col ui.Color) {
-		ui.Text(c, text).FontSize(11).TextColor(col).Padding(2, 6).
+		ui.Text(c, text).FontSize(uikit.UIFontSize(c, 11)).TextColor(col).Padding(2, 6).
 			Background(p.Sidebar).Radius(6).SingleLine()
 	}
 	if cls.InvalidJSON {
@@ -377,7 +377,7 @@ func (a *App) gqlDataView(c *ui.Context, cls core.GraphQLResult, m *gqlMessages,
 	}
 	ui.Column(c).Grow(1).FillWidth().Children(func() {
 		if note != "" {
-			ui.Text(c, note).FontSize(11).TextColor(p.Warning).Padding(2, 10)
+			ui.Text(c, note).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Warning).Padding(2, 10)
 		}
 		ui.Scroll(c).Grow(1).FillWidth().Padding(6, 10).Children(func() {
 			ui.Text(c, text).Font(a.codeFont()).FontSize(12).Selectable().TextColor(p.Text)
@@ -408,7 +408,7 @@ func (a *App) gqlErrorsView(c *ui.Context, tab *Tab, cls core.GraphQLResult, m *
 	ui.Scroll(c).Grow(1).FillWidth().Padding(8, 10).Children(func() {
 		ui.Column(c).Gap(10).Children(func() {
 			for i, e := range shown {
-				ui.Text(c, fmt.Sprintf("%d. %s", i+1, mask(e.Message))).FontSize(12).Bold().
+				ui.Text(c, fmt.Sprintf("%d. %s", i+1, mask(e.Message))).FontSize(uikit.UIFontSize(c, 12)).Bold().
 					TextColor(p.Danger).Selectable()
 				if len(e.Path) > 0 {
 					if raw, err := json.Marshal(e.Path); err == nil {
@@ -421,19 +421,19 @@ func (a *App) gqlErrorsView(c *ui.Context, tab *Tab, cls core.GraphQLResult, m *
 					for _, loc := range e.Locations {
 						locs = append(locs, fmt.Sprintf("%d:%d", loc.Line, loc.Column))
 					}
-					ui.Text(c, m.ErrorLocations+": "+strings.Join(locs, ", ")).FontSize(11).
+					ui.Text(c, m.ErrorLocations+": "+strings.Join(locs, ", ")).FontSize(uikit.UIFontSize(c, 11)).
 						Font(a.codeFont()).TextColor(p.Muted).Selectable()
 				}
 				if len(e.Extensions) > 0 {
 					var pretty bytes.Buffer
 					if json.Indent(&pretty, e.Extensions, "", "  ") == nil {
-						ui.Text(c, m.ErrorExtensions+":\n"+mask(pretty.String())).FontSize(11).
+						ui.Text(c, m.ErrorExtensions+":\n"+mask(pretty.String())).FontSize(uikit.UIFontSize(c, 11)).
 							Font(a.codeFont()).TextColor(p.Muted).Selectable()
 					}
 				}
 			}
 			if truncated {
-				ui.Text(c, fmt.Sprintf(m.ErrorsTruncatedFmt, gqlErrorsDisplayCap)).FontSize(11).TextColor(p.Warning)
+				ui.Text(c, fmt.Sprintf(m.ErrorsTruncatedFmt, gqlErrorsDisplayCap)).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Warning)
 			}
 		})
 	})

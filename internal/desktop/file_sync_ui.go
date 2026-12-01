@@ -147,11 +147,8 @@ func (a *App) fileSyncModal(c *ui.Context, t *ui.Theme, ps *projectState) {
 	conflict := ctrl.modalConflict
 	tab := ctrl.modalTab
 
-	modal := ui.Modal(c, &ctrl.modalOpen, func() {
-		winW, winH := c.Size()
-		panelW := max(float32(320), min(float32(960), float32(winW)-48))
-		panelH := max(float32(360), min(float32(600), float32(winH)-48))
-		ui.Column(c).Width(panelW).Height(panelH).Gap(10).Padding(16).Children(func() {
+	modal := uikit.Modal(c, &ctrl.modalOpen, func() {
+		uikit.DialogContent(c, 960, 600).Children(func() {
 			// Header: conflict title + view mode selector.
 			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
 				title := fm.ModalTitleModified

@@ -80,9 +80,9 @@ func (a *App) sendGuardModal(c *ui.Context, t *ui.Theme) {
 	for i, n := range a.sendGuard.names {
 		named[i] = "{{" + n + "}}"
 	}
-	ui.Modal(c, &open, func() {
-		ui.Column(c).Gap(12).MinWidth(440).Children(func() {
-			ui.Text(c, m.SendGuardTitle).FontSize(16).Bold().TextColor(p.Text)
+	uikit.Modal(c, &open, func() {
+		ui.Column(c).Gap(uikit.GapFields).Width(min(float32(440), uikit.DialogWidth(c))).Children(func() {
+			uikit.DialogTitle(c, m.SendGuardTitle).TextColor(p.Text)
 			ui.Text(c, translate(m.SendGuardHint, strings.Join(named, ", "))).FontSize(12).TextColor(p.Muted)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if uikit.ActionCursor(ui.Button(c, m.Cancel)).Clicked() {
