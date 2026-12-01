@@ -24,9 +24,13 @@
 <p align="center">
   <a href="https://github.com/Ericwyn/goto"><img src="https://img.shields.io/github/stars/Ericwyn/goto?style=flat-square&logo=github" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/badge/Go-1.27.3-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27.3" />
-  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-lightgrey?style=flat-square" alt="macOS and Windows" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey?style=flat-square" alt="macOS, Windows and Linux" />
   <img src="https://img.shields.io/badge/UI-MyGo%20Native-6C5CE7?style=flat-square" alt="MyGo Native UI" />
   <img src="https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square" alt="AGPL-3.0" />
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/workspace-light.png" alt="GoTo 主界面：左侧请求树，中间请求编辑，下方 JSON 响应" width="900" />
 </p>
 
 ---
@@ -38,6 +42,25 @@
 - **原生桌面**：Go + MyGo Native UI 直接绘制界面，不使用 WebView。
 - **密钥更安全**：支持 `{{secret.name}}` 引用，真实密钥保留在本机系统凭据、用户主动选择的本地文件或环境变量中，避免随项目提交。
 - **多项目并行**：每个项目独立窗口，标签、未保存编辑、环境和响应互不干扰。
+- **用完就走**：关闭窗口不必先保存，下次打开项目时标签页和未保存的修改原样恢复。
+
+## 界面一览
+
+| 浅色 | 深色 |
+| --- | --- |
+| ![浅色主题的请求工作台](assets/screenshots/workspace-light.png) | ![深色主题的请求工作台](assets/screenshots/workspace-dark.png) |
+
+**批量发送**：同一个请求重复 N 次，或按变量表每行跑一次，结果逐条列出并附 P50 / P95 耗时。
+
+![批量发送面板：左侧变量表与并发设置，右侧结果表和单次响应详情](assets/screenshots/batch-send.png)
+
+| 发送按钮的更多发送方式 | 接口文档 |
+| --- | --- |
+| ![发送拆分按钮展开的菜单](assets/screenshots/send-menu.png) | ![Markdown 接口文档编辑](assets/screenshots/docs.png) |
+
+| 设置 → 网络与证书 | 设置 → 启动与关闭 |
+| --- | --- |
+| ![网络、代理、TLS 与超时设置](assets/screenshots/settings-network.png) | ![启动与关闭设置](assets/screenshots/settings-startup.png) |
 
 ## 核心功能
 
@@ -46,6 +69,7 @@
 - 常用与自定义 HTTP 方法，有序 Query / Headers，结构化编辑与自动补全
 - JSON、Text、XML、form-urlencoded、multipart、Binary 与项目内文件
 - 变量解析、URL 预览、发送与取消、请求级超时，以及 WebSocket 手工会话
+- 批量发送：发送按钮右侧下拉或 Ctrl/⌘+Shift+Enter 打开；重复 N 次或按变量表（CSV / TSV，可从表格直接粘贴）逐行覆盖 `{{变量}}`，并发 1–8、发送间隔、失败即停，结果可查看单次响应并导出 CSV；不写入请求历史
 
 ### 环境、鉴权与密钥
 
@@ -55,7 +79,7 @@
 
 ### 网络与响应
 
-- HTTP / SOCKS5 代理、重定向策略、阶段超时
+- HTTP / SOCKS5 代理、重定向策略、阶段超时，统一在 **设置 → 网络与证书** 中修改，改完立即生效
 - 自定义 CA、mTLS、隔离的 Cookie Jar
 - Pretty / Raw / JSON 树，Headers、Cookie、网络阶段信息与二进制保存
 
@@ -76,9 +100,14 @@
 - OpenAPI 3.1 / 3.2 导入导出与 JSON Schema 校验
 - cURL、Postman Collection / Environment 导入导出，原生便携包与五种语言 Snippet
 - Git 状态、Diff、选择性提交、Pull / Push；外部修改刷新与冲突保护
-- 脱敏的本地请求历史与恢复
+- 脱敏的本地请求历史与恢复，每个项目可保留 100 / 500 / 1000 条
 
 原生桌面体验：多项目窗口、标签页、简体中文 / English、浅色 / 深色主题、自动保存与快捷键。
+
+在 **设置 → 启动与关闭** 中可以选择：
+
+- **恢复标签页和未保存的修改**（默认开启）：关闭窗口或退出时不再询问保存，未保存的请求和文档保存在本机配置目录（不进项目和 Git），下次打开项目时原样恢复，可以继续修改或保存。手动关闭单个有改动的标签时仍会询问。
+- **关闭项目后直接退出**：关闭最后一个项目窗口时直接退出应用，不返回项目列表。
 
 侧栏请求支持 Shift 按可见顺序连续多选、Ctrl（macOS 为 Cmd）切换多选；修饰键选择不批量打开标签。F2 行内重命名后，Enter、Esc 或点击其他区域都会保存并退出编辑；校验或磁盘冲突失败时保留草稿并提示。
 
@@ -134,8 +163,8 @@ go build -o bin/goto-desktop ./cmd/goto-desktop
 
 ```bash
 sh scripts/build-deb.sh
-# 默认：bin/goto-desktop_0.2.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
-sudo apt install ./bin/goto-desktop_0.2.0_amd64.deb
+# 默认：bin/goto-desktop_0.3.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
+sudo apt install ./bin/goto-desktop_0.3.0_amd64.deb
 
 # 可选：指定版本、架构和输出目录
 sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb

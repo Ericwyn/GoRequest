@@ -100,7 +100,7 @@ func TestSidebarLatinMatchesRegularNativeText(t *testing.T) {
 									row.Background(p.Selection)
 								}
 								row.Children(func() {
-									ui.Text(c, "POST").Font("monospace").FontWeight(700).FontSize(11).TextColor(uikit.MethodColor("POST", p)).Width(42).Shrink(0).SingleLine()
+									ui.Text(c, "POST").Font("monospace").FontWeight(700).FontSize(11).TextColor(uikit.MethodColor("POST", p)).Width(treeMethodWidth).Shrink(0).SingleLine()
 									ui.Text(c, e.Request.Name).FontWeight(400).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Text).Grow(1).MinWidth(0).SingleLine().Ellipsis("…")
 								})
 							})

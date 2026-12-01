@@ -299,10 +299,14 @@ func (a *App) requestRow(c *ui.Context, t *ui.Theme, ps *projectState, e *core.R
 	}
 }
 
+// treeMethodWidth is the sidebar's method column: wide enough for DELETE,
+// the longest standard method, in bold 11-point monospace, plus a gap.
+const treeMethodWidth = 52
+
 func (a *App) drawTreeLabel(c *ui.Context, p uikit.Palette, e *core.RequestEntry, selID string) {
 	if e.Request.HTTP != nil && e.Request.HTTP.Method != "" {
 		ui.Text(c, e.Request.HTTP.Method).Font("monospace").FontWeight(700).FontSize(11).
-			TextColor(uikit.MethodColor(e.Request.HTTP.Method, p)).Width(42).Shrink(0).SingleLine()
+			TextColor(uikit.MethodColor(e.Request.HTTP.Method, p)).Width(treeMethodWidth).Shrink(0).SingleLine()
 	}
 	a.treeRowLabel(c, selID, a.nameSpans(p, e.Request.Name, p.Text))
 }
