@@ -20,6 +20,14 @@ func windowDragBrand(c *ui.Context, left float32) {
 		Left(max(left, bar.Left)).Right(bar.Right)
 }
 
+// windowDragBrandInset is windowDragBrand with a right-hand reserve, for a
+// brand header that ends in a control. The handle never covers the reserve.
+func windowDragBrandInset(c *ui.Context, left, right float32) {
+	bar := c.TitleBar()
+	windowDragRegion(c).Absolute().Top(0).Bottom(0).
+		Left(max(left, bar.Left)).Right(max(right, bar.Right))
+}
+
 // windowDragSpacer replaces just the flexible blank between toolbar groups.
 // Its handle includes the row's vertical padding, but never the neighbouring
 // controls, gaps or bottom border. It consumes no extra layout space.

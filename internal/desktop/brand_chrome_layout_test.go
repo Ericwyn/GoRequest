@@ -2,7 +2,9 @@ package desktop
 
 import (
 	"fmt"
+	"image/png"
 	"math"
+	"os"
 	"runtime"
 	"testing"
 
@@ -99,6 +101,71 @@ func TestBrandChromeSidebarControls(t *testing.T) {
 					t.Fatal("settings click unavailable")
 				}
 			})
+		}
+	}
+}
+
+// The rail header holds the logo, wordmark and Settings button on one row;
+// the footer shows the version and opens the project page.
+func TestBrandChromeHeaderSettingsAndVersionFooter(t *testing.T) {
+	for _, width := range []float32{220, 380} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			m, _ := newTestManager(t)
+			if err := m.openProject(writeProject(t, "Brand footer")); err != nil {
+				t.Fatal(err)
+			}
+			a := m.workspaces[0]
+			a.navWidth = width
+			tt := ui.NewTester(func(c *ui.Context) { a.nav(c, c.Theme()) }, int(width), 640)
+			tt.SetTitleBar(ui.TitleBar{Height: 22, Left: 70})
+			logo, okLogo := tt.Find("sidebar-logo")
+			word, okWord := tt.Find("GoTo")
+			gear, okGear := tt.Find(a.msg().Settings)
+			sep, okSep := tt.Find("sidebar-header-separator")
+			if !okLogo || !okWord || !okGear || !okSep {
+				t.Fatalf("header parts missing: logo=%v word=%v gear=%v sep=%v", okLogo, okWord, okGear, okSep)
+			}
+			if logo.X+logo.W > word.X || word.X+word.W > gear.X || gear.Y+gear.H > sep.Y {
+				t.Fatalf("header order/fit wrong: logo=%+v word=%+v gear=%+v sep=%+v", logo, word, gear, sep)
+			}
+			if gear.X+gear.W > width || width-(gear.X+gear.W) > 12 {
+				t.Fatalf("settings button not at the right edge: %+v width=%g", gear, width)
+			}
+			footer, ok := tt.Find("sidebar-version")
+			if !ok || footer.Y+footer.H < 640-1 {
+				t.Fatalf("version footer missing or not at bottom: %+v %v", footer, ok)
+			}
+			if _, ok := tt.Find("GoTo API Client, dev"); !ok {
+				t.Fatal("version text missing")
+			}
+			if err := tt.Click(a.msg().Settings); err != nil || !a.showSettings {
+				t.Fatalf("settings click: err=%v shown=%v", err, a.showSettings)
+			}
+			a.showSettings = false
+			if err := tt.Click("sidebar-version"); err != nil {
+				t.Fatal(err)
+			}
+			if got := tt.OpenedURLs(); len(got) != 1 || got[0] != aboutProjectURL {
+				t.Fatalf("opened %v, want %s", got, aboutProjectURL)
+			}
+			if dir := os.Getenv("GOTO_BRAND_SNAPSHOT"); dir != "" {
+				f, err := os.Create(fmt.Sprintf("%s/nav-%g.png", dir, width))
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer f.Close()
+				if err := png.Encode(f, tt.Image()); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestNavVersionLabel(t *testing.T) {
+	for in, want := range map[string]string{"": "dev", "0.1.0": "v0.1.0", "v1.2.3": "v1.2.3", " dev ": "dev"} {
+		if got := navVersionLabel(in); got != want {
+			t.Errorf("navVersionLabel(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

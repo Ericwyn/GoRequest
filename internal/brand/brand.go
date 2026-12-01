@@ -11,16 +11,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LogoPNG is the user-provided GoTo logo, unchanged: 1600×1600 RGBA with
-// a transparent area outside its macOS rounded-square container. It is the
-// single source for every derived icon; see scripts/make-macos-icon.sh for the
-// deterministic size/format conversion into an .icns app-bundle resource.
+// LogoPNG is assets/brand/goto-logo.svg rendered at 1600×1600 RGBA with a
+// transparent area outside its rounded-square container. The SVG is the single
+// source for every icon; run `go run ./scripts/brand-icons` to regenerate this
+// file, the Linux PNG, the macOS Dock PNG and the .icns bundle resource.
 //
 //go:embed goto-logo.png
 var LogoPNG []byte
 
 // macOSIconPNG includes transparent optical margins for the Dock. The bundle
-// icon is generated from these same pixels by scripts/make-macos-icon.sh.
+// icon is generated with the same margins by scripts/brand-icons.
 //
 //go:embed goto-macos.png
 var macOSIconPNG []byte
