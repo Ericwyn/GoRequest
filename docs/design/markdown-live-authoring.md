@@ -24,7 +24,7 @@
 
 选中后可见文本为@auth/用户登录，持久化为标准Markdown链接：
 
-`[@auth/用户登录](gorequest://request/<stable-id>)`
+`[@auth/用户登录](goto://request/<stable-id>)`
 
 复用现有docgen.ParseRefLink/FormatRefLink兼容规则，不发明另一套按显示路径解析的身份。仅裸打@auth/用户登录保留为普通文本，必须通过补全确认绑定，避免歧义。不能把中文显示路径作为URI ID；无法被现有URI引用的特殊ID明确提示，不悄悄改写ID。显示路径Markdown转义正确。
 

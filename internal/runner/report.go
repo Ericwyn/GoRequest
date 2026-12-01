@@ -106,7 +106,7 @@ func BuildJUnitReport(result *RunResult) (*JUnitReport, error) {
 		return nil, fmt.Errorf("JUnit report result is nil")
 	}
 	report := &JUnitReport{
-		Name:      "GoRequest Runner",
+		Name:      "GoTo Runner",
 		Tests:     result.Summary.StepsTotal,
 		Failures:  result.Summary.Failed,
 		Errors:    result.Summary.ConfigErrors + result.Summary.InternalErrors,
@@ -319,7 +319,7 @@ func ExportReports(result *RunResult, opts ReportOptions) (jsonPath, junitPath s
 
 func atomicWriteLocal(dir, name string, data []byte, mode os.FileMode) (string, error) {
 	path := filepath.Join(dir, name)
-	tmp, err := os.CreateTemp(dir, ".gorequest-report-*")
+	tmp, err := os.CreateTemp(dir, ".goto-report-*")
 	if err != nil {
 		return "", err
 	}

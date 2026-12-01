@@ -9,8 +9,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // largeResponseThreshold is the point (2 MB) past which the response body is

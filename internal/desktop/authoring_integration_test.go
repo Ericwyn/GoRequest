@@ -1,9 +1,9 @@
 package desktop
 
 import (
+	"github.com/Ericwyn/goto/internal/docedit"
+	"github.com/Ericwyn/goto/internal/markdown"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/docedit"
-	"gorequest/internal/markdown"
 	"strings"
 	"testing"
 )
@@ -62,7 +62,7 @@ func TestAuthoringIntegratedMentionAndHeaderSave(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	want := "[@auth/用户登录](gorequest://request/" + req.Request.ID + ")"
+	want := "[@auth/用户登录](goto://request/" + req.Request.ID + ")"
 	if !strings.Contains(tab.DocEditor.Buffer.String(), want) {
 		t.Fatalf("mention: %q", tab.DocEditor.Buffer.String())
 	}
@@ -110,7 +110,7 @@ func TestAuthoringSourceAndSplitUseMentionHooks(t *testing.T) {
 		a, ps := openTestProject(t, "Integrated Source")
 		one := addMentionRequest(t, ps, "", "One", "GET", "/one")
 		two := addMentionRequest(t, ps, "", "Two", "GET", "/two")
-		src := "[@One](gorequest://request/" + one.Request.ID + ") [@Two](gorequest://request/" + two.Request.ID + ")"
+		src := "[@One](goto://request/" + one.Request.ID + ") [@Two](goto://request/" + two.Request.ID + ")"
 		tab := openDocForTest(t, ps, "docs/source.md", src)
 		tt := ui.NewTester(a.View, 1200, 820)
 		tt.Frame()
@@ -130,7 +130,7 @@ func TestAuthoringSourceAndSplitUseMentionHooks(t *testing.T) {
 func TestAuthoringMentionCacheFollowsRequestDeletion(t *testing.T) {
 	a, ps := openTestProject(t, "Integrated Ref Cache")
 	req := addMentionRequest(t, ps, "", "One", "GET", "/one")
-	tab := openDocForTest(t, ps, "docs/cache.md", "[@One](gorequest://request/"+req.Request.ID+")")
+	tab := openDocForTest(t, ps, "docs/cache.md", "[@One](goto://request/"+req.Request.ID+")")
 	a.installDocMentionHooks(tab, tab.DocEditor)
 	if refs := a.docMentionRefs(tab, tab.DocEditor); len(refs) != 1 || !refs[0].Found {
 		t.Fatalf("refs: %+v", refs)

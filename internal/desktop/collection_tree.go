@@ -6,8 +6,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // This file draws the left "Requests" tree and the "Documents" group of the

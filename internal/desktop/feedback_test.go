@@ -7,7 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func u32CountText(texts []string, target string) int {

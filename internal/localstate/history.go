@@ -1,4 +1,4 @@
-// Package localstate owns GoRequest's local, never Git-tracked runtime state.
+// Package localstate owns GoTo's local, never Git-tracked runtime state.
 //
 // History lives here rather than in a project directory or in internal/core's
 // project store: the requirements keep request history, device preferences and
@@ -26,7 +26,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // SchemaVersion is the on-disk history record version. It is deliberately

@@ -14,8 +14,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/protocolrun"
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/protocolrun"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // These tests cover the bounded script-action surface: opening and validating

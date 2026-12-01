@@ -16,15 +16,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
 )
 
 func runnerFixture(t *testing.T, url, format string) (*App, *queuedTestWindow) {
 	t.Helper()
 	root := writeProject(t, "A02 local flow")
-	store := core.NewStore(filepath.Join(root, ".gorequest"))
+	store := core.NewStore(filepath.Join(root, ".goto"))
 	put := func(name, body string) {
 		t.Helper()
 		if err := store.WriteAtomic(name, []byte(body)); err != nil {

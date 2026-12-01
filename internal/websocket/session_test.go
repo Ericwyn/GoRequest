@@ -11,8 +11,8 @@ import (
 
 	gorilla "github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // These tests are written but NOT run in the P01 phase-1 delivery (the task

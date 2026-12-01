@@ -8,8 +8,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // kvKind selects which suggestion set a key/value form uses, so query keys and

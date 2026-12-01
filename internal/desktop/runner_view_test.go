@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/runner"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/runner"
 )
 
 func TestRunnerFreezeConcurrencyValidation(t *testing.T) {

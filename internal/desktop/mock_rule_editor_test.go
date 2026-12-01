@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
-	"gorequest/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/mockserver"
 )
 
 // C01 phase 2: structured mock rule & scenario editor regression cases.

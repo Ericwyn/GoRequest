@@ -8,7 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Drive the actual recent-project row. Calling Manager.openProject directly

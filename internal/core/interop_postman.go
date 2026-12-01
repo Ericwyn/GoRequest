@@ -15,7 +15,7 @@ const (
 	postmanSchemaV20 = "https://schema.getpostman.com/json/collection/v2.0.0/collection.json"
 )
 
-// PostmanExportOptions configures exporting a GoRequest project or subtree to
+// PostmanExportOptions configures exporting a GoTo project or subtree to
 // Postman Collection v2.1.0 JSON.
 type PostmanExportOptions struct {
 	Scope         PortableScope
@@ -162,7 +162,7 @@ func StagePostmanCollectionImport(p *Project, data []byte, opts ImportOptions) (
 			Severity:   LossUnsupported,
 			SourcePath: col.Info.Name,
 			Field:      "protocolProfileBehavior",
-			Message:    "collection protocolProfileBehavior is not mapped to GoRequest YAML",
+			Message:    "collection protocolProfileBehavior is not mapped to GoTo YAML",
 		})
 	}
 
@@ -325,7 +325,7 @@ func StagePostmanCollectionImport(p *Project, data []byte, opts ImportOptions) (
 						SourcePath: itemSource,
 						TargetPath: folderDir,
 						Field:      "protocolProfileBehavior",
-						Message:    "folder protocolProfileBehavior is not mapped to GoRequest YAML",
+						Message:    "folder protocolProfileBehavior is not mapped to GoTo YAML",
 					})
 				}
 				if it.Auth != nil {
@@ -373,7 +373,7 @@ func StagePostmanCollectionImport(p *Project, data []byte, opts ImportOptions) (
 					SourcePath: itemSource,
 					TargetPath: finalRel,
 					Field:      "response",
-					Message:    fmt.Sprintf("%d saved response example(s) omitted; GoRequest stores request definitions only", len(it.Response)),
+					Message:    fmt.Sprintf("%d saved response example(s) omitted; GoTo stores request definitions only", len(it.Response)),
 				})
 			}
 			if len(it.ProtocolProfileBehavior) > 0 {
@@ -475,7 +475,7 @@ func StagePostmanCollectionImport(p *Project, data []byte, opts ImportOptions) (
 }
 
 // StagePostmanEnvironmentImport parses a Postman Environment JSON and stages
-// an Environment file (.gorequest/environments/<id>.yaml), keeping secret
+// an Environment file (.goto/environments/<id>.yaml), keeping secret
 // variables in `secrets` without writing raw secret values to disk.
 func StagePostmanEnvironmentImport(p *Project, data []byte, opts ImportOptions) (*ImportPlan, error) {
 	if p == nil || p.Store == nil {
@@ -648,7 +648,7 @@ func StagePostmanEnvironmentImport(p *Project, data []byte, opts ImportOptions) 
 	}, nil
 }
 
-// ExportPostmanCollection exports a GoRequest project (or a folder/request scope)
+// ExportPostmanCollection exports a GoTo project (or a folder/request scope)
 // to Postman Collection v2.1.0 JSON, scrubbing any inline secrets via Redactor
 // and never exporting local host file paths.
 func ExportPostmanCollection(p *Project, opts PostmanExportOptions) ([]byte, []LossItem, error) {
@@ -868,7 +868,7 @@ func ExportPostmanCollection(p *Project, opts PostmanExportOptions) ([]byte, []L
 	}
 
 	var rootItems []postmanExportItem
-	colTitle := "GoRequest Export"
+	colTitle := "GoTo Export"
 	if p.File != nil && p.File.Name != "" {
 		colTitle = p.File.Name
 	}
@@ -939,7 +939,7 @@ func ExportPostmanCollection(p *Project, opts PostmanExportOptions) ([]byte, []L
 	return encoded, losses, nil
 }
 
-// ExportPostmanEnvironment exports a GoRequest Environment to Postman
+// ExportPostmanEnvironment exports a GoTo Environment to Postman
 // Environment JSON format, emitting secret slots with empty value (`""`) and
 // `type: "secret"` so real secret values are never leaked.
 func ExportPostmanEnvironment(p *Project, envID string) ([]byte, []LossItem, error) {

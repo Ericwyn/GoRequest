@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // RuleConflict describes an overlap/ambiguity between two enabled rules that
@@ -600,7 +600,7 @@ func parseJSONFieldPath(raw string) ([]string, error) {
 	return out, nil
 }
 
-// CompileProjectMocks loads all `.gorequest/mocks/*.mock.yaml` files from project
+// CompileProjectMocks loads all `.goto/mocks/*.mock.yaml` files from project
 // and compiles an immutable CompiledSnapshot for scenario and seed.
 func CompileProjectMocks(project *core.Project, scenario string, seed int64, limits ServerLimits) (*CompiledSnapshot, error) {
 	files, err := LoadProjectMocks(project)

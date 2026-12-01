@@ -15,8 +15,8 @@ import (
 // The update source is fixed to the project's public GitHub releases. No
 // credential is used or stored: only public, read-only API requests.
 const (
-	RepoOwner      = "Flyinsky2004"
-	RepoName       = "GoRequest"
+	RepoOwner      = "Ericwyn"
+	RepoName       = "goto"
 	ReleasesPage   = "https://github.com/" + RepoOwner + "/" + RepoName + "/releases"
 	DefaultAPIBase = "https://api.github.com/repos/" + RepoOwner + "/" + RepoName + "/releases"
 
@@ -251,7 +251,7 @@ func (c *Checker) fetchReleases(ctx context.Context) ([]Release, error) {
 			return nil, &Error{Kind: ErrorHTTP, Op: "build releases request", Err: err}
 		}
 		req.Header.Set("Accept", "application/vnd.github+json")
-		req.Header.Set("User-Agent", "GoRequest-Updater")
+		req.Header.Set("User-Agent", "GoTo-Updater")
 		req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 
 		resp, err := client.Do(req)

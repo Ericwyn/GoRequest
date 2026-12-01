@@ -8,13 +8,13 @@ import (
 	"strings"
 	"sync"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // DeviceNetworkSettings holds machine-local network transport defaults, proxy
 // settings, certificate references, and device-level target policy guardrails.
 // This structure lives strictly in OS-local user config (or in-memory during
-// tests) and is never written to shared .gorequest/ repository files.
+// tests) and is never written to shared .goto/ repository files.
 type DeviceNetworkSettings struct {
 	Timeouts     core.StageTimeouts      `json:"timeouts"`
 	Redirect     core.RedirectPolicy     `json:"redirect"`
@@ -28,9 +28,9 @@ type DeviceNetworkSettings struct {
 // mappings and optional per-project transport overrides keyed by
 // ProjectScopeKey(projectID, projectRoot).
 type ProjectNetworkBindings struct {
-	CertSlots map[string]string   `json:"certSlots,omitempty"`
-	Proxy     *core.ProxyConfig   `json:"proxy,omitempty"`
-	TLS       *core.TLSConfig     `json:"tls,omitempty"`
+	CertSlots map[string]string    `json:"certSlots,omitempty"`
+	Proxy     *core.ProxyConfig    `json:"proxy,omitempty"`
+	TLS       *core.TLSConfig      `json:"tls,omitempty"`
 	Redirect  *core.RedirectPolicy `json:"redirect,omitempty"`
 }
 

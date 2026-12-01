@@ -40,7 +40,7 @@ type ChangePreview struct {
 
 // ChangeReceipt records a committed ChangeSet so the caller can inspect final
 // digests or roll the entire set back to its exact pre-apply state in memory
-// without leaving backup/temp artifacts inside .gorequest/.
+// without leaving backup/temp artifacts inside .goto/.
 type ChangeReceipt struct {
 	store      *Store
 	applied    []appliedStep

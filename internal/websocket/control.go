@@ -9,7 +9,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // ErrSessionClosed is returned by sends attempted after the stream ended: a

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // IncomingRequest is the normalized representation of an HTTP request evaluated

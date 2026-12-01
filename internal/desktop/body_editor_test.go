@@ -16,8 +16,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 type staticSecrets map[string]string
@@ -97,7 +97,7 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 	a, ps := openTestProject(t, "B03 Modes")
 	a.mgr.secrets = staticSecrets{"api": "SUPER_SECRET_TOKEN_99"}
 
-	// Create a project-relative attachment inside .gorequest/assets/hello.txt
+	// Create a project-relative attachment inside .goto/assets/hello.txt
 	assetDir := filepath.Join(ps.project.Dir, "assets")
 	if err := os.MkdirAll(assetDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -106,7 +106,7 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Create an outside local file (never copied into .gorequest/)
+	// Create an outside local file (never copied into .goto/)
 	outsideDir := t.TempDir()
 	localAvatarPath := filepath.Join(outsideDir, "user-avatar.png")
 	avatarBytes := []byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a}
@@ -218,7 +218,7 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 		t.Fatalf("save multipart request: %v", err)
 	}
 
-	// Verify saved .request.yaml contains NO host path and outside file was NOT copied into .gorequest/
+	// Verify saved .request.yaml contains NO host path and outside file was NOT copied into .goto/
 	rawYAML, _, err := ps.project.Store.Read(tab.Entry.RelPath)
 	if err != nil {
 		t.Fatal(err)
@@ -230,7 +230,7 @@ func TestBodyEditorModesSaveReopenAndExecuteEndToEnd(t *testing.T) {
 		t.Fatalf("expected localFile: avatar-slot in saved YAML:\n%s", rawYAML)
 	}
 	if _, statErr := os.Stat(filepath.Join(ps.project.Dir, "user-avatar.png")); !os.IsNotExist(statErr) {
-		t.Fatal("outside local file must never be copied into .gorequest/")
+		t.Fatal("outside local file must never be copied into .goto/")
 	}
 
 	_, plan, err = a.buildTabPlan(context.Background(), tab)
@@ -399,7 +399,7 @@ http:
         value: demo
         xCustomFlag: preserve-me
 `
-	colDir := filepath.Join(dir, ".gorequest", "collections")
+	colDir := filepath.Join(dir, ".goto", "collections")
 	if err := os.MkdirAll(colDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

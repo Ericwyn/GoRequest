@@ -59,7 +59,7 @@ type WatcherStats struct {
 	CoalescedBatches uint64
 }
 
-// ProjectWatcher monitors a .gorequest/ Store for external file modifications,
+// ProjectWatcher monitors a .goto/ Store for external file modifications,
 // creations, deletions, and renames. It accepts both periodic polling and
 // explicit Trigger() hints (e.g. from OS watcher adapters), coalescing rapid
 // write storms into settled notification batches without touching network or
@@ -390,7 +390,7 @@ func computeTreeState(s *Store, limits StoreLimits) (map[string]string, error) {
 			}
 		}
 		if d.IsDir() {
-			if strings.HasPrefix(name, ".gorequest-") || name == ".git" {
+			if strings.HasPrefix(name, ".goto-") || strings.HasPrefix(name, ".gorequest-") || name == ".git" {
 				return filepath.SkipDir
 			}
 			return nil

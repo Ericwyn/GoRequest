@@ -49,7 +49,7 @@ func TestCreateProjectAtScaffoldsAndNeverOverwrites(t *testing.T) {
 	if p.File.Name != "My API" {
 		t.Fatalf("project name = %q", p.File.Name)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".gorequest", "project.yaml")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, ".goto", "project.yaml")); err != nil {
 		t.Fatal(err)
 	}
 

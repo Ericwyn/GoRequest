@@ -14,8 +14,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // EndReason records how a session ended, for reports and automation.

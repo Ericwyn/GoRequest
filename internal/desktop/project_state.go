@@ -8,8 +8,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // projectState holds everything that belongs to one opened project: the loaded
@@ -17,7 +17,7 @@ import (
 // for that project. Keeping it per project means switching projects never
 // discards another project's open tabs or dirty editors.
 type projectState struct {
-	root    string // normalized project root (the folder containing .gorequest/)
+	root    string // normalized project root (the folder containing .goto/)
 	project *core.Project
 	secrets core.SecretProvider
 	// secretScope is the clone-isolated "<slug>:<hash>" namespace shared by the

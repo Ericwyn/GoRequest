@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func newTestSecretStore(t *testing.T) (*SecretStore, string) {

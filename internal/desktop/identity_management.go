@@ -10,8 +10,8 @@ import (
 	"sync"
 	"weak"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // Identity management UI state for one project. It lives in a weak-keyed table

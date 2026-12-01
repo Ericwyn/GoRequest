@@ -14,7 +14,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestResponseBodyExcludesMetadata(t *testing.T) {
@@ -564,7 +564,7 @@ func TestCookieJarModalViewEditClearAndProjectIsolation(t *testing.T) {
 		t.Fatalf("Response Cookies tab should show cookie name and mask value; texts=%v", ttA.Texts())
 	}
 
-	// Ensure no cookie values ever leaked into .gorequest/ files on disk.
+	// Ensure no cookie values ever leaked into .goto/ files on disk.
 	err := filepath.Walk(dirA, func(p string, info os.FileInfo, err error) error {
 		if err != nil || info == nil || info.IsDir() {
 			return err

@@ -28,7 +28,7 @@ func (s stubUnavailableSecrets) InspectSecret(name string) SecretStatus {
 
 func TestVariableSevenLayerPrecedenceAndOriginChain(t *testing.T) {
 	dir := t.TempDir()
-	gq := filepath.Join(dir, ".gorequest")
+	gq := filepath.Join(dir, ".goto")
 	for _, sub := range []string{"collections/api/users", "environments", "docs", "auth"} {
 		if err := os.MkdirAll(filepath.Join(gq, filepath.FromSlash(sub)), 0o755); err != nil {
 			t.Fatal(err)
@@ -234,7 +234,7 @@ func TestFolderAuthInheritanceClearAndPersistence(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewProject: %v", err)
 	}
-	gq := filepath.Join(dir, ".gorequest")
+	gq := filepath.Join(dir, ".goto")
 	write := func(rel, content string) {
 		t.Helper()
 		full := filepath.Join(gq, filepath.FromSlash(rel))

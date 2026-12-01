@@ -1,6 +1,6 @@
 # F03：离线 Mermaid 原生渲染与导出
 
-先读 formal4-common-20261110.md。分支 `cc/F03-mermaid`，worktree `/private/tmp/gorequest-formal4-20261110/mermaid`。独占新增diagram、doc_diagram文件和docgen图表渲染；公共文档入口只交integration patch，不改M01–M04 doc_live/doc_code核心。
+先读 formal4-common-20261110.md。分支 `cc/F03-mermaid`，worktree `/private/tmp/goto-formal4-20261110/mermaid`。独占新增diagram、doc_diagram文件和docgen图表渲染；公共文档入口只交integration patch，不改M01–M04 doc_live/doc_code核心。
 
 ## 现状和目标
 

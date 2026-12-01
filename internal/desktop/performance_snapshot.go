@@ -11,8 +11,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
-	"gorequest/internal/diagnostics"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/diagnostics"
 )
 
 // perfSecrets snapshots bound secrets on the UI thread and seals its backing

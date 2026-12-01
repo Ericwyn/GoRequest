@@ -7,10 +7,10 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docgen"
-	"gorequest/internal/docmention"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docgen"
+	"github.com/Ericwyn/goto/internal/docmention"
 )
 
 // This file is the rendering and repair side of the mention plugin: the

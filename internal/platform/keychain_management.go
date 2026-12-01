@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // CredentialWriter is the minimal OS credential port used by the identity

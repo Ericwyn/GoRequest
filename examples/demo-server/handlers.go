@@ -214,12 +214,12 @@ func handleFormat(w http.ResponseWriter, r *http.Request) {
 		})
 	case "text":
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.Header().Set("X-Demo-Server", "gorequest-demo")
+		w.Header().Set("X-Demo-Server", "goto-demo")
 		w.WriteHeader(http.StatusOK)
 		_, _ = io.WriteString(w, "id=1\nname=示例资源\nactive=true\ntags=demo,sample\n")
 	case "xml":
 		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
-		w.Header().Set("X-Demo-Server", "gorequest-demo")
+		w.Header().Set("X-Demo-Server", "goto-demo")
 		w.WriteHeader(http.StatusOK)
 		_, _ = io.WriteString(w, `<?xml version="1.0" encoding="UTF-8"?>
 <resource>
@@ -269,7 +269,7 @@ func handleLarge(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("X-Demo-Server", "gorequest-demo")
+	w.Header().Set("X-Demo-Server", "goto-demo")
 	w.Header().Set("X-Content-Length", strconv.Itoa(size))
 	w.Header().Set("Content-Length", strconv.Itoa(size))
 	w.WriteHeader(http.StatusOK)

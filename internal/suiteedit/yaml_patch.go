@@ -14,7 +14,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // PatchSuite applies the draft to the original suite bytes and returns the new

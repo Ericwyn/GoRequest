@@ -4,7 +4,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/brand"
+	"github.com/Ericwyn/goto/internal/brand"
 )
 
 // window is the small slice of a native MyGo window that the desktop manager

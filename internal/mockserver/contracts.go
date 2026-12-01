@@ -1,8 +1,8 @@
-// Package mockserver implements GoRequest's pure-Go, deterministic, stateless
+// Package mockserver implements GoTo's pure-Go, deterministic, stateless
 // local HTTP Mock Server (C01 phase 1).
 //
 // Design & security invariants (docs/specs/mock-performance.md §1–3, AC-13, Q-13):
-//   - Rules live under .gorequest/mocks/*.mock.yaml (or .mock.yml) and are read
+//   - Rules live under .goto/mocks/*.mock.yaml (or .mock.yml) and are read
 //     exclusively through the confined core.Store with strict YAML AST auditing
 //     and KnownFields(true).
 //   - Ordering is deterministic: files are sorted by normalized relative path
@@ -35,7 +35,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // MockSchemaVersion is the only mock file schemaVersion supported by this build.
@@ -105,7 +105,7 @@ func (l ServerLimits) Effective() ServerLimits {
 	return out
 }
 
-// MockFile represents one `.gorequest/mocks/*.mock.yaml` definition file.
+// MockFile represents one `.goto/mocks/*.mock.yaml` definition file.
 type MockFile struct {
 	SchemaVersion   int               `yaml:"schemaVersion" json:"schemaVersion"`
 	ID              string            `yaml:"id" json:"id"`
@@ -316,7 +316,7 @@ func EncodeMockFile(mf *MockFile) ([]byte, error) {
 }
 
 // LoadMockFile reads and strictly parses one mock file relative to the project's
-// .gorequest/ store.
+// .goto/ store.
 func LoadMockFile(project *core.Project, relPath string) (*MockFile, error) {
 	if project == nil || project.Store == nil {
 		return nil, &core.ConfigError{Err: fmt.Errorf("loading mock file requires a loaded project")}
@@ -342,7 +342,7 @@ func IsMockFileName(name string) bool {
 	return strings.HasSuffix(lower, ".mock.yaml") || strings.HasSuffix(lower, ".mock.yml")
 }
 
-// ListProjectMockFiles returns all `.gorequest/mocks/*.mock.yaml` (and `.mock.yml`)
+// ListProjectMockFiles returns all `.goto/mocks/*.mock.yaml` (and `.mock.yml`)
 // relative paths sorted in deterministic lexical order, never relying on OS
 // directory iteration order.
 func ListProjectMockFiles(project *core.Project) ([]string, error) {
@@ -363,7 +363,7 @@ func ListProjectMockFiles(project *core.Project) ([]string, error) {
 	return files, nil
 }
 
-// LoadProjectMocks reads and validates all `.gorequest/mocks/*.mock.yaml` files
+// LoadProjectMocks reads and validates all `.goto/mocks/*.mock.yaml` files
 // in deterministic path order, verifying cross-file MockFile ID and MockRule ID
 // uniqueness.
 func LoadProjectMocks(project *core.Project) ([]*MockFile, error) {
@@ -406,7 +406,7 @@ func LoadProjectMocks(project *core.Project) ([]*MockFile, error) {
 	return files, nil
 }
 
-// SaveMockFile encodes and atomically saves mf to `.gorequest/mocks/<slug>.mock.yaml`
+// SaveMockFile encodes and atomically saves mf to `.goto/mocks/<slug>.mock.yaml`
 // (or mf.SourceRelPath if already set) with optional baseline digest checking.
 func SaveMockFile(project *core.Project, mf *MockFile, baselineDigest string) (string, error) {
 	if project == nil || project.Store == nil {

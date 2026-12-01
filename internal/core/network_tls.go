@@ -23,7 +23,7 @@ const MaxCertFileBytes int64 = 4 << 20
 //   - Requesting InsecureSkipVerify when MergedTargetPolicy.EnforceTLSVerify is
 //     true fails before network dial with a *ConfigError.
 //   - mTLS private keys (ClientKeyRef) MUST use a machine-local mapping slot
-//     ("local:<slot>"); referencing a shared .gorequest/ project file for a
+//     ("local:<slot>"); referencing a shared .goto/ project file for a
 //     private key is rejected with a *ConfigError.
 type TLSConfig struct {
 	// UseSystemCA controls whether the operating system's root CA pool is
@@ -31,7 +31,7 @@ type TLSConfig struct {
 	UseSystemCA *bool `yaml:"useSystemCA,omitempty" json:"useSystemCA,omitempty"`
 
 	// CustomCARef is an optional file reference ("local:<slot>" or a relative
-	// path under .gorequest/) containing PEM-encoded root/intermediate CA
+	// path under .goto/) containing PEM-encoded root/intermediate CA
 	// certificates to trust in addition to (or instead of) the system pool.
 	CustomCARef string `yaml:"customCA,omitempty" json:"customCA,omitempty"`
 
@@ -40,12 +40,12 @@ type TLSConfig struct {
 	CustomCAPEM []byte `yaml:"-" json:"-"`
 
 	// ClientCertRef references the mTLS client certificate PEM ("local:<slot>"
-	// or .gorequest/ relative path).
+	// or .goto/ relative path).
 	ClientCertRef string `yaml:"clientCert,omitempty" json:"clientCert,omitempty"`
 
 	// ClientKeyRef references the mTLS private key PEM. It MUST be a machine-
 	// local slot ("local:<slot>"); repository-relative paths are forbidden so
-	// private keys never enter Git-tracked .gorequest/ files.
+	// private keys never enter Git-tracked .goto/ files.
 	ClientKeyRef string `yaml:"clientKey,omitempty" json:"clientKey,omitempty"`
 
 	// ClientCertPEM and ClientKeyPEM hold optional in-memory mTLS credentials
@@ -219,7 +219,7 @@ func buildStdTLSConfig(
 
 // parseCertFileRef parses a certificate or private key file reference. When
 // requireLocalSlot is true (used for mTLS private keys), project-relative paths
-// are rejected so private keys can never be stored in .gorequest/ files.
+// are rejected so private keys can never be stored in .goto/ files.
 func parseCertFileRef(raw string, requireLocalSlot bool, label string) (FileRef, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {

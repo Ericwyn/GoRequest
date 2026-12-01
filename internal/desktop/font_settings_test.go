@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 func installedTestFont(t *testing.T, mono bool) string {

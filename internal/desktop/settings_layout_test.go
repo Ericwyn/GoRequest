@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // assertNoHorizontalOverflow renders nothing itself; it fails if any laid-out

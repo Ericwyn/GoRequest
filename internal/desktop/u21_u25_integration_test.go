@@ -12,8 +12,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/update"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/update"
 )
 
 // TestU21U22U23ProjectMenuGenericImportSourceSwitchAndRepeatedCURLChinese verifies

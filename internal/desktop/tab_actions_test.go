@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // openTestProject opens a fresh project and returns the app and its state.
@@ -124,7 +124,7 @@ func TestDirtyCloseSave(t *testing.T) {
 		t.Fatal("dirty tab should be closed after Save")
 	}
 	// The saved edit must be on disk.
-	abs := filepath.Join(ps.root, ".gorequest", filepath.FromSlash(tab.Entry.RelPath))
+	abs := filepath.Join(ps.root, ".goto", filepath.FromSlash(tab.Entry.RelPath))
 	if _, err := os.Stat(abs); err != nil {
 		t.Fatalf("saved request missing: %v", err)
 	}
@@ -184,7 +184,7 @@ func TestDirtyCloseSaveConflictKeepsTabOpen(t *testing.T) {
 	tab.URL = "http://mine"
 	tab.Dirty = true
 	// External edit invalidates the baseline.
-	abs := filepath.Join(ps.root, ".gorequest", filepath.FromSlash(tab.Entry.RelPath))
+	abs := filepath.Join(ps.root, ".goto", filepath.FromSlash(tab.Entry.RelPath))
 	if err := os.WriteFile(abs, []byte("external change\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

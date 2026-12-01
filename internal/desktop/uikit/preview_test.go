@@ -96,7 +96,7 @@ func TestThemeFromPalette(t *testing.T) {
 
 const jsonSample = `{
   "id": 1024,
-  "name": "GoRequest",
+  "name": "GoTo",
   "active": true,
   "tags": ["api", "native"],
   "meta": null,
@@ -120,7 +120,7 @@ func statusPill(c *ui.Context, p Palette, code int) {
 
 func previewView(c *ui.Context, p Palette, th *ui.Theme) {
 	ui.Column(c).Fill().Padding(20).Gap(16).Background(p.BG).Children(func() {
-		ui.Text(c, "GoRequest · design kit preview").FontSize(17).FontWeight(700).TextColor(p.Text)
+		ui.Text(c, "GoTo · design kit preview").FontSize(17).FontWeight(700).TextColor(p.Text)
 
 		sectionLabel(c, p, "HTTP METHOD COLORS")
 		ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {

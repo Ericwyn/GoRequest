@@ -6,8 +6,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // RunnerEditorModals renders the assertion/extraction editor. It is invoked

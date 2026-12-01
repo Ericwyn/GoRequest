@@ -16,7 +16,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 func runnerEditorAssertNodes(t *testing.T, text string) []yaml.Node {

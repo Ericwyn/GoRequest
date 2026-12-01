@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // recordingFactory captures the window specs the manager asks for, so the

@@ -5,8 +5,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // sendGuard is a pending "there are undefined variables, send anyway?" decision.

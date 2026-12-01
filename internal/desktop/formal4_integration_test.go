@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
 	gorilla "github.com/gorilla/websocket"
-	"gorequest/internal/core"
 )
 
 func TestFormal4SchemaExplorerAndSafeSave(t *testing.T) {

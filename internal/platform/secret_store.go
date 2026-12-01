@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // SecretBackendKind names a user-selectable secret storage backend. When no
@@ -92,7 +92,15 @@ func DefaultSecretStoreRoot() (string, error) {
 	if err != nil || strings.TrimSpace(home) == "" {
 		return "", &core.ConfigError{Err: errors.New("user home directory unavailable for the local secret store")}
 	}
-	return filepath.Join(home, ".gorequest", "secrets"), nil
+	current := filepath.Join(home, ".goto", "secrets")
+	if _, err := os.Lstat(current); !os.IsNotExist(err) {
+		return current, nil
+	}
+	legacy := filepath.Join(home, ".gorequest", "secrets")
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy, nil
+	}
+	return current, nil
 }
 
 // SecretStore resolves per-project-clone scopes, builds the selected backend,
@@ -200,7 +208,7 @@ func (s *SecretStore) SetSelectedKind(scope string, kind SecretBackendKind) erro
 
 // Manifest returns the managed-name manifest for scope. The manifest is shared
 // by every backend for that scope: it records names the user has written
-// through GoRequest, not values.
+// through GoTo, not values.
 func (s *SecretStore) Manifest(scope string) *ManifestStore {
 	root, err := s.root()
 	if err != nil {
@@ -432,7 +440,7 @@ func writePrivateFileAtomic(path string, data []byte) error {
 	if err := rejectSymlink(path); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, ".gorequest-secret-*.tmp")
+	tmp, err := os.CreateTemp(dir, ".goto-secret-*.tmp")
 	if err != nil {
 		return err
 	}

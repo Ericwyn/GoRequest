@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // Default variable names injected into a Suite's run context when a controlled
@@ -38,7 +38,7 @@ type SuiteMockConfig struct {
 	// alongside mockUrl / mockBaseUrl / mockHost / mockPort.
 	EndpointVar string
 	// Snapshot optionally supplies an already-compiled immutable snapshot. When
-	// nil, rules are loaded and compiled from project's .gorequest/mocks/*.mock.yaml.
+	// nil, rules are loaded and compiled from project's .goto/mocks/*.mock.yaml.
 	Snapshot *CompiledSnapshot
 	// Limits bounds the controlled Mock Server's resources.
 	Limits ServerLimits
@@ -98,7 +98,7 @@ func (m *ControlledSuiteMock) StartForSuite(ctx context.Context, project *core.P
 		}
 		if len(compiled.Rules) == 0 {
 			return nil, nil, &core.ConfigError{
-				Err: fmt.Errorf("suite controlled mock requires at least one enabled rule in .gorequest/mocks/*.mock.yaml for scenario %q", compiled.Scenario),
+				Err: fmt.Errorf("suite controlled mock requires at least one enabled rule in .goto/mocks/*.mock.yaml for scenario %q", compiled.Scenario),
 			}
 		}
 		snap = compiled

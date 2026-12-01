@@ -10,8 +10,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 func (bs *tabBodyState) toFormFields() []core.FormField {
@@ -206,7 +206,7 @@ func (a *App) renderBodyEditor(c *ui.Context, t *ui.Theme, tab *Tab) {
 // bodyConfigurationBar keeps metadata subordinate to the payload. Related
 // groups stay on one line when possible, and wrap as units on narrow panes.
 // Density redline informed by unslop by Damir Sokolovsky (@heydamir), CC BY 4.0;
-// retain GoRequest's palette and native interaction semantics.
+// retain GoTo's palette and native interaction semantics.
 func (a *App) bodyConfigurationBar(c *ui.Context, p uikit.Palette, tab *Tab, bs *tabBodyState, m *messages, bm *bodyMessages) {
 	labels := []string{bm.ModeNone, bm.ModeJSON, bm.ModeXML, bm.ModeText, bm.ModeURLEncoded, bm.ModeMultipart, bm.ModeBinary}
 	ui.Row(c).Wrap().FillWidth().Gap(12).AlignItems(ui.Center).Padding(0, 0, 4, 0).Label("body-configuration").Children(func() {

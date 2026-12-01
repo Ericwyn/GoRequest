@@ -1,4 +1,4 @@
-// Package websocket implements GoRequest's manual WebSocket debugging session
+// Package websocket implements GoTo's manual WebSocket debugging session
 // on top of the shared bounded stream contract (internal/stream).
 //
 // Scope (P01 phase 1): a single client session per dialog with explicit user
@@ -16,7 +16,7 @@
 //   - TLS verification follows the merged target policy: InsecureSkipVerify
 //     is rejected before dialing while MergedTargetPolicy.EnforceTLSVerify
 //     holds; custom CA and mTLS material come from machine-local slots or
-//     .gorequest-confined files exactly like core's HTTP transport, with the
+//     .goto-confined files exactly like core's HTTP transport, with the
 //     private key forbidden from repository paths.
 //   - Proxy settings are honored, never silently dropped: system
 //     (environment), none (direct), HTTP/HTTPS (local CONNECT tunnel) and
@@ -35,8 +35,8 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // State is the session lifecycle state reported to UI and reports.
@@ -128,7 +128,7 @@ type Options struct {
 	LocalFiles core.LocalFileProvider
 	// ProjectRoot confines project-relative CA/cert references.
 	ProjectRoot string
-	// ProjectFiles overrides the .gorequest file opener (tests inject in-memory
+	// ProjectFiles overrides the .goto file opener (tests inject in-memory
 	// stores); when nil, ProjectRoot's DirFileOpener is used.
 	ProjectFiles core.ProjectFileOpener
 

@@ -8,8 +8,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 type customMethodState struct {
@@ -212,7 +212,7 @@ func (a *App) renderQueryURLPreview(c *ui.Context, t *ui.Theme, tab *Tab) {
 }
 
 // buildTabPlan constructs an executable core.Plan from a request Tab, wiring
-// the project's confined .gorequest/ file opener and device-local file bindings
+// the project's confined .goto/ file opener and device-local file bindings
 // while enforcing pre-network attachment checks and upload size limits.
 func (a *App) buildTabPlan(ctx context.Context, tab *Tab) (*core.Request, *core.Plan, error) {
 	req, plan, _, err := a.buildTrackedTabPlan(ctx, tab)

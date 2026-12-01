@@ -79,4 +79,4 @@
   - 每个阶段成对输出 `<stage>_status` 与 `<stage>_ms` 两列；当 `<stage>_status != "observed"` 或样本非完整成功时，`<stage>_ms` 单元格保持为空字符串 `""`，绝不导出为 `0`。
 - **路径隔离与脱敏**：
   - 所有报告字段在内存构建与导出序列化时双重经过 `core.Redactor`。
-  - `ExportReportFile` 拒绝写入项目根目录（`projectRoot`）、`.gorequest`、`.git` 或任何符号链接路径，使用 `0600` 临时文件原子替换。
+  - `ExportReportFile` 拒绝写入项目根目录（`projectRoot`）、`.goto`、`.git` 或任何符号链接路径，使用 `0600` 临时文件原子替换。

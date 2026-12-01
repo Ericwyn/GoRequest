@@ -3,7 +3,7 @@ package desktop
 import (
 	"strings"
 
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 // docLiveMessages are the canvas strings kept beside the view that uses

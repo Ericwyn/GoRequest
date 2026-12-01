@@ -11,11 +11,11 @@ import (
 	"io"
 	"strings"
 
-	"gorequest/internal/core"
-	"gorequest/internal/protocolrun"
-	"gorequest/internal/runner"
-	"gorequest/internal/stream"
-	gows "gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/protocolrun"
+	"github.com/Ericwyn/goto/internal/runner"
+	"github.com/Ericwyn/goto/internal/stream"
+	gows "github.com/Ericwyn/goto/internal/websocket"
 )
 
 // Executor implements runner.ProtocolExecutor for:

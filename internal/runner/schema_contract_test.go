@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func schemaContractFixture(t *testing.T, op *core.OperationContract) (*ProjectSchemaAdapter, *core.Project) {

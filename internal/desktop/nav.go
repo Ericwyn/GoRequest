@@ -6,10 +6,10 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
-// nav draws the project work window's left rail. It shows the GoRequest
+// nav draws the project work window's left rail. It shows the GoTo
 // wordmark below the traffic-light safe area, a filter box, the current project's
 // Requests and Documents trees, and a Settings entry. Project switching lives in
 // the top bar's project menu, so the rail stays about this project's contents.
@@ -102,7 +102,7 @@ func (a *App) navHeader(c *ui.Context, p uikit.Palette) {
 		left, right = 12, 14
 	}
 	ui.Column(c).Padding(top, right, bottom, left).Gap(1).Height(a.workbenchHeaderHeight(c)).Shrink(0).Justify(ui.Center).Children(func() {
-		ui.Text(c, "GoRequest").Bold().FontSize(uikit.UIFontSize(c, 17)).TextColor(p.Text).SingleLine()
+		ui.Text(c, "GoTo").Bold().FontSize(uikit.UIFontSize(c, 17)).TextColor(p.Text).SingleLine()
 		windowDragBrand(c, left)
 	})
 }

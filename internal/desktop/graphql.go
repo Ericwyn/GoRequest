@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // graphql.go owns the per-tab GraphQL editor state and actions. A GraphQL tab
@@ -50,7 +50,7 @@ type gqlTabState struct {
 	schema        *core.GraphQLSchemaModel
 	schemaRef     core.GraphQLSchemaRef
 	schemaTried   bool
-	localSDLAbs   string // absolute path used when the file is outside .gorequest
+	localSDLAbs   string // absolute path used when the file is outside .goto
 	schemaErr     string
 	schemaNotice  string
 	schemaSearch  string

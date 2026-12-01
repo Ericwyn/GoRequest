@@ -6,7 +6,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 OUT="$ROOT/bin"
 VERSION=${VERSION:-}
 ARCH=${ARCH:-}
-MAINTAINER=${DEB_MAINTAINER:-GoRequest contributors <noreply@github.com>}
+MAINTAINER=${DEB_MAINTAINER:-GoTo contributors <noreply@github.com>}
 
 usage() {
   cat <<'HELP'
@@ -64,58 +64,67 @@ PYVERSION
 dpkg --validate-version "$DEB_VERSION" >/dev/null
 case "$MAINTAINER" in *"
 "*|*"$(printf '\r')"*) fail "DEB_MAINTAINER must be a single line" ;; esac
-[ -f "$ROOT/assets/brand/gorequest-512.png" ] || fail "missing app icon"
+[ -f "$ROOT/assets/brand/goto-512.png" ] || fail "missing app icon"
 [ -f "$ROOT/LICENSE" ] || fail "missing LICENSE"
+[ -f "$ROOT/NOTICE" ] || fail "missing NOTICE"
 
 mkdir -p -- "$OUT"
 OUT=$(CDPATH= cd -- "$OUT" && pwd)
 # Build in a private temporary directory. Failed builds never leave a plausible
 # final .deb behind, nor remove a previously successful package.
-TMP=$(mktemp -d "$OUT/.gorequest-deb.XXXXXX")
+TMP=$(mktemp -d "$OUT/.goto-deb.XXXXXX")
 trap 'rm -rf -- "$TMP"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 STAGE="$TMP/package"
 install -d "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
-  "$STAGE/usr/share/icons/hicolor/512x512/apps" "$STAGE/usr/share/doc/gorequest"
+  "$STAGE/usr/share/icons/hicolor/512x512/apps" "$STAGE/usr/share/doc/goto-desktop"
 
-printf 'Building GoRequest %s for linux/%s ...\n' "$VERSION" "$ARCH"
+SOURCE_REVISION=""
+# Only claim an exact public revision for a clean checkout. Local dirty builds
+# link to the project, never to an unrelated commit advertised as their source.
+if [ -z "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
+  SOURCE_REVISION=$(git -C "$ROOT" rev-parse --verify HEAD 2>/dev/null || true)
+fi
+printf 'Building GoTo %s for linux/%s ...\n' "$VERSION" "$ARCH"
 (cd "$ROOT" && GOOS=linux GOARCH="$ARCH" CGO_ENABLED=0 go build -trimpath \
-  -ldflags "-s -w -X gorequest/internal/desktop.buildVersion=$VERSION" \
-  -o "$STAGE/usr/bin/gorequest-desktop" ./cmd/gorequest-desktop)
-chmod 755 "$STAGE/usr/bin/gorequest-desktop"
-install -m 644 "$ROOT/assets/brand/gorequest-512.png" "$STAGE/usr/share/icons/hicolor/512x512/apps/gorequest.png"
-install -m 644 "$ROOT/LICENSE" "$STAGE/usr/share/doc/gorequest/copyright"
-cat > "$STAGE/usr/share/applications/gorequest.desktop" <<'DESKTOP'
+  -ldflags "-s -w -X github.com/Ericwyn/goto/internal/desktop.buildVersion=$VERSION -X github.com/Ericwyn/goto/internal/desktop.buildSourceRevision=$SOURCE_REVISION" \
+  -o "$STAGE/usr/bin/goto-desktop" ./cmd/goto-desktop)
+chmod 755 "$STAGE/usr/bin/goto-desktop"
+install -m 644 "$ROOT/assets/brand/goto-512.png" "$STAGE/usr/share/icons/hicolor/512x512/apps/goto.png"
+install -m 644 "$ROOT/LICENSE" "$STAGE/usr/share/doc/goto-desktop/LICENSE"
+install -m 644 "$ROOT/NOTICE" "$STAGE/usr/share/doc/goto-desktop/NOTICE"
+cat "$ROOT/NOTICE" "$ROOT/LICENSE" > "$STAGE/usr/share/doc/goto-desktop/copyright"
+cat > "$STAGE/usr/share/applications/goto.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=GoRequest
+Name=GoTo
 GenericName=API Client
 Comment=Native HTTP API client
 Comment[zh_CN]=原生 HTTP 接口调试工具
-Exec=gorequest-desktop
-TryExec=gorequest-desktop
-Icon=gorequest
+Exec=goto-desktop
+TryExec=goto-desktop
+Icon=goto
 Terminal=false
 Categories=Development;
 Keywords=HTTP;API;REST;GraphQL;WebSocket;
 DESKTOP
 if command -v desktop-file-validate >/dev/null 2>&1; then
-  desktop-file-validate "$STAGE/usr/share/applications/gorequest.desktop"
+  desktop-file-validate "$STAGE/usr/share/applications/goto.desktop"
 fi
 cat > "$TMP/changelog" <<CHANGELOG
-gorequest ($DEB_VERSION) unstable; urgency=medium
+goto-desktop ($DEB_VERSION) unstable; urgency=medium
 
-  * Local build from the GoRequest source checkout.
+  * Local build from the GoTo source checkout.
 
  -- $MAINTAINER  Thu, 01 Jan 1970 00:00:00 +0000
 CHANGELOG
-gzip -n -9 -c "$TMP/changelog" > "$STAGE/usr/share/doc/gorequest/changelog.Debian.gz"
+gzip -n -9 -c "$TMP/changelog" > "$STAGE/usr/share/doc/goto-desktop/changelog.Debian.gz"
 SIZE=$(du -sk "$STAGE/usr" | awk '{print $1}')
 # MyGo loads these libraries dynamically, so ldd/dpkg-shlibdeps alone cannot
 # discover them. GTK's package pulls its GLib/GDK/ATK/Pixbuf dependencies in.
 cat > "$STAGE/DEBIAN/control" <<CONTROL
-Package: gorequest
+Package: goto-desktop
 Version: $DEB_VERSION
 Section: devel
 Priority: optional
@@ -124,14 +133,14 @@ Maintainer: $MAINTAINER
 Installed-Size: $SIZE
 Depends: libc6, libgtk-3-0 (>= 3.22) | libgtk-3-0t64, libpango-1.0-0, libpangocairo-1.0-0, libcairo2, libepoxy0, libsecret-1-0, ca-certificates
 Recommends: fonts-noto-cjk
-Homepage: https://github.com/Ericwyn/GoRequest
+Homepage: https://github.com/Ericwyn/goto
 Description: Native HTTP API client
  Debug HTTP APIs, manage environments and credentials, and edit requests
  in a native desktop interface built with Go and MyGo.
 CONTROL
-chmod 644 "$STAGE/DEBIAN/control" "$STAGE/usr/share/applications/gorequest.desktop" \
-  "$STAGE/usr/share/doc/gorequest/changelog.Debian.gz"
-PACKAGE="gorequest_${DEB_VERSION}_${ARCH}.deb"
+chmod 644 "$STAGE/DEBIAN/control" "$STAGE/usr/share/applications/goto.desktop" \
+  "$STAGE/usr/share/doc/goto-desktop/changelog.Debian.gz"
+PACKAGE="goto-desktop_${DEB_VERSION}_${ARCH}.deb"
 dpkg-deb --root-owner-group -Zxz --build "$STAGE" "$TMP/$PACKAGE"
 mv -- "$TMP/$PACKAGE" "$OUT/$PACKAGE"
 printf '\nBuilt: %s\nInstall: sudo apt install "%s"\n' "$OUT/$PACKAGE" "$OUT/$PACKAGE"

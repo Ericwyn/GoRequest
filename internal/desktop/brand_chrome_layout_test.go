@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/desktop/uikit"
 )
 
 // The bars are injected native API fixtures, not measurements of a live Mac.
@@ -30,7 +30,7 @@ func TestBrandChromeGeometry(t *testing.T) {
 						tt.SetScale(2)
 						tt.SetDark(dark)
 						tt.SetLocale("zh-CN")
-						r, ok := tt.Find("GoRequest")
+						r, ok := tt.Find("GoTo")
 						if !ok {
 							t.Fatal("missing wordmark")
 						}
@@ -57,7 +57,7 @@ func TestBrandChromeGeometry(t *testing.T) {
 							t.Fatalf("compact header moved downstream content: separator=%+v", line)
 						}
 						if width == 220 && band == 22 && zoom == 1 && !dark {
-							shaped := ui.ShapeText("GoRequest", ui.Font{Size: 17, Weight: 700}, r.W+1)
+							shaped := ui.ShapeText("GoTo", ui.Font{Size: 17, Weight: 700}, r.W+1)
 							t.Logf("text=%+v separatorY=%g safeBand=%g gaps=%g/%g shapedLines=%+v", r, line.Y, safe, above, below, shaped.Lines())
 						}
 					})
@@ -83,7 +83,7 @@ func TestBrandChromeSidebarControls(t *testing.T) {
 				a.filterFocus = true
 				tt := ui.NewTester(func(c *ui.Context) { a.nav(c, c.Theme()) }, int(width), 640)
 				tt.SetTitleBar(ui.TitleBar{Height: 22, Left: 70})
-				brand, _ := tt.Find("GoRequest")
+				brand, _ := tt.Find("GoTo")
 				requests, ok := tt.Find(a.msg().RequestsGroup)
 				if !ok || requests.Y <= brand.Y+brand.H {
 					t.Fatalf("Requests obscured: brand=%+v requests=%+v found=%v", brand, requests, ok)

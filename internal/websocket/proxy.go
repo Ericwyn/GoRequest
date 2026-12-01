@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // resolvedWSProxy is the machine-local resolution of core.ProxyConfig for one

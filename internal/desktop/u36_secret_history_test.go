@@ -13,9 +13,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/localstate"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/localstate"
 )
 
 func TestConfigFullCapturePersistsAndDefaultsOff(t *testing.T) {

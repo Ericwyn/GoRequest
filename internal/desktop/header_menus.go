@@ -3,7 +3,7 @@ package desktop
 import (
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // headerMenuButton draws the workspace header's menu trigger. It is the

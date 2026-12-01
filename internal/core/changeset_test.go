@@ -86,7 +86,7 @@ func TestChangeSetPreviewApplyAndRollbackOnFailure(t *testing.T) {
 
 func TestStoreDanglingAndEscapingSymlinkAndConflictMarkers(t *testing.T) {
 	outer := t.TempDir()
-	root := filepath.Join(outer, ".gorequest")
+	root := filepath.Join(outer, ".goto")
 	if err := os.MkdirAll(filepath.Join(root, "collections"), 0o755); err != nil {
 		t.Fatal(err)
 	}

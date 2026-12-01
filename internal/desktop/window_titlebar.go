@@ -3,7 +3,7 @@ package desktop
 import (
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // Keep this optional so lifecycle fakes need only implement window. Close must

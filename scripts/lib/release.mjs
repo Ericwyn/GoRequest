@@ -11,9 +11,9 @@ export function assetNames(version, target) {
   version = versionOf(version);
   if (!targets.includes(target)) throw new Error(`Unsupported target: ${target}`);
   const [os, arch] = target.split('/');
-  if (os === 'darwin') return [`gorequest-${version}-${arch}.dmg`, `gorequest-${version}-darwin-${arch}.tar.gz`];
-  if (os === 'windows') return [`gorequest-setup-${version}-${arch}.exe`, `gorequest-${version}-windows-${arch}.zip`];
-  return [`gorequest-${version}-linux-${arch}.tar.gz`, `gorequest_${version.replace(/^([^+]*?)-/, '$1~')}_${arch}.deb`];
+  if (os === 'darwin') return [`goto-${version}-${arch}.dmg`, `goto-${version}-darwin-${arch}.tar.gz`];
+  if (os === 'windows') return [`goto-setup-${version}-${arch}.exe`, `goto-${version}-windows-${arch}.zip`];
+  return [`goto-${version}-linux-${arch}.tar.gz`, `goto-desktop_${version.replace(/^([^+]*?)-/, '$1~')}_${arch}.deb`];
 }
 export function checksums(dir, names) {
   return [...names].sort().map(name => `${createHash('sha256').update(readFileSync(new URL(name, dir))).digest('hex')}  ${name}\n`).join('');

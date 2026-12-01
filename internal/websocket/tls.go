@@ -8,10 +8,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // maxCertFileBytes mirrors core.MaxCertFileBytes (4 MiB) for material loaded
@@ -33,7 +32,7 @@ func validateTLSOptions(o *Options) error {
 			return configErrorf("mTLS client private key: %v", err)
 		}
 		// Private keys are machine-local ONLY (B04 boundary): repository paths
-		// inside .gorequest/ are rejected at validation, not mid-dial.
+		// inside .goto/ are rejected at validation, not mid-dial.
 		if ref.Kind != core.FileRefLocal {
 			return configErrorf("mTLS client private key %q must use a machine-local slot (local:<slot>); private keys cannot live in shared project files", o.TLS.ClientKeyRef)
 		}
@@ -51,7 +50,7 @@ func validateTLSOptions(o *Options) error {
 
 // buildTLSConfig materializes the *tls.Config for the dial. It replicates
 // core.buildStdTLSConfig semantics with core's exported building blocks:
-// system pool + custom CA (machine-local slot or .gorequest-confined file,
+// system pool + custom CA (machine-local slot or .goto-confined file,
 // bounded by maxCertFileBytes), mTLS pairs with machine-local private keys,
 // SNI override and a TLS 1.2 floor. Private-key PEM registers into the
 // Redactor so it can never leak into facts or error text.
@@ -133,9 +132,9 @@ func buildTLSConfig(ctx context.Context, o *Options, red *core.Redactor) (*tls.C
 }
 
 // readCertRef loads bounded PEM material from a "local:<slot>" binding or a
-// .gorequest-confined project path, reusing core.ParseFileRef,
+// .goto-confined project path, reusing core.ParseFileRef,
 // core.LocalFileProvider and core.DirFileOpener for identical confinement
-// rules (no path escapes, no symlinks out of .gorequest/, regular files only).
+// rules (no path escapes, no symlinks out of .goto/, regular files only).
 func readCertRef(ctx context.Context, o *Options, raw string, requireLocal bool, label string) ([]byte, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -168,7 +167,11 @@ func readCertRef(ctx context.Context, o *Options, raw string, requireLocal bool,
 			if strings.TrimSpace(o.ProjectRoot) == "" {
 				return nil, configErrorf("%s %q requires a project root", label, raw)
 			}
-			opener = core.NewDirFileOpener(filepath.Join(o.ProjectRoot, ".gorequest"))
+			dir, err := core.LocateProjectDir(o.ProjectRoot)
+			if err != nil {
+				return nil, err
+			}
+			opener = core.NewDirFileOpener(dir)
 		}
 		opened, err := opener.OpenProjectFile(ctx, ref.Path)
 		if err != nil {

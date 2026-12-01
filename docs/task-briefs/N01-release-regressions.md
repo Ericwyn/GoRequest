@@ -1,6 +1,6 @@
 # N01：清除四项既有测试失败并固定真实契约
 
-负责人：CC-N01。分支 `cc/N01-release-regressions`；worktree `/private/tmp/gorequest-next5-20261109/regressions`。
+负责人：CC-N01。分支 `cc/N01-release-regressions`；worktree `/private/tmp/goto-next5-20261109/regressions`。
 
 先读共同约束 `next5-common-20261109.md`、`docs/acceptance.md`、`runner-core-contracts.md`、`identity-evidence.md`、`mock-evidence.md`。这是正式发布门禁修复，不是批量修改期望值。
 

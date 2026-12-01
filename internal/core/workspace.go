@@ -11,9 +11,9 @@ import (
 )
 
 // ErrProjectExists reports that the chosen folder already contains a
-// .gorequest project. Callers can offer to open it instead of creating a new
+// .goto project. Callers can offer to open it instead of creating a new
 // project over it.
-var ErrProjectExists = errors.New("a GoRequest project already exists in this folder")
+var ErrProjectExists = errors.New("a GoTo project already exists in this folder")
 
 // This file owns the B02 workspace primitives that are pure data and filesystem
 // work, so the desktop layer only renders and dispatches:
@@ -28,7 +28,7 @@ var ErrProjectExists = errors.New("a GoRequest project already exists in this fo
 // GlobalWorkspaceDirEnv overrides the global workspace location. Tests (and a
 // user who wants the scratch area on another disk) set it; the product default
 // is the per-user application-data directory.
-const GlobalWorkspaceDirEnv = "GOREQUEST_GLOBAL_DIR"
+const GlobalWorkspaceDirEnv = "GOTO_GLOBAL_DIR"
 
 // globalWorkspaceName is the display name of a freshly scaffolded personal
 // workspace. It is user data, not an interface label, so it stays stable.
@@ -38,7 +38,11 @@ const globalWorkspaceName = "Global Workspace"
 // always outside any opened project, so scratch requests and personal
 // collections never land in a Git-tracked tree.
 func GlobalWorkspaceDir() (string, error) {
-	if v := strings.TrimSpace(os.Getenv(GlobalWorkspaceDirEnv)); v != "" {
+	v := strings.TrimSpace(os.Getenv(GlobalWorkspaceDirEnv))
+	if v == "" {
+		v = strings.TrimSpace(os.Getenv("GOREQUEST_GLOBAL_DIR"))
+	}
+	if v != "" {
 		abs, err := filepath.Abs(v)
 		if err != nil {
 			return "", fmt.Errorf("global workspace path: %w", err)
@@ -49,7 +53,7 @@ func GlobalWorkspaceDir() (string, error) {
 	if err != nil || strings.TrimSpace(base) == "" {
 		return "", fmt.Errorf("global workspace: the platform has no application-data directory")
 	}
-	return filepath.Join(base, "GoRequest", "workspace"), nil
+	return filepath.Join(UserDataDirectory(base), "workspace"), nil
 }
 
 // EnsureGlobalWorkspace opens the global workspace, creating its minimal
@@ -67,10 +71,11 @@ func EnsureGlobalWorkspace(dir string) (*Project, error) {
 	if err := os.MkdirAll(abs, 0o755); err != nil {
 		return nil, fmt.Errorf("creating global workspace: %w", err)
 	}
-	if _, err := os.Stat(filepath.Join(abs, ".gorequest", "project.yaml")); err == nil {
+	if _, err := LocateProjectDir(abs); err == nil {
 		return OpenProject(abs)
-	} else if !os.IsNotExist(err) {
-		return nil, fmt.Errorf("global workspace: %w", err)
+	}
+	if HasProject(abs) {
+		return OpenProject(abs) // Report an incomplete store; never overwrite it.
 	}
 	return NewProject(abs, globalWorkspaceName)
 }
@@ -108,10 +113,10 @@ func ProjectDirFor(parent, name string) (string, error) {
 }
 
 // CreateProjectAt creates a new project directory under parent and scaffolds
-// .gorequest inside it, then returns the project root.
+// .goto inside it, then returns the project root.
 //
 // The target directory is <parent>/<slug(name)>. It must be absent or empty, and
-// an existing .gorequest is never overwritten, so pointing the wizard at a
+// an existing .goto is never overwritten, so pointing the wizard at a
 // folder with unrelated work cannot damage it. A failure cleans up the new
 // directory only when this call created it.
 func CreateProjectAt(parent, name string) (string, error) {
@@ -128,7 +133,7 @@ func CreateProjectAt(parent, name string) (string, error) {
 		return "", configErrorf("project location %q is not a folder", parent)
 	}
 	if HasProject(target) {
-		return "", fmt.Errorf("%w: %s", ErrProjectExists, filepath.Join(target, ".gorequest"))
+		return "", fmt.Errorf("%w: %s", ErrProjectExists, filepath.Join(target, ".goto"))
 	}
 
 	created := false
@@ -158,17 +163,17 @@ func CreateProjectAt(parent, name string) (string, error) {
 			_ = os.RemoveAll(target)
 		} else {
 			// The folder was empty before this call, so the only content this
-			// call could have added is .gorequest/.
-			_ = os.RemoveAll(filepath.Join(target, ".gorequest"))
+			// call could have added is .goto/.
+			_ = os.RemoveAll(filepath.Join(target, ".goto"))
 		}
 		return "", err
 	}
 	return p.DirParent(), nil
 }
 
-// HasProject reports whether dir already contains a .gorequest entry. It
+// HasProject reports whether dir already contains a .goto entry. It
 // checks the entry itself, not only a valid project.yaml, because any existing
-// .gorequest must be treated as owned by the user and never overwritten.
+// .goto must be treated as owned by the user and never overwritten.
 func HasProject(dir string) bool {
 	dir = strings.TrimSpace(dir)
 	if dir == "" {
@@ -178,21 +183,25 @@ func HasProject(dir string) bool {
 	if err != nil {
 		return false
 	}
-	if filepath.Base(abs) == ".gorequest" {
+	if IsProjectDirectoryName(filepath.Base(abs)) {
 		_, err := os.Lstat(abs)
 		return err == nil
 	}
-	_, err = os.Lstat(filepath.Join(abs, ".gorequest"))
-	return err == nil
+	for _, name := range []string{ProjectDirectory, ".gorequest"} {
+		if _, err = os.Lstat(filepath.Join(abs, name)); !os.IsNotExist(err) {
+			return true
+		}
+	}
+	return false
 }
 
-// CreateProjectInPlace scaffolds .gorequest directly inside dir, which is the
+// CreateProjectInPlace scaffolds .goto directly inside dir, which is the
 // root of existing code (and may contain a .git). The project name is the
 // folder's base name; no extra project subfolder is created.
 //
-// It never runs git init, never writes outside .gorequest and never modifies
-// existing files. An existing .gorequest is refused with ErrProjectExists. A
-// failure removes only the .gorequest directory this call created.
+// It never runs git init, never writes outside .goto and never modifies
+// existing files. An existing .goto is refused with ErrProjectExists. A
+// failure removes only the .goto directory this call created.
 func CreateProjectInPlace(dir string) (string, error) {
 	return createProjectInPlace(dir, NewProject)
 }
@@ -213,13 +222,16 @@ func createProjectInPlace(dir string, scaffold func(string, string) (*Project, e
 	if !st.IsDir() {
 		return "", configErrorf("project location %q is not a folder", dir)
 	}
-	gq := filepath.Join(abs, ".gorequest")
+	gq := filepath.Join(abs, ".goto")
+	if HasProject(abs) {
+		return "", fmt.Errorf("%w: %s", ErrProjectExists, abs)
+	}
 	if _, err := os.Lstat(gq); err == nil {
 		return "", fmt.Errorf("%w: %s", ErrProjectExists, gq)
 	} else if !os.IsNotExist(err) {
 		return "", fmt.Errorf("checking %s: %w", gq, err)
 	}
-	// Claim .gorequest atomically. If another process created it in the
+	// Claim .goto atomically. If another process created it in the
 	// meantime, os.Mkdir fails and nothing of ours is written.
 	if err := os.Mkdir(gq, 0o755); err != nil {
 		if os.IsExist(err) {
@@ -229,11 +241,11 @@ func createProjectInPlace(dir string, scaffold func(string, string) (*Project, e
 	}
 	name := filepath.Base(abs)
 	if name == "" || name == "." || name == string(filepath.Separator) {
-		name = "GoRequest"
+		name = "GoTo"
 	}
 	p, err := scaffold(abs, name)
 	if err != nil {
-		// .gorequest did not exist before this call, so removing it restores
+		// .goto did not exist before this call, so removing it restores
 		// the folder exactly as it was; existing code and .git are untouched.
 		_ = os.RemoveAll(gq)
 		return "", err
@@ -276,7 +288,7 @@ func projectFolderName(name string) (string, error) {
 	return folder, nil
 }
 
-// DirParent returns the directory that contains .gorequest/, i.e. the project
+// DirParent returns the directory that contains .goto/, i.e. the project
 // root the user opened.
 func (p *Project) DirParent() string {
 	if p == nil || p.Dir == "" {

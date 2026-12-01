@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestNetworkStorePersistenceAndProjectIsolation(t *testing.T) {

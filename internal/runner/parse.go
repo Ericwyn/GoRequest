@@ -9,11 +9,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // LoadSuite reads and strictly decodes a suite file relative to the
-// .gorequest/ directory. Unknown fields, duplicate keys, extra YAML documents
+// .goto/ directory. Unknown fields, duplicate keys, extra YAML documents
 // and oversized files are rejected.
 func LoadSuite(project *core.Project, rel string) (*Suite, error) {
 	if project == nil || project.Store == nil {

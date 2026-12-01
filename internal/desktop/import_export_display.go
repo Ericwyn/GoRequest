@@ -15,7 +15,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // interopIsZH reports whether interop surfaces should render Chinese.
@@ -363,7 +363,7 @@ var interopLossZH = map[string][]lossTranslation{
 		{text: "Cookie 值已脱敏为 Secret 引用；原始 Cookie 不会写入共享项目文件"},
 	},
 	"curl-compressed-note": {
-		{text: "--compressed 已确认；GoRequest 传输层会自动协商压缩"},
+		{text: "--compressed 已确认；GoTo 传输层会自动协商压缩"},
 	},
 	"curl-flag-unsupported": {
 		{re: regexp.MustCompile(`(?:curl option|unsupported curl option) (\S+)`), text: "curl 选项 %s 未导入（传输/TLS/输出等选项属于运行时设置）"},
@@ -377,8 +377,8 @@ var interopLossZH = map[string][]lossTranslation{
 	},
 	"curl-shell-construct-blocked": {
 		{when: "unquoted shell operator", re: regexp.MustCompile(`operator "([^"]*)"`), text: "未加引号的 shell 操作符 %q 已被阻止；导入仅接受单条 curl 命令，不允许管道、重定向或链式命令"},
-		{when: "double quotes", text: "双引号内的 shell 命令替换（$(...) 或反引号）已被阻止；GoRequest 绝不执行 shell 子命令"},
-		{text: "shell 命令替换（$(...) 或反引号）已被阻止；GoRequest 绝不调用 shell"},
+		{when: "double quotes", text: "双引号内的 shell 命令替换（$(...) 或反引号）已被阻止；GoTo 绝不执行 shell 子命令"},
+		{text: "shell 命令替换（$(...) 或反引号）已被阻止；GoTo 绝不调用 shell"},
 	},
 	"curl-url-default-scheme": {
 		{re: regexp.MustCompile(`URL "([^"]*)" had no scheme`), text: "URL %q 缺少协议，已默认使用 http://"},
@@ -395,10 +395,10 @@ var interopLossZH = map[string][]lossTranslation{
 		{re: regexp.MustCompile(`file reference "([^"]*)" converted to logical slot (\S+)`), text: "Postman 文件引用 %q 已转换为逻辑槽位 %s（未导入主机路径）"},
 	},
 	"postman-protocol-profile-ignored": {
-		{text: "protocolProfileBehavior 未映射到 GoRequest YAML"},
+		{text: "protocolProfileBehavior 未映射到 GoTo YAML"},
 	},
 	"postman-saved-response-ignored": {
-		{re: regexp.MustCompile(`^(\d+) saved response`), text: "%s 个已保存的响应示例已省略；GoRequest 只存储请求定义"},
+		{re: regexp.MustCompile(`^(\d+) saved response`), text: "%s 个已保存的响应示例已省略；GoTo 只存储请求定义"},
 	},
 	"postman-env-disabled-var-omitted": {
 		{re: regexp.MustCompile(`variable "([^"]*)" omitted`), text: "已省略禁用的环境变量 %q"},
@@ -481,7 +481,7 @@ var interopLossZH = map[string][]lossTranslation{
 		{re: regexp.MustCompile(`^(.+?) specification detected \((.*?)\)\.`), text: "检测到 %s 规范（%s）。OpenAPI 3.x / Swagger 2.0 契约的完整导入、导出与同步属于 A03 任务；B08 基础互操作不提供 OpenAPI 转换。"},
 	},
 	"swagger-2.0-migrated-to-openapi-3.1": {
-		{text: "Swagger 2.0 规范已迁移为 GoRequest HTTP 请求、OpenAPI 3.1 操作契约与 JSON Schema Draft 2020-12"},
+		{text: "Swagger 2.0 规范已迁移为 GoTo HTTP 请求、OpenAPI 3.1 操作契约与 JSON Schema Draft 2020-12"},
 	},
 	"openapi-3.0-normalized-to-3.1": {
 		{re: regexp.MustCompile(`OpenAPI (\S+) schemas normalized`), text: "OpenAPI %s 的 Schema 已规范化为 OpenAPI 3.1 / JSON Schema Draft 2020-12（nullable 转换为类型联合）"},

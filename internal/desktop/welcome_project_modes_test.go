@@ -7,7 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // projectModeTestWindow opens the welcome window and its new-project sheet in
@@ -38,7 +38,7 @@ func TestWelcomeNewProjectShowsTwoPathModes(t *testing.T) {
 
 	for _, want := range []string{
 		"Project type", "Independent project", "Alongside existing code",
-		"Final location", "<parent>/<name>/.gorequest",
+		"Final location", "<parent>/<name>/.goto",
 	} {
 		if !tt.HasText(want) {
 			t.Fatalf("sheet missing %q; texts=%v", want, tt.Texts())
@@ -59,7 +59,7 @@ func TestWelcomeNewProjectShowsTwoPathModes(t *testing.T) {
 	if m.welcome.newProjMode != newProjectExisting {
 		t.Fatalf("mode = %v, want existing", m.welcome.newProjMode)
 	}
-	if !tt.HasText("Code folder") || !tt.HasText("<code folder>/.gorequest") {
+	if !tt.HasText("Code folder") || !tt.HasText("<code folder>/.goto") {
 		t.Fatalf("coexistence fields missing; texts=%v", tt.Texts())
 	}
 	if tt.HasText("Name") {
@@ -75,7 +75,7 @@ func TestWelcomeCreatesIndependentProjectWithChineseName(t *testing.T) {
 	m.welcome.newProjName = "订单 API"
 	m.welcome.newProjParent = parent
 	tt.Frame()
-	wantPath := filepath.Join(parent, "订单 API", ".gorequest")
+	wantPath := filepath.Join(parent, "订单 API", ".goto")
 	if !tt.HasText(wantPath) {
 		t.Fatalf("final path preview missing %q; texts=%v", wantPath, tt.Texts())
 	}
@@ -88,7 +88,7 @@ func TestWelcomeCreatesIndependentProjectWithChineseName(t *testing.T) {
 		t.Fatalf("sheet stayed open after create: %s", m.welcome.newProjErr)
 	}
 	root := filepath.Join(parent, "订单 API")
-	if _, err := os.Stat(filepath.Join(root, ".gorequest", "project.yaml")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, ".goto", "project.yaml")); err != nil {
 		t.Fatalf("project not created: %v", err)
 	}
 	if m.findWorkspace(resolvedPath(t, root)) == nil {
@@ -117,10 +117,10 @@ func TestWelcomeCreatesProjectAlongsideExistingCode(t *testing.T) {
 	}
 	m.welcome.newProjDir = dir
 	tt.Frame()
-	if !tt.HasText(filepath.Join(dir, ".gorequest")) {
+	if !tt.HasText(filepath.Join(dir, ".goto")) {
 		t.Fatalf("final path preview missing; texts=%v", tt.Texts())
 	}
-	if tt.HasText(filepath.Join(dir, filepath.Base(dir), ".gorequest")) {
+	if tt.HasText(filepath.Join(dir, filepath.Base(dir), ".goto")) {
 		t.Fatal("preview must not nest a project-name folder")
 	}
 
@@ -131,8 +131,8 @@ func TestWelcomeCreatesProjectAlongsideExistingCode(t *testing.T) {
 	if m.welcome.newProjOpen {
 		t.Fatalf("sheet stayed open: %s", m.welcome.newProjErr)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".gorequest", "project.yaml")); err != nil {
-		t.Fatalf(".gorequest not created in the code root: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".goto", "project.yaml")); err != nil {
+		t.Fatalf(".goto not created in the code root: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, filepath.Base(dir))); !os.IsNotExist(err) {
 		t.Fatalf("a nested project folder was created: %v", err)
@@ -156,7 +156,7 @@ func TestWelcomeRefusesExistingProjectAndOffersOpen(t *testing.T) {
 	if _, err := core.CreateProjectInPlace(dir); err != nil {
 		t.Fatal(err)
 	}
-	projectFile := filepath.Join(dir, ".gorequest", "project.yaml")
+	projectFile := filepath.Join(dir, ".goto", "project.yaml")
 	before, err := os.ReadFile(projectFile)
 	if err != nil {
 		t.Fatal(err)
@@ -177,7 +177,7 @@ func TestWelcomeRefusesExistingProjectAndOffersOpen(t *testing.T) {
 	if m.welcome.newProjOpenPath != dir {
 		t.Fatalf("open path = %q, want %q (err=%q)", m.welcome.newProjOpenPath, dir, m.welcome.newProjErr)
 	}
-	if !tt.HasText("already has .gorequest") || !tt.HasText("Open It") {
+	if !tt.HasText("already has .goto") || !tt.HasText("Open It") {
 		t.Fatalf("refusal hint missing; texts=%v", tt.Texts())
 	}
 	after, err := os.ReadFile(projectFile)

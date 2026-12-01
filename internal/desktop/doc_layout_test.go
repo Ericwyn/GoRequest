@@ -9,14 +9,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/docedit"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/docedit"
 )
 
 func TestM03ReadmeFocusLayout(t *testing.T) {
 	observed := observeDocStates(t)
 	a, ps := openTestProject(t, "M03 Layout")
-	data, err := os.ReadFile("../../examples/sample-project/.gorequest/docs/README.md")
+	data, err := os.ReadFile("../../examples/sample-project/.goto/docs/README.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,7 @@ func m03Snapshot(w *docRichInput, b ui.Rect) m03Layout {
 }
 func m03Readme(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("../../examples/sample-project/.gorequest/docs/README.md")
+	data, err := os.ReadFile("../../examples/sample-project/.goto/docs/README.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,7 +72,7 @@ func m03Readme(t *testing.T) string {
 	return string(data)[start:end]
 }
 func TestM03FocusFramesAndScreenshots(t *testing.T) {
-	dir, err := os.MkdirTemp("", "gorequest-M03-visuals-")
+	dir, err := os.MkdirTemp("", "goto-M03-visuals-")
 	if err != nil {
 		t.Fatal(err)
 	}

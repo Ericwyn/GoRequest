@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // All tests in this package are authored but NOT executed in phase 1; they
@@ -94,7 +94,7 @@ func TestBuildCardMarkdownLayout(t *testing.T) {
 	if !strings.Contains(md, "**响应**") || !strings.Contains(md, "| 200 |") {
 		t.Fatalf("responses table missing:\n%s", md)
 	}
-	if !strings.Contains(md, "[在 GoRequest 中打开请求 users.me](gorequest://request/users.me)") {
+	if !strings.Contains(md, "[在 GoTo 中打开请求 users.me](goto://request/users.me)") {
 		t.Fatalf("open-request link missing:\n%s", md)
 	}
 	if strings.Contains(md, "8q6v2x0z4k9d7f3n1m5y") {

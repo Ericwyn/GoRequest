@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 func TestAppearanceOptionsPersistAndNormalize(t *testing.T) {
@@ -108,7 +108,7 @@ func TestInterfaceZoomSharedWithoutLosingEdits(t *testing.T) {
 			t.Fatal("zoom lost unsaved edits")
 		}
 		tt := ui.NewTester(a.View, 1200, 820)
-		r, ok := tt.Find("GoRequest")
+		r, ok := tt.Find("GoTo")
 		if !ok || r.X < 17 { // 14 logical DIPs × 1.5; macOS uses 12.
 			t.Fatalf("workspace did not apply zoom: %+v", r)
 		}
@@ -146,7 +146,7 @@ func TestSeparateTitleBarLayoutAndActions(t *testing.T) {
 				tt := ui.NewTester(func(c *ui.Context) {
 					c.SetZoom(scale)
 					ui.Column(c).Fill().Children(func() {
-						renderWindowTitleBar(c, w, "GoRequest — 标题栏", m)
+						renderWindowTitleBar(c, w, "GoTo — 标题栏", m)
 						ui.Text(c, "workbench")
 					})
 				}, 1024, 640)

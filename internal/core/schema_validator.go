@@ -140,7 +140,7 @@ func (DefaultSchemaValidator) ValidateInstance(schemaBytes []byte, instanceBytes
 	return ValidateJSONSchemaBytes(schemaBytes, instanceBytes, opts)
 }
 
-// ValidateProjectSchemaFile loads schemaRelPath from p.Store (confined to .gorequest/)
+// ValidateProjectSchemaFile loads schemaRelPath from p.Store (confined to .goto/)
 // and validates instanceBytes against it.
 func (DefaultSchemaValidator) ValidateProjectSchemaFile(p *Project, schemaRelPath string, instanceBytes []byte, opts SchemaValidationOptions) (*SchemaValidationResult, error) {
 	if p == nil || p.Store == nil {

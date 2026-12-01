@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // maxPendingSSEBytes bounds events buffered between two UI frames. When a

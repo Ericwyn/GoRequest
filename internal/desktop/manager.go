@@ -7,9 +7,9 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/brand"
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/brand"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // startKind is what startup resolves to: reopen a project window, or show the
@@ -38,7 +38,7 @@ type startPlan struct {
 //  2. the recorded last active project, if "restore last project" is enabled;
 //  3. the welcome/project chooser.
 //
-// It never probes the working directory implicitly, so a .gorequest folder in
+// It never probes the working directory implicitly, so a .goto folder in
 // the current directory cannot override the user's last project. Validity of
 // the chosen path is checked when it is opened, which falls back to the
 // chooser on failure.
@@ -237,7 +237,7 @@ func (m *Manager) openProject(path string) error {
 	winW, winH := m.cfg.windowSize()
 	app := &App{mgr: m, ps: ps, navWidth: m.cfg.navWidth(), separateTitleBar: m.cfg.separateTitleBar()}
 	app.win = m.newWindow(windowSpec{
-		Title:            "GoRequest — " + ps.name(),
+		Title:            "GoTo — " + ps.name(),
 		Width:            winW,
 		Height:           winH,
 		MinWidth:         1024,
@@ -354,7 +354,7 @@ func (m *Manager) showWelcome(status string) {
 	w := &welcomeState{mgr: m, status: status, separateTitleBar: m.cfg.separateTitleBar()}
 	m.welcome = w
 	w.win = m.newWindow(windowSpec{
-		Title:            "GoRequest",
+		Title:            "GoTo",
 		Width:            720,
 		Height:           640,
 		MinWidth:         560,

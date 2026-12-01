@@ -8,8 +8,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/docgen"
 )
 
 // This file continues documentation.go with link navigation, caret helpers
@@ -22,10 +22,10 @@ func (a *App) handleDocLink(c *ui.Context, root ui.Element, tab *Tab, st *docVie
 	if ps == nil || ps.project == nil {
 		return
 	}
-	// C03: request references carry their own target behavior; a gorequest
+	// C03: request references carry their own target behavior; a goto
 	// destination resolves in the derived-docs layer, never as a filesystem
 	// path. Unhandled document failures fall back to the B09 paths below.
-	if strings.HasPrefix(dest, "gorequest://") {
+	if strings.HasPrefix(dest, "goto://") || strings.HasPrefix(dest, "gorequest://") {
 		if a.docgenOpenRequestLink(tab, dest) {
 			return
 		}

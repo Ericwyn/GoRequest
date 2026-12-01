@@ -3,7 +3,7 @@ package desktop
 import (
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // newRequestIcon is the workspace header's single new-entry glyph. The header

@@ -30,8 +30,8 @@ func TestCreateProjectInPlaceKeepsCodeAndGit(t *testing.T) {
 	if root != dir {
 		t.Fatalf("root = %q, want the chosen folder %q", root, dir)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".gorequest", "project.yaml")); err != nil {
-		t.Fatalf(".gorequest not created directly in the code root: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".goto", "project.yaml")); err != nil {
+		t.Fatalf(".goto not created directly in the code root: %v", err)
 	}
 	// No extra project-name folder is nested inside the code root.
 	if _, err := os.Stat(filepath.Join(dir, filepath.Base(dir))); !os.IsNotExist(err) {
@@ -70,7 +70,7 @@ func TestCreateProjectInPlaceRefusesExistingProject(t *testing.T) {
 	if _, err := CreateProjectInPlace(dir); err != nil {
 		t.Fatal(err)
 	}
-	projectFile := filepath.Join(dir, ".gorequest", "project.yaml")
+	projectFile := filepath.Join(dir, ".goto", "project.yaml")
 	before, err := os.ReadFile(projectFile)
 	if err != nil {
 		t.Fatal(err)
@@ -86,14 +86,14 @@ func TestCreateProjectInPlaceRefusesExistingProject(t *testing.T) {
 		t.Fatal("refused create rewrote the existing project")
 	}
 
-	// Any .gorequest entry is owned by the user, even when it is not a valid
+	// Any .goto entry is owned by the user, even when it is not a valid
 	// project directory.
 	other := t.TempDir()
-	if err := os.WriteFile(filepath.Join(other, ".gorequest"), []byte("owned"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(other, ".goto"), []byte("owned"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := CreateProjectInPlace(other); !errors.Is(err, ErrProjectExists) {
-		t.Fatalf("bare .gorequest error = %v, want ErrProjectExists", err)
+		t.Fatalf("bare .goto error = %v, want ErrProjectExists", err)
 	}
 }
 
@@ -126,8 +126,8 @@ func TestCreateProjectInPlaceRollsBackOnlyItsOwnFolder(t *testing.T) {
 	if !errors.Is(err, sentinel) {
 		t.Fatalf("error = %v, want the scaffold error", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".gorequest")); !os.IsNotExist(err) {
-		t.Fatalf("a failed create left .gorequest behind: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".goto")); !os.IsNotExist(err) {
+		t.Fatalf("a failed create left .goto behind: %v", err)
 	}
 	if got, err := os.ReadFile(keep); err != nil || string(got) != "keep" {
 		t.Fatalf("rollback touched existing content: %q (%v)", got, err)
@@ -168,7 +168,7 @@ func TestCreateProjectAtReportsExistingProject(t *testing.T) {
 	if _, err := CreateProjectAt(parent, "Demo"); !errors.Is(err, ErrProjectExists) {
 		t.Fatalf("error = %v, want ErrProjectExists", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, ".gorequest", "project.yaml")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, ".goto", "project.yaml")); err != nil {
 		t.Fatal(err)
 	}
 	if !HasProject(root) {
@@ -184,7 +184,7 @@ func TestHasProjectAcceptsTheGorequestDirItself(t *testing.T) {
 	if _, err := CreateProjectInPlace(dir); err != nil {
 		t.Fatal(err)
 	}
-	if !HasProject(filepath.Join(dir, ".gorequest")) {
-		t.Fatal(".gorequest itself should report a project")
+	if !HasProject(filepath.Join(dir, ".goto")) {
+		t.Fatal(".goto itself should report a project")
 	}
 }

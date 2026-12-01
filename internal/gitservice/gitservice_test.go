@@ -93,7 +93,7 @@ func TestDiscoverNonRepositoryAndRepository(t *testing.T) {
 	writeFile(t, root, "a.txt", "a\n")
 	commitAll(t, root, "init")
 	sub := filepath.Join(root, "nested", "project")
-	if err := os.MkdirAll(filepath.Join(sub, ".gorequest"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(sub, ".goto"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	repo, err := s.Discover(ctx, sub)

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Status is the final state of a run, row or step.

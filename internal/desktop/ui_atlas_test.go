@@ -9,8 +9,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // Repeatable isolated MyGo headless atlas; set ATLAS_OUT to export.
@@ -66,8 +66,8 @@ func TestUIAuditAtlas(t *testing.T) {
 			tab.Section = 3
 			bs := ensureBodyState(tab, a)
 			bs.modeIdx = uiBodyModeIndex(kind)
-			bs.inlineXML = "<user>\n  <name>GoRequest</name>\n</user>"
-			bs.inlineText = "Hello GoRequest"
+			bs.inlineXML = "<user>\n  <name>GoTo</name>\n</user>"
+			bs.inlineText = "Hello GoTo"
 			bs.markMutated(tab)
 			shot("03-components", "body-"+kind, a.View, 1440, 1000)
 		}
@@ -96,7 +96,7 @@ func TestUIAuditAtlas(t *testing.T) {
 			shot("01-pages", name, a.View, 1440, 1000)
 		}
 		a = fresh()
-		openDocForTest(t, a.ps, "docs/atlas-guide.md", "# GoRequest 使用指南\n\n离线渲染使用真实的 MyGo GUI 组件。\n\n## 发起请求\n\n- 选择请求方法\n- 输入 URL 与请求参数\n- 点击发送查看响应\n\n```json\n{\"name\": \"GoRequest\", \"ok\": true}\n```\n\n| 项目 | 内容 |\n| --- | --- |\n| 协议 | HTTP / GraphQL / WebSocket |\n")
+		openDocForTest(t, a.ps, "docs/atlas-guide.md", "# GoTo 使用指南\n\n离线渲染使用真实的 MyGo GUI 组件。\n\n## 发起请求\n\n- 选择请求方法\n- 输入 URL 与请求参数\n- 点击发送查看响应\n\n```json\n{\"name\": \"GoTo\", \"ok\": true}\n```\n\n| 项目 | 内容 |\n| --- | --- |\n| 协议 | HTTP / GraphQL / WebSocket |\n")
 		shot("01-pages", "document-editor", a.View, 1440, 1000)
 		tt := ui.NewTester(a.View, 1440, 1000)
 		tt.Advance(time.Second)
@@ -224,10 +224,10 @@ func TestUIAuditAtlas(t *testing.T) {
 			c.SetTheme(uikit.Theme(p, dark))
 			sel := 1
 			on := true
-			text := "GoRequest 演示输入"
+			text := "GoTo 演示输入"
 			multi := "多行输入\nAPI Client"
 			ui.Column(c).Fill().Padding(24).Gap(16).Background(p.BG).Children(func() {
-				ui.Text(c, "GoRequest · 真实组件图鉴").FontSize(23)
+				ui.Text(c, "GoTo · 真实组件图鉴").FontSize(23)
 				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 					uikit.IconButton(c, p, uikit.IconSearch, "搜索")
 					uikit.RoundButton(c, p, uikit.IconPlus, "新建")

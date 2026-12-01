@@ -8,13 +8,13 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/docgen"
 )
 
 // This file contains the reactions of the derived-document panel: preview
 // computation, the guarded export run, the target-directory picker, the
-// insert-reference menus and the click-through of gorequest://request
+// insert-reference menus and the click-through of goto://request
 // preview links. The definitions stay read-only: nothing in this file sends
 // a request, resolves variables or reads the secret provider.
 
@@ -229,7 +229,7 @@ func insertDocgenRef(tab *Tab, id, text string) {
 	tab.DocEditor.Insert(text + "\n")
 }
 
-// docgenOpenRequestLink handles a gorequest://request/<id> preview link:
+// docgenOpenRequestLink handles a goto://request/<id> preview link:
 // it resolves within the project and opens the request tab. It returns
 // false when the destination is not a docgen link or the id is unknown, so
 // the caller can fall back to B09's link handling.

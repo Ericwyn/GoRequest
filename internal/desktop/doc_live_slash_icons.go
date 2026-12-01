@@ -5,8 +5,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 // The slash menu shows one SVG icon per block type, drawn on the same 24×24

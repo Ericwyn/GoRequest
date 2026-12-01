@@ -492,7 +492,7 @@ func ParseCURLCommand(raw string, opts ImportOptions) (*CURLParsed, error) {
 					Code:     "curl-compressed-note",
 					Severity: LossInfo,
 					Field:    flagName,
-					Message:  "--compressed acknowledged; GoRequest transport negotiates compression automatically",
+					Message:  "--compressed acknowledged; GoTo transport negotiates compression automatically",
 				})
 			}
 
@@ -925,7 +925,7 @@ func tokenizeCURL(raw string) (tokens []string, losses []LossItem, blocked bool,
 				losses = append(losses, LossItem{
 					Code:     "curl-shell-construct-blocked",
 					Severity: LossBlocked,
-					Message:  "shell command substitution ($(...) or backticks) inside double quotes is blocked; GoRequest never executes shell subcommands",
+					Message:  "shell command substitution ($(...) or backticks) inside double quotes is blocked; GoTo never executes shell subcommands",
 				})
 			}
 			cur.WriteByte(ch)
@@ -965,7 +965,7 @@ func tokenizeCURL(raw string) (tokens []string, losses []LossItem, blocked bool,
 			losses = append(losses, LossItem{
 				Code:     "curl-shell-construct-blocked",
 				Severity: LossBlocked,
-				Message:  "shell command substitution ($(...) or backticks) is blocked; GoRequest never invokes a shell",
+				Message:  "shell command substitution ($(...) or backticks) is blocked; GoTo never invokes a shell",
 			})
 			inToken = true
 			cur.WriteByte(ch)

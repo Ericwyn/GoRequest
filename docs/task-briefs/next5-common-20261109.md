@@ -12,7 +12,7 @@
 ## 公共文件与交付规则
 
 - 不派子代理；不操作其他 agent/session/worktree；不 merge/rebase/push、部署、发版、启动真实安装器或退出用户应用；不改全局模型/权限/Herdr 配置。
-- 用户主工作区 `examples/sample-project/.gorequest/environments/dev.yaml`、未跟踪 `docs/document.md` 和调试产物不复制、不修改、不提交。自己的测试全部用临时项目、fake Secret、loopback 服务。
+- 用户主工作区 `examples/sample-project/.goto/environments/dev.yaml`、未跟踪 `docs/document.md` 和调试产物不复制、不修改、不提交。自己的测试全部用临时项目、fake Secret、loopback 服务。
 - 不读取真实密钥、历史或设备网络配置；不调用生产服务。打开项目/面板不能自动发网或监听。禁止任意脚本、shell cURL、仓库 hooks 和外部生成器。
 - Core/业务层不依赖 GUI。UI 不另造 HTTP、变量、鉴权、断言执行引擎。保留 TLS/重定向凭据过滤/主机策略与默认脱敏；用户完整本地历史选项不得扩大到公共报告或代码生成。
 - 除 N04 独占 `go.mod/go.sum` 的指定 GraphQL 解析库外，其他任务不修改依赖。不得修改 MyGo/module 缓存源码。

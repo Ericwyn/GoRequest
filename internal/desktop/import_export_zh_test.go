@@ -9,7 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func setInteropTestLanguage(t *testing.T, a *App, l language) {
@@ -202,7 +202,7 @@ http:
 		t.Fatalf("reload source project: %v", err)
 	}
 
-	bundlePath := filepath.Join(t.TempDir(), "workspace.gorequest-bundle.zip")
+	bundlePath := filepath.Join(t.TempDir(), "workspace.goto-bundle.zip")
 	if _, _, err := core.ExportPortableBundleToFile(srcPS.project, bundlePath, true, core.PortableExportOptions{Scope: core.ScopeProject}); err != nil {
 		t.Fatalf("export portable bundle: %v", err)
 	}

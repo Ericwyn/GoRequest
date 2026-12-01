@@ -14,9 +14,9 @@ import (
 	"sync"
 	"weak"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
-	"gorequest/internal/suiteedit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
+	"github.com/Ericwyn/goto/internal/suiteedit"
 )
 
 type suiteEditorState struct {

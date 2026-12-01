@@ -1,4 +1,4 @@
-// Package stream defines GoRequest's shared bounded event stream contract for
+// Package stream defines GoTo's shared bounded event stream contract for
 // long-lived streaming protocols (P01 WebSocket today; P02 GraphQL
 // subscriptions and P03 gRPC streams later, plus the A01 runner's future
 // streaming scheduler).
@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Direction marks which side of the wire an event belongs to.

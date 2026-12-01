@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 type memoryKeychainDriver struct {
@@ -71,24 +71,24 @@ func TestKeychainSecretsCloneIsolationAndLimits(t *testing.T) {
 	drv := newMemoryKeychainDriver()
 	cloneA := filepath.Join(t.TempDir(), "payments-repo")
 	cloneB := filepath.Join(t.TempDir(), "payments-repo")
-	if err := os.MkdirAll(filepath.Join(cloneA, ".gorequest"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(cloneA, ".goto"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(cloneB, ".gorequest"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(cloneB, ".goto"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	// Passing <root> vs <root>/.gorequest yields identical scope key.
+	// Passing <root> vs <root>/.goto yields identical scope key.
 	scopeRoot, err := ProjectScopeKey("payments-api", cloneA)
 	if err != nil {
 		t.Fatal(err)
 	}
-	scopeGQ, err := ProjectScopeKey("payments-api", filepath.Join(cloneA, ".gorequest"))
+	scopeGQ, err := ProjectScopeKey("payments-api", filepath.Join(cloneA, ".goto"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if scopeRoot != scopeGQ {
-		t.Fatalf("scope mismatch between project root (%q) and .gorequest dir (%q)", scopeRoot, scopeGQ)
+		t.Fatalf("scope mismatch between project root (%q) and .goto dir (%q)", scopeRoot, scopeGQ)
 	}
 
 	kcA, err := NewKeychainSecrets(drv, "payments-api", cloneA)
@@ -193,9 +193,9 @@ func TestZeroPlaintextFallbackWhenKeychainUnsupportedOrLocked(t *testing.T) {
 		t.Fatalf("expected Resolver to report unavailable keychain, got %v", err)
 	}
 
-	// 3. Explicit process environment variable GOREQUEST_SECRET_APITOKEN satisfies
+	// 3. Explicit process environment variable GOTO_SECRET_APITOKEN satisfies
 	// LayeredSecrets cleanly in CI/headless environments without touching disk.
-	t.Setenv("GOREQUEST_SECRET_APITOKEN", "CI-ENV-SECRET-777")
+	t.Setenv("GOTO_SECRET_APITOKEN", "CI-ENV-SECRET-777")
 	val, ok := layered.Get("apiToken")
 	if !ok || val != "CI-ENV-SECRET-777" {
 		t.Fatalf("expected EnvSecrets fallback in CI, got %q (%v)", val, ok)

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // drainFor pumps the headless test window's queued UI callbacks for d, matching

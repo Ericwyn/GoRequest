@@ -9,7 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func selectedTreeRequests(t *testing.T) (*App, *projectState, *ui.Tester, []*core.RequestEntry) {

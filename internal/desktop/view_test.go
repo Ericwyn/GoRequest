@@ -14,7 +14,7 @@ func TestWelcomeViewSmoke(t *testing.T) {
 	m.showWelcome("")
 
 	tt := ui.NewTester(m.welcome.view, 720, 480)
-	if !tt.HasText("GoRequest") {
+	if !tt.HasText("GoTo") {
 		t.Fatalf("brand missing; texts=%v", tt.Texts())
 	}
 	if !tt.HasText("Open Project…") {
@@ -81,7 +81,7 @@ func TestWorkspaceViewSeparatedFromWelcome(t *testing.T) {
 	app := m.workspaces[0]
 	tt := ui.NewTester(app.View, 1200, 820)
 
-	for _, want := range []string{"GoRequest", "Requests", "Documents", "Settings", "New Request"} {
+	for _, want := range []string{"GoTo", "Requests", "Documents", "Settings", "New Request"} {
 		if !tt.HasText(want) {
 			t.Fatalf("workspace missing %q; texts=%v", want, tt.Texts())
 		}

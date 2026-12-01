@@ -55,7 +55,7 @@ func (u *Updater) Download(ctx context.Context, cand *Candidate, progress func(d
 		client = &http.Client{}
 	}
 
-	dir, err := os.MkdirTemp(u.TempDir, "gorequest-update-")
+	dir, err := os.MkdirTemp(u.TempDir, "goto-update-")
 	if err != nil {
 		return nil, &Error{Kind: ErrorDownload, Op: "create temporary directory", Err: err}
 	}
@@ -66,7 +66,7 @@ func (u *Updater) Download(ctx context.Context, cand *Candidate, progress func(d
 	if err != nil {
 		return nil, &Error{Kind: ErrorDownload, Op: "build download request", Err: err}
 	}
-	req.Header.Set("User-Agent", "GoRequest-Updater")
+	req.Header.Set("User-Agent", "GoTo-Updater")
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, &Error{Kind: ErrorNetwork, Op: "download", Err: err}
@@ -196,7 +196,7 @@ func fetchLimited(ctx context.Context, client HTTPClient, url string, limit int6
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "GoRequest-Updater")
+	req.Header.Set("User-Agent", "GoTo-Updater")
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err

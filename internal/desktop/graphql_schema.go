@@ -10,7 +10,7 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // graphql_schema.go owns the local-SDL lifecycle of a GraphQL tab: explicit
@@ -59,7 +59,7 @@ func (a *App) gqlEnsureSchema(tab *Tab) {
 }
 
 // gqlLoadSchemaPath loads an explicitly chosen SDL file. Files inside
-// .gorequest/ are stored as project-relative references; files elsewhere stay
+// .goto/ are stored as project-relative references; files elsewhere stay
 // local to this tab and are never written into shared project YAML.
 func (a *App) gqlLoadSchemaPath(tab *Tab, absPath string) {
 	if tab == nil || tab.gql == nil {
@@ -112,7 +112,7 @@ func (a *App) gqlLoadSchemaPath(tab *Tab, absPath string) {
 	}
 }
 
-// projectRelSDL returns a .gorequest-relative path when absPath lives inside
+// projectRelSDL returns a .goto-relative path when absPath lives inside
 // the project store; otherwise "".
 func projectRelSDL(projectDir, absPath string) string {
 	storeDir := projectDir
@@ -296,7 +296,7 @@ func (a *App) gqlIntrospectCancel(tab *Tab) {
 	tab.gql.introspecting = false
 }
 
-// gqlIntrospectSave writes the previewed SDL into .gorequest/schemas/ and
+// gqlIntrospectSave writes the previewed SDL into .goto/schemas/ and
 // activates it. Nothing is written before this explicit confirmation.
 func (a *App) gqlIntrospectSave(tab *Tab) {
 	st := tab.gql

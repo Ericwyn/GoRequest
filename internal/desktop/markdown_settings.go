@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/desktop/uikit"
 )
 
 // Kept beside the owner, like docMessages, to avoid a shared i18n-table edit.

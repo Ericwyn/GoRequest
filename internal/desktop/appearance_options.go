@@ -5,7 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 var interfaceScales = [...]float32{1, 1.1, 1.2, 1.3, 1.4, 1.5, 2}

@@ -6,8 +6,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // cookieModalState holds the UI draft state for viewing, adding, editing, and
@@ -36,7 +36,7 @@ func newCookieModalState() *cookieModalState {
 
 // CookieJarForProject returns the isolated *core.CookieJar owned by ps. Two
 // projects never share a CookieJar, and no cookie is ever persisted into
-// .gorequest/ repository files.
+// .goto/ repository files.
 func (a *App) cookieJarFor(ps *projectState) *core.CookieJar {
 	if ps == nil && a != nil {
 		ps = a.ps

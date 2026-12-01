@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/gitservice"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/gitservice"
 )
 
 // gitCheckboxTester renders the Git row checkbox alone so its look and input

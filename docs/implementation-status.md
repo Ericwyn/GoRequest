@@ -31,13 +31,13 @@ main 已合入 `38eedad`，本批四个 CC、五条已合并分支及五个临�
 
 最终构建、vet、不 skip 普通全仓测试全部通过；全仓 race 无 skip 通过（desktop 146.352s），最后 GraphQL 指纹增量另以相关专项 race 通过。main 已集成 `545d91f`，macOS app 打包通过；五个 CC、六个临时 worktree、九条已合并分支均已安全清理，仅保留 main/主工作区。原四项基线失败已消除，不再作为后续 skip 清单。
 
-> 变更：2026-11-05 用户决定取消独立产品 CLI（见 [ADR-009](decisions.md)）。本文反映取消后的状态：GoRequest 只有一个产品入口——MyGo 原生桌面应用。
+> 变更：2026-11-05 用户决定取消独立产品 CLI（见 [ADR-009](decisions.md)）。本文反映取消后的状态：GoTo 只有一个产品入口——MyGo 原生桌面应用。
 
 ## 1. 已实现（MVP）
 
 ### 纯 Go Core（`internal/core`，不依赖 GUI）
 
-- 项目定位与加载：查找 `.gorequest/project.yaml`；加载 `collections/`、`environments/`、`auth/`、`docs/`。
+- 项目定位与加载：查找 `.goto/project.yaml`；加载 `collections/`、`environments/`、`auth/`、`docs/`。
 - 存储：UTF-8 文本、稳定字符串 ID、`schemaVersion`；严格 YAML 解析（拒绝未知字段与重复键）；有序 Header/Query 数组。
 - 安全保存：内容 SHA-256 摘要比对、同目录临时文件 + 原子替换、外部修改冲突保护（`ConflictError`）；拒绝路径穿越与符号链接逃逸。
 - 变量解析：项目 → 环境 → 集合 → 请求分层合并；`{{name}}` 递归解析、循环检测、缺失即报错；`{{secret.name}}` 由注入的 `SecretProvider` 提供，明文不落项目。
@@ -46,7 +46,7 @@ main 已合入 `38eedad`，本批四个 CC、五条已合并分支及五个临�
 - 校验：schema 版本、ID 唯一、字段/引用/超时/body 类型/鉴权检查，返回结构化 `Issue`。
 - 测试：`httptest` 覆盖执行、超时、取消、冲突、路径穿越、重复 ID、变量/鉴权、Body 往返；CLI 已删除后由 core 测试与桌面构建共同验证。
 
-### MyGo 原生 Desktop（`cmd/gorequest-desktop` + `internal/desktop`，唯一产品入口）
+### MyGo 原生 Desktop（`cmd/goto-desktop` + `internal/desktop`，唯一产品入口）
 
 - MyGo **Native UI**：GPU 绘制、无 HTML/JS/WebView 主界面。
 - **IDE 式项目启动与窗口分层（应用级 `Manager` 统一管理）**：
@@ -54,13 +54,13 @@ main 已合入 `38eedad`，本批四个 CC、五条已合并分支及五个临�
   - 每个项目在自己的**项目工作窗口**（默认 1200×820，标题含项目名）中打开。成功打开后显示并聚焦项目窗口、隐藏欢迎窗口；重复打开同一规范化路径会聚焦已有窗口，不创建第二个编辑状态。
   - 工作区左栏只保留当前项目的 Requests/Documents 与本窗口的 Settings，并提供清楚的 “Open Project…”（原生目录选择器）和 “Projects”（再次唤起欢迎窗口）入口，无需退出程序即可换项目；全局最近项目列表已从工作区左栏移除。
   - 共享配置与最近项目列表由应用级对象唯一持有（单一 `configStore`），不再有多个实例互相覆盖。
-- **启动/恢复规则**（`planStartup`，可无窗口测试）：显式 `-project` 路径 > 开启“启动恢复上次项目”时记录的上次活动项目 > 欢迎窗口。显式路径无效时显示欢迎窗口与错误，不静默改开其他项目；恢复目标失效/损坏时回到欢迎窗口并清除该失效记录，不反复自动重试。不再隐式探测当前工作目录下的 `.gorequest`。
-- **最后活动项目记录**：只在成功打开/激活后写入 `GoRequest/config.json` 的 `lastProject`（不是最近列表第一项）；与旧配置兼容（新增字段缺失时按默认值处理，`restoreLastProject` 未设置默认开启）。关闭项目或返回项目选择会更新/清除该记录；正常退出应用不清除，因此重启仍能恢复最后活动项目。
+- **启动/恢复规则**（`planStartup`，可无窗口测试）：显式 `-project` 路径 > 开启“启动恢复上次项目”时记录的上次活动项目 > 欢迎窗口。显式路径无效时显示欢迎窗口与错误，不静默改开其他项目；恢复目标失效/损坏时回到欢迎窗口并清除该失效记录，不反复自动重试。不再隐式探测当前工作目录下的 `.goto`。
+- **最后活动项目记录**：只在成功打开/激活后写入 `GoTo/config.json` 的 `lastProject`（不是最近列表第一项）；与旧配置兼容（新增字段缺失时按默认值处理，`restoreLastProject` 未设置默认开启）。关闭项目或返回项目选择会更新/清除该记录；正常退出应用不清除，因此重启仍能恢复最后活动项目。
 - 打开项目使用平台原生目录选择器（`mygo.Dialog.Open` 目录模式）；取消不改变状态，打开失败只在所属窗口状态栏提示，不加入列表、不改变当前项目。
 - 真实多项目独立：每项目的标签页、未保存编辑、选中项与环境选择各自保留，切换不丢数据；不同项目窗口不会串请求结果、环境或标签页。
 - 工作区内当前项目的 Requests/Documents 在左栏分组展示，新请求/新文档入口位于右侧工作区顶栏并归属当前项目。
 - 原生设置面板（`ui.Modal`，欢迎窗口与项目窗口均可打开）：外观（跟随系统/浅色/深色，真实生效并持久化）、界面语言（简体中文/English，默认简体中文，切换即时生效并持久化）、启动恢复开关（真实生效并持久化）与应用信息（版本、平台、Go 版本、配置文件位置、最近项目数）。设置往返不清空编辑。
-- 最近项目列表、最后活动项目、恢复开关、外观偏好与界面语言保存在 `GoRequest/config.json`，不写入受 Git 跟踪的项目文件；配置缺失、损坏或不可用时不崩溃，退化为内存/默认行为。
+- 最近项目列表、最后活动项目、恢复开关、外观偏好与界面语言保存在 `GoTo/config.json`，不写入受 Git 跟踪的项目文件；配置缺失、损坏或不可用时不崩溃，退化为内存/默认行为。
 - **界面语言（中文化）**：所有可翻译的界面文案集中在 `internal/desktop/i18n.go` 的单一翻译表（`messages` 结构体 + 简体中文/English 两份目录），视图只引用消息字段、不硬编码自然语言；缺失翻译是结构体空字段，由反射测试逐个字段校验（两种语言均不得为空）。默认简体中文；设置面板用语言选择器（各自以本族文字显示「简体中文 / English」）切换，选择即时在下一帧作用于所有已打开窗口（欢迎窗口与各项目窗口共用同一个 `configStore`，按帧读取当前语言），并持久化为稳定令牌（`zh-CN`/`en`）。未知、缺失或旧版本配置（无 `language` 字段）一律回退为简体中文，旧配置其余字段照常加载，无需迁移。外观、启动等既有稳定英文令牌不受界面语言影响。**不翻译**用户内容（请求/文档名称、正文、值）、HTTP 方法/正文类型/鉴权模式等技术枚举、存储哨兵（`(none)`、`(root)`）、模板语法（`{{variable}}`、`{{secret.name}}`）与品牌名。切换语言不重新加载项目、不清空标签页、脏编辑、环境草稿或响应，纯属显示层变化。
 - **窗口生命周期与数据保护**：关闭欢迎窗口不影响正在编辑的项目窗口；有其它项目时关闭一个工作窗口仍继续运行；最后一个项目关闭后返回欢迎窗口；无窗口遗留进程（真实关闭最后一个窗口时按平台行为退出）。关闭项目窗口或退出应用时，对 Dirty 标签弹出保存/放弃/取消原生模态：保存失败或冲突则阻止关闭，取消则保留窗口。
 - 后台 HTTP 结果通过**发起请求的窗口**的 `Window.Update` 投递；关闭窗口会取消其所属请求并防止回调再访问已销毁窗口，不再依赖全局“最后设置的窗口”。
@@ -96,14 +96,14 @@ go test -race ./...
 go vet ./...
 
 # 桌面应用（唯一入口）
-go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
-./bin/gorequest-desktop -project examples/sample-project
+go build -o bin/goto-desktop ./cmd/goto-desktop
+./bin/goto-desktop -project examples/sample-project
 
 # 本地演示服务（可选，供桌面手动联调）
 go run ./examples/demo-server -addr 127.0.0.1:4010
 ```
 
-密钥通过桌面本地凭据后端或环境变量 `GOREQUEST_SECRET_<NAME>` 注入；项目文件只保存 `{{secret.name}}` 引用。**不提供产品 CLI。**
+密钥通过桌面本地凭据后端或环境变量 `GOTO_SECRET_<NAME>` 注入；项目文件只保存 `{{secret.name}}` 引用。**不提供产品 CLI。**
 
 ## 3. 验证结果
 
@@ -191,7 +191,7 @@ FIX10与BRAND01已合并：Mock复选框参数顺序与性能诊断相关编译�
 ## 6. 代码结构
 
 ```text
-cmd/gorequest-desktop/  MyGo 原生 UI 入口（唯一产品入口）
+cmd/goto-desktop/  MyGo 原生 UI 入口（唯一产品入口）
 internal/core/          模型、存储、变量、鉴权、执行、校验（纯 Go）
 internal/platform/      环境变量密钥等 OS 适配
 internal/desktop/       原生 UI 视图与交互状态（仅依赖 core）

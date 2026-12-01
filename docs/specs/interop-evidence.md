@@ -9,13 +9,13 @@
 ### 1.1 B08 负责范围
 1. **cURL 纯 Go 参数解析导入与脱敏导出**：
    - 纯 Go 状态机词法/参数解析器，**绝不调用系统 Shell（`sh`/`bash`/`zsh`/`cmd`/`powershell`）或外部进程**。
-   - 支持将单条 `curl` 命令导入为 `.gorequest/collections/**/req-*.request.yaml`，或对已有请求生成经 `Redactor` 脱敏的多行 `curl` 预览/剪贴板导出。
+   - 支持将单条 `curl` 命令导入为 `.goto/collections/**/req-*.request.yaml`，或对已有请求生成经 `Redactor` 脱敏的多行 `curl` 预览/剪贴板导出。
 2. **Postman Collection / Environment 明确版本矩阵导入与导出**：
    - 识别并转换 Postman Collection `v2.1.0` 与 `v2.0.0`，以及 Postman Environment（`values` 变量集）。
    - 对旧版 Postman Collection `v1.0` 或未知 JSON 结构给出明确版本/格式不支持诊断。
    - **绝不执行** `event`（`prerequest` / `test`）脚本，将其纳入损失报告（`LossReport`）。
 3. **原生请求 / 文件夹 / 完整项目便携包（Portable Bundle）导出与导入**：
-   - 支持按 **单请求（Request）**、**文件夹子树（Folder）**、**完整项目（Project）** 三个粒度导出与导入 `.gorequest-bundle.zip`。
+   - 支持按 **单请求（Request）**、**文件夹子树（Folder）**、**完整项目（Project）** 三个粒度导出与导入 `.goto-bundle.zip`。
    - 携带关联公开依赖（引用的 `auth/*.auth.yaml`、`docs/*.md`、`assets/*` 及项目内相对路径请求体附件）。
    - 严格排除真实 Secret 值、Cookie、本地执行历史、设备配置（`config.json`、`local-files.json`）、测试/性能报告及宿主机绝对路径。
 4. **预览优先与可逆事务（复用 B01 `ChangeSet` + B05 `Redactor`）**：
@@ -36,7 +36,7 @@
 
 ### 2.2 参数映射表
 
-| cURL 参数 | GoRequest 映射行为 | 损失/脱敏规则 |
+| cURL 参数 | GoTo 映射行为 | 损失/脱敏规则 |
 |---|---|---|
 | `<URL>` / `--url <URL>` | 解析为基础 URL 与 `Query` 切片（保留重复键顺序） | 缺失 scheme 时默认补齐 `http://` 并记录提示 |
 | `-X` / `--request <METHOD>` | 映射为大写 HTTP Method | 若未显式指定且存在 `-d`/`-F`/`--json` 则推导为 `POST`；`-I`/`--head` 推导为 `HEAD`；`-G`/`--get` 强制 `GET` 并将 `-d` 转为 Query |
@@ -49,7 +49,7 @@
 | `--data-urlencode <expr>` | 映射至 `form-urlencoded`（支持 `name=val`、`=val`、`name@file` 槽位提示） | 保持键顺序 |
 | `--json <payload>` | 设置 `Body.Mode = "json"`，自动补齐 `Content-Type: application/json` 与 `Accept: application/json` | 原样保留 JSON 文本 |
 | `-F` / `--form <name=content>` | 设置 `Body.Mode = "multipart"`；`@file` / `<file` 转为 `kind: file` + `local:<slot>`（或项目内相对路径） | 支持 `;type=` 与 `;filename=` 修饰符；宿主机绝对路径脱敏为 `local:<slot>` |
-| `--compressed` | 记录兼容说明（GoRequest HTTP 传输层默认支持压缩协商） | 无损 |
+| `--compressed` | 记录兼容说明（GoTo HTTP 传输层默认支持压缩协商） | 无损 |
 | `-k`/`--insecure`、`--proxy`、`--cert`、`--key`、`-L`/`--location`、`-o`/`--output` 等 | 不写入共享 Request 模型（TLS/代理策略属项目/设备安全策略，归属 B04/B05） | 逐项记录 `curl-flag-unsupported` 损失条目 |
 
 ---
@@ -67,7 +67,7 @@
 | **OpenAPI 3.x / Swagger 2.0** | 顶层含 `openapi: "3..."` 或 `swagger: "2.0"` | **明确分流至 A03**（返回 `openapi-routed-to-a03` 诊断） |
 
 ### 3.2 字段转换与损失规则
-- **目录与请求树**：递归转换 `item[]`；含子 `item` 的节点转为 `.gorequest/collections/<path>/folder.yaml` + 可选说明文档；含 `request` 的节点转为 `req-<slug>.request.yaml`。
+- **目录与请求树**：递归转换 `item[]`；含子 `item` 的节点转为 `.goto/collections/<path>/folder.yaml` + 可选说明文档；含 `request` 的节点转为 `req-<slug>.request.yaml`。
 - **认证（Auth）**：
   - `noauth` -> `type: none`
   - 未设置（继承父级） -> 省略 `auth`（继承父目录或集合默认身份）
@@ -91,10 +91,10 @@
 
 ---
 
-## 4. 原生便携包（`.gorequest-bundle.zip`）候选结构与安全边界
+## 4. 原生便携包（`.goto-bundle.zip`）候选结构与安全边界
 
 ### 4.1 候选清单结构（`bundle-manifest.yaml`）
-便携包为标准 ZIP 归档，根目录包含 `bundle-manifest.yaml` 以及相对 `.gorequest/` 的安全子集文件：
+便携包为标准 ZIP 归档，根目录包含 `bundle-manifest.yaml` 以及相对 `.goto/` 的安全子集文件：
 
 ```yaml
 schemaVersion: 1

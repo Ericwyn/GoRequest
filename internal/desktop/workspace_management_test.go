@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // --- preferences ----------------------------------------------------------
@@ -241,9 +241,9 @@ func TestGlobalWorkspaceIsPersonalAndNotARecentProject(t *testing.T) {
 	if m.cfg.lastProject() != "" {
 		t.Fatalf("global workspace must not become the startup target, got %q", m.cfg.lastProject())
 	}
-	wantDir := filepath.Join(dir, ".gorequest")
+	wantDir := filepath.Join(dir, ".goto")
 	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
-		wantDir = filepath.Join(resolved, ".gorequest")
+		wantDir = filepath.Join(resolved, ".goto")
 	}
 	if app.ps.project.Dir != wantDir {
 		t.Fatalf("global project dir = %q, want %q", app.ps.project.Dir, wantDir)

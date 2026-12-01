@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // mentionEditorView renders one editor alone, focused, so the native
@@ -62,7 +62,7 @@ func TestDocMentionCompletionShowsAndInsertsLink(t *testing.T) {
 
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	want := "[@auth/用户登录](gorequest://request/" + req.Request.ID + ")"
+	want := "[@auth/用户登录](goto://request/" + req.Request.ID + ")"
 	if got := tab.DocEditor.Buffer.String(); got != want {
 		t.Fatalf("buffer = %q, want %q", got, want)
 	}
@@ -136,7 +136,7 @@ func TestDocMentionChineseIMECommitAndNavigation(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	want := "[@auth/用户登录2](gorequest://request/" + second.Request.ID + ")"
+	want := "[@auth/用户登录2](goto://request/" + second.Request.ID + ")"
 	if got := tab.DocEditor.Buffer.String(); got != want {
 		t.Fatalf("Down+Enter inserted %q, want %q (first %q)", got, want, first.Request.ID)
 	}
@@ -202,7 +202,7 @@ func TestDocMentionReportsInvalidIDAndNeverOffersIt(t *testing.T) {
 	tt.Frame()
 	tt.Frame()
 
-	if tt.HasText("@auth/bad") || tt.HasText("gorequest://request/用户接口") {
+	if tt.HasText("@auth/bad") || tt.HasText("goto://request/用户接口") {
 		t.Fatalf("an invalid ID must not be offered as a link: %v", tt.Texts())
 	}
 	dm := a.docMentionMsg()
@@ -219,7 +219,7 @@ func TestDocMentionReportsInvalidIDAndNeverOffersIt(t *testing.T) {
 func TestDocMentionStaleStripRepicksDestinationOnly(t *testing.T) {
 	a, ps := openTestProject(t, "Mentions")
 	req := addMentionRequest(t, ps, "auth", "用户登录", "POST", "/users/login")
-	src := "See [@auth/用户登录](gorequest://request/missing.id).\n"
+	src := "See [@auth/用户登录](goto://request/missing.id).\n"
 	tab := openDocForTest(t, ps, "docs/stale.md", src)
 	a.installDocMentionHooks(tab, tab.DocEditor)
 
@@ -245,7 +245,7 @@ func TestDocMentionStaleStripRepicksDestinationOnly(t *testing.T) {
 		t.Fatalf("choose replacement: %v (texts %v)", err, tt.Texts())
 	}
 	tt.Frame()
-	want := "See [@auth/用户登录](gorequest://request/" + req.Request.ID + ").\n"
+	want := "See [@auth/用户登录](goto://request/" + req.Request.ID + ").\n"
 	if got := tab.DocEditor.Buffer.String(); got != want {
 		t.Fatalf("repair rewrote more than the destination: %q, want %q", got, want)
 	}
@@ -254,9 +254,9 @@ func TestDocMentionStaleStripRepicksDestinationOnly(t *testing.T) {
 func TestDocMentionOpenFocusesExistingTabWithoutTouchingSource(t *testing.T) {
 	a, ps := openTestProject(t, "Mentions")
 	req := addMentionRequest(t, ps, "auth", "用户登录", "POST", "/users/login")
-	src := "See [@auth/用户登录](gorequest://request/" + req.Request.ID + ").\n"
+	src := "See [@auth/用户登录](goto://request/" + req.Request.ID + ").\n"
 	tab := openDocForTest(t, ps, "docs/open.md", src)
-	dest := "gorequest://request/" + req.Request.ID
+	dest := "goto://request/" + req.Request.ID
 
 	if !a.docMentionOpenLink(tab, dest) {
 		t.Fatal("opening a known mention link failed")
@@ -299,8 +299,8 @@ func TestDocMentionOpenFocusesExistingTabWithoutTouchingSource(t *testing.T) {
 	}
 
 	// A deleted request is reported, not opened, and adds no tab.
-	if !a.docMentionOpenLink(tab, "gorequest://request/gone.id") {
-		t.Fatal("a gorequest link with a missing ID must be handled, not fall through")
+	if !a.docMentionOpenLink(tab, "goto://request/gone.id") {
+		t.Fatal("a goto link with a missing ID must be handled, not fall through")
 	}
 	if len(ps.tabs) != tabs {
 		t.Fatalf("a missing request opened a tab: %d -> %d", tabs, len(ps.tabs))
@@ -385,7 +385,7 @@ func TestDocMentionWorksOnAnyEditorState(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	want := "[@auth/用户登录](gorequest://request/" + req.Request.ID + ")"
+	want := "[@auth/用户登录](goto://request/" + req.Request.ID + ")"
 	if got := ed.Buffer.String(); got != want {
 		t.Fatalf("passed editor buffer = %q, want %q", got, want)
 	}
@@ -437,7 +437,7 @@ func TestDocMentionComposesExistingCallbacks(t *testing.T) {
 func TestDocMentionDefinitionOpensSourceLink(t *testing.T) {
 	a, ps := openTestProject(t, "Mentions")
 	req := addMentionRequest(t, ps, "auth", "用户登录", "POST", "/users/login")
-	src := "See [@auth/用户登录](gorequest://request/" + req.Request.ID + ").\n"
+	src := "See [@auth/用户登录](goto://request/" + req.Request.ID + ").\n"
 	tab := openDocForTest(t, ps, "docs/definition.md", src)
 	a.installDocMentionHooks(tab, tab.DocEditor)
 
@@ -455,7 +455,7 @@ func TestDocMentionChipOpensAndMarksStale(t *testing.T) {
 	a, ps := openTestProject(t, "Mentions")
 	req := addMentionRequest(t, ps, "auth", "用户登录", "POST", "/users/login")
 	tab := openDocForTest(t, ps, "docs/chip.md", "")
-	dest := "gorequest://request/" + req.Request.ID
+	dest := "goto://request/" + req.Request.ID
 
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Children(func() {
@@ -477,7 +477,7 @@ func TestDocMentionChipOpensAndMarksStale(t *testing.T) {
 	tabs := len(ps.tabs)
 	tt2 := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Children(func() {
-			a.docMentionChip(c, c.Theme(), tab, "@auth/用户登录", "gorequest://request/gone.id")
+			a.docMentionChip(c, c.Theme(), tab, "@auth/用户登录", "goto://request/gone.id")
 		})
 	}, 700, 200)
 	tt2.Frame()
@@ -535,7 +535,7 @@ func TestDocMentionMouseChooseInsertsLink(t *testing.T) {
 		t.Fatalf("click completion row: %v", err)
 	}
 	tt.Frame()
-	want := "[@auth/用户登录](gorequest://request/" + req.Request.ID + ")"
+	want := "[@auth/用户登录](goto://request/" + req.Request.ID + ")"
 	if got := tab.DocEditor.Buffer.String(); got != want {
 		t.Fatalf("mouse choice inserted %q, want %q", got, want)
 	}

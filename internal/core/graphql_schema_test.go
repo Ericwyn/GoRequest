@@ -221,14 +221,14 @@ func TestGraphQLSchemaRefExtensionRoundTrip(t *testing.T) {
 
 func TestLoadGraphQLSchemaProjectFile(t *testing.T) {
 	root := t.TempDir()
-	dir := filepath.Join(root, ".gorequest", "schemas")
+	dir := filepath.Join(root, ".goto", "schemas")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "api.graphql"), []byte(testGraphQLSDL), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	opener := NewDirFileOpener(filepath.Join(root, ".gorequest"))
+	opener := NewDirFileOpener(filepath.Join(root, ".goto"))
 	model, err := LoadGraphQLSchemaProjectFile(context.Background(), opener, "schemas/api.graphql")
 	if err != nil {
 		t.Fatalf("load project schema: %v", err)

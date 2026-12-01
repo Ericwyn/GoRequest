@@ -1,9 +1,9 @@
 package desktop
 
 import (
+	"github.com/Ericwyn/goto/internal/docmention"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
-	"gorequest/internal/docmention"
 )
 
 func (a *App) docRichMentionItems(be *docBlockEdit) (int, []editor.Completion) {

@@ -11,8 +11,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/update"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/update"
 )
 
 // --- fakes ---------------------------------------------------------------
@@ -70,7 +70,7 @@ func testUpdateCandidate(t *testing.T, version string) *update.Candidate {
 	}
 	return &update.Candidate{
 		Release: update.Release{Tag: "v" + version, Version: v, Notes: "Release notes"},
-		Asset:   update.Asset{Name: "gorequest-" + version + "-arm64.dmg", URL: "https://example.test/app.dmg", Size: 100},
+		Asset:   update.Asset{Name: "goto-" + version + "-arm64.dmg", URL: "https://example.test/app.dmg", Size: 100},
 	}
 }
 
@@ -367,7 +367,7 @@ func TestUpdateDownloadVerifiedAndOpened(t *testing.T) {
 	clock := fixedClock()
 	cand := testUpdateCandidate(t, "0.0.2-dev")
 	var opened string
-	dl := &fakeUpdateDownloader{downloaded: &update.Downloaded{Path: "/tmp/gorequest-0.0.2-arm64.dmg", Name: "app.dmg"}}
+	dl := &fakeUpdateDownloader{downloaded: &update.Downloaded{Path: "/tmp/goto-0.0.2-arm64.dmg", Name: "app.dmg"}}
 	m, u, _ := newUpdateTestManager(t, &fakeUpdateChecker{}, dl, clock.Now, &installed, func(path string) error {
 		opened = path
 		return nil
@@ -387,13 +387,13 @@ func TestUpdateDownloadVerifiedAndOpened(t *testing.T) {
 	if dl.calls != 1 {
 		t.Fatalf("download calls = %d", dl.calls)
 	}
-	if opened != "/tmp/gorequest-0.0.2-arm64.dmg" {
+	if opened != "/tmp/goto-0.0.2-arm64.dmg" {
 		t.Fatalf("opened = %q", opened)
 	}
 	if !u.dialogOpen || u.dialogKind != updateDialogResult || u.result != updateResultDownloaded {
 		t.Fatalf("download result: open=%v kind=%v result=%v", u.dialogOpen, u.dialogKind, u.result)
 	}
-	if u.detail != "/tmp/gorequest-0.0.2-arm64.dmg" {
+	if u.detail != "/tmp/goto-0.0.2-arm64.dmg" {
 		t.Fatalf("detail = %q", u.detail)
 	}
 	if got := u.state.Load().LastResult; got != update.ResultDownloaded {

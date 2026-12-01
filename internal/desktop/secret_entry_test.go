@@ -14,8 +14,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // FIX09 regression suite. Every test uses a temporary project directory and
@@ -84,7 +84,7 @@ secrets:
 func assertNoRealValueInProject(t *testing.T, root, secretValue string) {
 	t.Helper()
 	var leaks []string
-	_ = filepath.WalkDir(filepath.Join(root, ".gorequest"), func(p string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(filepath.Join(root, ".goto"), func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}

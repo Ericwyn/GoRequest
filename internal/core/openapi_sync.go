@@ -13,7 +13,7 @@ import (
 )
 
 // SyncDiffKind classifies how an operation in an external OpenAPI specification
-// relates to the current GoRequest project state during 3-way sync preview.
+// relates to the current GoTo project state during 3-way sync preview.
 type SyncDiffKind string
 
 const (

@@ -5,9 +5,9 @@
 
 ---
 
-## 1. `.gorequest/mocks/*.mock.yaml` v1 Bounded Strict Format
+## 1. `.goto/mocks/*.mock.yaml` v1 Bounded Strict Format
 
-Mock definition files live under `.gorequest/mocks/*.mock.yaml` (or `.mock.yml`) and are loaded exclusively through the project's confined `core.Store`:
+Mock definition files live under `.goto/mocks/*.mock.yaml` (or `.mock.yml`) and are loaded exclusively through the project's confined `core.Store`:
 - Maximum file size: `1 MiB` (`DefaultMaxMockFileBytes`).
 - Maximum rules per project: `512` (`DefaultMaxRulesPerProject`).
 - Strict parsing: `core.ParseStrictYAMLTree` rejects YAML anchors/aliases, merge keys (`<<`), custom tags, and excessive nesting; `yaml.Decoder.KnownFields(true)` rejects unknown fields; `schemaVersion` must be `1` (higher versions are rejected with a clear upgrade message).
@@ -44,7 +44,7 @@ rules:
           equals: items
       headers:
         - name: X-Client
-          equals: gorequest
+          equals: goto
     response:
       status: 200
       contentType: application/json; charset=utf-8

@@ -30,7 +30,7 @@ func renderPython(snap *snapshot, res *Result) string {
 		b.WriteString("import urllib.parse\n")
 		res.Notes = append(res.Notes, Note{Code: "snippet-pill-httpclient-redirects",
 			Severity: SeverityWarning,
-			Message:  "duplicate headers require http.client, which does not follow redirects; GoRequest follows up to 10 by default — handle 3xx manually or merge the headers"})
+			Message:  "duplicate headers require http.client, which does not follow redirects; GoTo follows up to 10 by default — handle 3xx manually or merge the headers"})
 	} else {
 		b.WriteString("import os\n")
 		b.WriteString("import sys\n")
@@ -48,9 +48,9 @@ func renderPython(snap *snapshot, res *Result) string {
 	fileVars := fileVarAssignments(collectFileInputs(snap))
 	for _, ref := range collectFileInputs(snap) {
 		if ref.IsLocal {
-			fmt.Fprintf(&b, "# GoRequest local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
+			fmt.Fprintf(&b, "# GoTo local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
 		} else {
-			fmt.Fprintf(&b, "# GoRequest project file %s — point this at the local copy.\n", ref.Suggested)
+			fmt.Fprintf(&b, "# GoTo project file %s — point this at the local copy.\n", ref.Suggested)
 		}
 		fmt.Fprintf(&b, "%s = %s\n", pyFileVar(fileVars[ref]), pyQuote(filePlaceholder(ref)))
 	}
@@ -59,7 +59,7 @@ func renderPython(snap *snapshot, res *Result) string {
 	}
 	res.Notes = append(res.Notes, Note{Code: "snippet-ua-default",
 		Severity: SeverityInfo,
-		Message:  "User-Agent is the runtime default (Python-urllib or http.client); GoRequest sends Go's Go-http-client/1.1"})
+		Message:  "User-Agent is the runtime default (Python-urllib or http.client); GoTo sends Go's Go-http-client/1.1"})
 
 	pyWriteBody(&b, snap, res)
 

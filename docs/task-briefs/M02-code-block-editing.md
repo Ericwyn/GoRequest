@@ -4,7 +4,7 @@
 
 ## 领取与保护
 
-负责人：Herdr 交互 Codex，单代理，不开子代理。分支 `codex/M02-code-block-editing`，worktree `/private/tmp/gorequest-M02-20261109`。起点 main `f6cd400`；本方案/账本提交为实际创建基线。先读 AGENTS.md、账本 §47/48、M01 交付报告和本方案。只本地 commit，不 merge/main、不 push、不部署、不重启用户应用、不改用户偏好/全局配置/模块缓存/依赖版本。主目录有用户 dev.yaml、document.md 和 debug 二进制，不触碰。
+负责人：Herdr 交互 Codex，单代理，不开子代理。分支 `codex/M02-code-block-editing`，worktree `/private/tmp/goto-M02-20261109`。起点 main `f6cd400`；本方案/账本提交为实际创建基线。先读 AGENTS.md、账本 §47/48、M01 交付报告和本方案。只本地 commit，不 merge/main、不 push、不部署、不重启用户应用、不改用户偏好/全局配置/模块缓存/依赖版本。主目录有用户 dev.yaml、document.md 和 debug 二进制，不触碰。
 
 ## 主代理已查根因线索
 

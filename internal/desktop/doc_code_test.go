@@ -96,7 +96,7 @@ func TestM02NativeCodeEditing(t *testing.T) {
 }
 
 func TestM02CodeThemeFocusScreenshots(t *testing.T) {
-	dir, err := os.MkdirTemp("", "gorequest-M02-visuals-")
+	dir, err := os.MkdirTemp("", "goto-M02-visuals-")
 	if err != nil {
 		t.Fatal(err)
 	}

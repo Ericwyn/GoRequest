@@ -11,7 +11,7 @@ import (
 // relative path, failing the test when it is missing.
 func mustReadFile(t *testing.T, dir, rel string) []byte {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(dir, ".gorequest", filepath.FromSlash(rel)))
+	b, err := os.ReadFile(filepath.Join(dir, ".goto", filepath.FromSlash(rel)))
 	if err != nil {
 		t.Fatalf("read %s: %v", rel, err)
 	}
@@ -167,7 +167,7 @@ func TestNewEnvironmentRejectsDuplicateAndExistingFile(t *testing.T) {
 	// A file already on disk under the would-be name (with a different id) must
 	// not be overwritten.
 	existRel := "environments/prod.yaml"
-	if err := os.WriteFile(filepath.Join(dir, ".gorequest", "environments", "prod.yaml"),
+	if err := os.WriteFile(filepath.Join(dir, ".goto", "environments", "prod.yaml"),
 		[]byte("schemaVersion: 1\nid: production\nvariables:\n  baseUrl: http://prod\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +192,7 @@ func TestEnvironmentRealYMLPathDifferentFromID(t *testing.T) {
 	if _, err := NewProject(dir, "Demo"); err != nil {
 		t.Fatal(err)
 	}
-	envFile := filepath.Join(dir, ".gorequest", "environments", "prod.yml")
+	envFile := filepath.Join(dir, ".goto", "environments", "prod.yml")
 	if err := os.WriteFile(envFile, []byte("schemaVersion: 1\nid: production\nvariables:\n  baseUrl: http://prod\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +217,7 @@ func TestEnvironmentRealYMLPathDifferentFromID(t *testing.T) {
 	if !strings.Contains(string(raw), "http://prod2") {
 		t.Fatalf(".yml file not updated:\n%s", raw)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".gorequest", "environments", "production.yaml")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, ".goto", "environments", "production.yaml")); !os.IsNotExist(err) {
 		t.Fatal("save must not create a new production.yaml")
 	}
 }
@@ -229,7 +229,7 @@ func TestSaveEnvironmentConflictOnExternalChangeOrDelete(t *testing.T) {
 		t.Fatal(err)
 	}
 	orig := p.Environments["dev"].Variables["baseUrl"]
-	devFile := filepath.Join(dir, ".gorequest", "environments", "dev.yaml")
+	devFile := filepath.Join(dir, ".goto", "environments", "dev.yaml")
 
 	// External modification.
 	if err := os.WriteFile(devFile, []byte("schemaVersion: 1\nid: dev\nvariables:\n  baseUrl: http://external\n"), 0o644); err != nil {
@@ -271,7 +271,7 @@ func TestNewEnvironmentRejectsUnsafeIDs(t *testing.T) {
 		t.Fatalf("unsafe ids must not register environments: %v", p.EnvEntries)
 	}
 	// The environments directory must contain only the scaffolded dev.yaml.
-	entries, err := os.ReadDir(filepath.Join(dir, ".gorequest", "environments"))
+	entries, err := os.ReadDir(filepath.Join(dir, ".goto", "environments"))
 	if err != nil {
 		t.Fatal(err)
 	}

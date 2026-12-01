@@ -5,10 +5,10 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
 )
 
 func docCodeLanguage(source string) string {

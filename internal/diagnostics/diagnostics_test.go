@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestNearestRankQuantiles_KnownSample5(t *testing.T) {
@@ -644,9 +644,9 @@ func TestRedactionAndExportConfinement(t *testing.T) {
 	if err := ExportReportFile(filepath.Join(projectRoot, "report.json"), projectRoot, ExportJSON, reusedRep, nil); err == nil {
 		t.Fatal("expected error when exporting inside shared projectRoot")
 	}
-	// 2. Inside .gorequest must fail.
-	if err := ExportReportFile(filepath.Join(exportDir, ".gorequest", "report.json"), projectRoot, ExportJSON, reusedRep, nil); err == nil {
-		t.Fatal("expected error when exporting inside .gorequest directory")
+	// 2. Inside .goto must fail.
+	if err := ExportReportFile(filepath.Join(exportDir, ".goto", "report.json"), projectRoot, ExportJSON, reusedRep, nil); err == nil {
+		t.Fatal("expected error when exporting inside .goto directory")
 	}
 	// 3. Valid external path must succeed with 0600 permissions.
 	validJSONPath := filepath.Join(exportDir, "diag-report.json")

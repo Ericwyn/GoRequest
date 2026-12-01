@@ -10,7 +10,7 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/gitservice"
+	"github.com/Ericwyn/goto/internal/gitservice"
 )
 
 const (

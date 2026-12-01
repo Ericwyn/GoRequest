@@ -1,6 +1,6 @@
 // Command demo-server is a small local HTTP service for exercising the sample
 // project in examples/sample-project. It exists only for local development and
-// manual debugging of the GoRequest desktop app; it is not production code.
+// manual debugging of the GoTo desktop app; it is not production code.
 //
 //	go run ./examples/demo-server -addr 127.0.0.1:4010
 //

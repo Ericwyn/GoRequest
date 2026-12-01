@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
 )
 
 func ui03Fixture(t *testing.T) (*Manager, *App, *Tab) {

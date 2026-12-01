@@ -13,12 +13,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo"
-	"gorequest/internal/core"
 )
 
 const (
-	// DefaultOAuthKeychainService is the OS credential manager service namespace for OAuth tokens.
+	// DefaultOAuthKeychainService retains the original namespace for existing
+	// OAuth tokens; a brand rename must not silently invalidate stored logins.
 	DefaultOAuthKeychainService = "dev.gorequest.oauth"
 	// maxKeychainChunkPayloadBytes leaves room inside MaxKeychainSecretBytes (2560 on Windows) for UTF-8 safety.
 	maxKeychainChunkPayloadBytes = 2048
@@ -555,7 +556,7 @@ const loopbackSuccessHTML = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GoRequest — Authorization Complete</title>
+<title>GoTo — Authorization Complete</title>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
 .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 32px 40px; max-width: 420px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
@@ -568,7 +569,7 @@ p { font-size: 14px; color: #94a3b8; margin: 0; line-height: 1.5; }
 <div class="card">
   <div class="badge">OAuth 2.0 / OIDC</div>
   <h1>Sign-in Complete</h1>
-  <p>Authorization response received by GoRequest. You may safely close this browser tab and return to the application.</p>
+  <p>Authorization response received by GoTo. You may safely close this browser tab and return to the application.</p>
 </div>
 </body>
 </html>`
@@ -577,7 +578,7 @@ const loopbackFailureHTML = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GoRequest — Authorization Failed</title>
+<title>GoTo — Authorization Failed</title>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
 .card { background: #1e293b; border: 1px solid #7f1d1d; border-radius: 12px; padding: 32px 40px; max-width: 420px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
@@ -590,7 +591,7 @@ p { font-size: 14px; color: #94a3b8; margin: 0; line-height: 1.5; }
 <div class="card">
   <div class="badge">Authorization Error</div>
   <h1>Sign-in Not Completed</h1>
-  <p>The authorization server did not complete sign-in. Please return to GoRequest to view details or try again.</p>
+  <p>The authorization server did not complete sign-in. Please return to GoTo to view details or try again.</p>
 </div>
 </body>
 </html>`

@@ -12,8 +12,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // Runner assertion & extraction editor (A02 phase 2).

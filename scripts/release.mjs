@@ -63,6 +63,9 @@ async function main() {
   const target = options['--platform'] || `${process.platform === 'win32' ? 'windows' : process.platform}/${process.arch === 'x64' ? 'amd64' : process.arch}`;
   const names = assetNames(version, target);
   const [os, arch] = target.split('/');
+  const clean = capture('git', ['status', '--porcelain']) === '';
+  const revision = clean ? capture('git', ['rev-parse', '--verify', 'HEAD']) : '';
+  if (revision && !/^[0-9a-f]{40}$/.test(revision)) throw new Error('Invalid source revision');
   if ((os === 'windows' ? 'win32' : os) !== process.platform) throw new Error('Packaging must run on the target OS');
   mkdirSync(output, { recursive: true });
   const stage = mkdtempSync(join(output, '.release-'));
@@ -70,10 +73,10 @@ async function main() {
     if (os === 'linux') {
       const payload = join(stage, 'portable');
       mkdirSync(payload);
-      run('go', ['build', '-trimpath', '-ldflags', `-s -w -X gorequest/internal/desktop.buildVersion=${version}`, '-o', join(payload, 'gorequest-desktop'), './cmd/gorequest-desktop'], { GOOS: os, GOARCH: arch, CGO_ENABLED: '0' });
-      copyFileSync(join(root, 'LICENSE'), join(payload, 'LICENSE'));
-      writeFileSync(join(payload, 'README.txt'), 'GoRequest native Linux build\nRun ./gorequest-desktop\nRuntime dependencies: GTK 3, Pango, Cairo, libepoxy, libsecret, CA certificates.\nFor desktop integration and dependency installation, use the matching .deb.\n');
-      run('tar', ['-czf', join(stage, names[0]), '-C', payload, 'gorequest-desktop', 'LICENSE', 'README.txt']);
+      run('go', ['build', '-trimpath', '-ldflags', `-s -w -X github.com/Ericwyn/goto/internal/desktop.buildVersion=${version} -X github.com/Ericwyn/goto/internal/desktop.buildSourceRevision=${revision}`, '-o', join(payload, 'goto-desktop'), './cmd/goto-desktop'], { GOOS: os, GOARCH: arch, CGO_ENABLED: '0' });
+      for (const file of ['LICENSE', 'NOTICE']) copyFileSync(join(root, file), join(payload, file));
+      writeFileSync(join(payload, 'README.txt'), 'GoTo native Linux build\nRun ./goto-desktop\nRuntime dependencies: GTK 3, Pango, Cairo, libepoxy, libsecret, CA certificates.\nFor desktop integration and dependency installation, use the matching .deb.\n');
+      run('tar', ['-czf', join(stage, names[0]), '-C', payload, 'goto-desktop', 'LICENSE', 'NOTICE', 'README.txt']);
       run('sh', [join(root, 'scripts/build-deb.sh'), '--version', version, '--arch', arch, '--output', stage]);
     } else {
       const tools = join(stage, 'tools');
@@ -84,15 +87,15 @@ async function main() {
       // Restore byte-for-byte even when compilation/packaging fails.
       writeFileSync(configPath, JSON.stringify({ ...config, version }, null, 2) + '\n');
       try {
-        run(join(tools, os === 'windows' ? 'mygo.exe' : 'mygo'), ['build', '-platform', target, '-skip-notarize', '-o', join(stage, 'build')], { CGO_ENABLED: '0', PATH: tools + delimiter + process.env.PATH });
+        run(join(tools, os === 'windows' ? 'mygo.exe' : 'mygo'), ['build', '-platform', target, '-skip-notarize', '-o', join(stage, 'build')], { CGO_ENABLED: '0', MYGO_LDFLAGS: `-X github.com/Ericwyn/goto/internal/desktop.buildSourceRevision=${revision}`, PATH: tools + delimiter + process.env.PATH });
       } finally { writeFileSync(configPath, original); }
       const built = join(stage, 'build', `${os}-${arch}`);
       copyFileSync(join(built, names[0]), join(stage, names[0]));
       if (os === 'darwin') {
-        run('tar', ['-czf', join(stage, names[1]), '-C', built, 'GoRequest.app']);
+        run('tar', ['-czf', join(stage, names[1]), '-C', built, 'GoTo.app']);
       } else {
         // Pass paths as environment data rather than interpolating PowerShell code.
-        run('pwsh', ['-NoProfile', '-Command', '$ErrorActionPreference="Stop"; Compress-Archive -LiteralPath @((Join-Path $env:PACKAGE_SOURCE "GoRequest.exe"), (Join-Path $env:PACKAGE_SOURCE "LICENSE")) -DestinationPath $env:PACKAGE_ZIP'], { PACKAGE_SOURCE: built, PACKAGE_ZIP: join(stage, names[1]) });
+        run('pwsh', ['-NoProfile', '-Command', '$ErrorActionPreference="Stop"; Compress-Archive -LiteralPath @((Join-Path $env:PACKAGE_SOURCE "GoTo.exe"), (Join-Path $env:PACKAGE_SOURCE "LICENSE"), (Join-Path $env:PACKAGE_SOURCE "NOTICE")) -DestinationPath $env:PACKAGE_ZIP'], { PACKAGE_SOURCE: built, PACKAGE_ZIP: join(stage, names[1]) });
       }
     }
     for (const name of names) if (!existsSync(join(stage, name)) || statSync(join(stage, name)).size === 0) throw new Error(`Missing asset: ${name}`);

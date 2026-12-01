@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/update"
+	"github.com/Ericwyn/goto/internal/update"
 )
 
 // handoffRig wires a Manager with fake installer and fake quit that record the
@@ -151,7 +151,7 @@ func TestHandoffSaveFailureBlocksUntilCanceled(t *testing.T) {
 	r := newHandoffRig(t)
 	apps := r.openDirty(t, 1)
 	tab := apps[0].ps.activeTab()
-	path := filepath.Join(apps[0].ps.root, ".gorequest", tab.Entry.RelPath)
+	path := filepath.Join(apps[0].ps.root, ".goto", tab.Entry.RelPath)
 	if err := os.Remove(path); err != nil {
 		t.Fatal(err)
 	}

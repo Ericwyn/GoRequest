@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/runner"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/runner"
 	"weak"
 )
 

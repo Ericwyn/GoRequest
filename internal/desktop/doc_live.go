@@ -9,12 +9,12 @@ import (
 	"github.com/egoist/mygo/ui/markdown"
 	"github.com/egoist/mygo/ui/markdown/parser"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
-	"gorequest/internal/docgen"
-	"gorequest/internal/docmention"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docgen"
+	"github.com/Ericwyn/goto/internal/docmention"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 // This file owns the rendered document canvas (Section 3): one vertical

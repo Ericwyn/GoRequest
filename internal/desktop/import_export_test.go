@@ -195,7 +195,7 @@ func TestDesktopExportModalRedactedCURLPortableBundleAndOverwriteGuard(t *testin
 	}
 	tt.Frame()
 
-	bundlePath := filepath.Join(t.TempDir(), "workspace.gorequest-bundle.zip")
+	bundlePath := filepath.Join(t.TempDir(), "workspace.goto-bundle.zip")
 	a.Interop().ExportOutputPath = bundlePath
 	if err := tt.Click("Export to File"); err != nil {
 		t.Fatalf("click Export to File: %v", err)

@@ -8,8 +8,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/gitservice"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/gitservice"
 )
 
 // panel renders the Git rail view. It is reached through the integration
@@ -174,7 +174,7 @@ func (g *gitController) list(c *ui.Context, t *ui.Theme, p uikit.Palette, m *git
 	})
 }
 
-// displayEntries puts changes under this project first, so a GoRequest folder
+// displayEntries puts changes under this project first, so a GoTo folder
 // inside a large business repository is immediately visible. Order within each
 // group stays path-sorted and stable.
 func (g *gitController) displayEntries() []gitservice.Entry {

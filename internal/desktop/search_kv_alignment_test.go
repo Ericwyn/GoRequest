@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/desktop/uikit"
 )
 
 func TestSidebarSearchSingleFocusOutline(t *testing.T) {

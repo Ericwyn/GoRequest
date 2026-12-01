@@ -3,9 +3,9 @@ package desktop
 import (
 	"strings"
 
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
-	docmd "gorequest/internal/markdown"
 )
 
 // Structural list edits always replace canonical source once; content input

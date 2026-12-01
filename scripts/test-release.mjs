@@ -10,12 +10,12 @@ const cli = fileURLToPath(new URL('./release.mjs', import.meta.url));
 test('strict SemVer, including Debian ordering and build identifiers', () => {
   for (const value of ['1.2.3', 'v1.2.3-beta.1', 'v1.2.3-beta-test+build-hyphen']) assert.equal(versionOf(value), value.replace(/^v/, ''));
   for (const value of ['1.2', '01.2.3', '1.2.3-01', '1.2.3-', '1.2.3\n', '1.2.3/evil', '1.2.3;id', '--help']) assert.throws(() => versionOf(value));
-  assert.equal(assetNames('v1.2.3+build-test', 'linux/arm64')[1], 'gorequest_1.2.3+build-test_arm64.deb');
-  assert.equal(assetNames('v1.2.3-beta-test+build-test', 'linux/amd64')[1], 'gorequest_1.2.3~beta-test+build-test_amd64.deb');
+  assert.equal(assetNames('v1.2.3+build-test', 'linux/arm64')[1], 'goto-desktop_1.2.3+build-test_arm64.deb');
+  assert.equal(assetNames('v1.2.3-beta-test+build-test', 'linux/amd64')[1], 'goto-desktop_1.2.3~beta-test+build-test_amd64.deb');
   assert.throws(() => assetNames('1.2.3', 'linux/386'));
 });
 test('complete release, deterministic hashes, missing/extra/empty guards', () => {
-  const output = mkdtempSync(join(tmpdir(), 'gorequest release test '));
+  const output = mkdtempSync(join(tmpdir(), 'goto release test '));
   const invoke = (command = 'verify', extra = []) => spawnSync(process.execPath, [cli, command, '--version', 'v1.2.3', '--output', output, ...extra], { encoding: 'utf8', cwd: tmpdir() });
   try {
     const names = targets.flatMap(target => assetNames('1.2.3', target));

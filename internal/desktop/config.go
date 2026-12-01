@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const (
-	configDirName     = "GoRequest"
+	configDirName     = "GoTo"
 	configFileName    = "config.json"
 	maxRecentProjects = 25
 )
@@ -106,7 +106,7 @@ func configFilePath() string {
 	if err != nil || dir == "" {
 		return ""
 	}
-	return filepath.Join(dir, configDirName, configFileName)
+	return filepath.Join(core.UserDataDirectory(dir), configFileName)
 }
 
 func newConfigStore(path string) *configStore {
@@ -403,7 +403,7 @@ func (s *configStore) setRecentName(path, name string) {
 }
 
 // normalizeProjectPath resolves a user-supplied path to the canonical project
-// root directory (the folder that contains .gorequest/), resolving symlinks so
+// root directory (the folder that contains .goto/), resolving symlinks so
 // that "." and an absolute path to the same project compare equal.
 func normalizeProjectPath(path string) (string, error) {
 	gq, err := core.LocateProjectDir(path)

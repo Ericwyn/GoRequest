@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func writeProject(t *testing.T, name string) string {
@@ -23,7 +23,7 @@ func TestNormalizeProjectPathDedup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := normalizeProjectPath(filepath.Join(dir, ".gorequest"))
+	b, err := normalizeProjectPath(filepath.Join(dir, ".goto"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestNormalizeProjectPathDedup(t *testing.T) {
 
 func TestNormalizeProjectPathInvalid(t *testing.T) {
 	if _, err := normalizeProjectPath(filepath.Join(t.TempDir(), "missing")); err == nil {
-		t.Fatal("expected error for a folder without .gorequest/")
+		t.Fatal("expected error for a folder without .goto/")
 	}
 }
 

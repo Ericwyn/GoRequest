@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 func projOf(t *testing.T, src string) (Block, Projection) {

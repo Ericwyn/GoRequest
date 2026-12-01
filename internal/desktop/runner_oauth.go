@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 type runnerOAuthProvider struct {

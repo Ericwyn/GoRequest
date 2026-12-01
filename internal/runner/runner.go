@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // redactorGuard makes the run-level Redactor safe to mutate from row/step

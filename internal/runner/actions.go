@@ -9,7 +9,7 @@ import (
 
 	mrand "math/rand"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func validActionName(s string) bool {

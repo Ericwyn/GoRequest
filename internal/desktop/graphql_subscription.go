@@ -9,9 +9,9 @@ import (
 	"time"
 	"weak"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
-	gows "gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
+	gows "github.com/Ericwyn/goto/internal/websocket"
 )
 
 // gql_subscription.go owns the graphql-transport-ws subscription lifecycle for

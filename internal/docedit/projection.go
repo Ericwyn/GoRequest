@@ -7,7 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui/markdown/parser"
 
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // A Projection is the content view of one block: the text the in-place

@@ -785,7 +785,7 @@ func StageOpenAPIFileImport(p *Project, filePath string, opts OpenAPIImportOptio
 }
 
 // StageOpenAPIImport stages an OpenAPI 3.1, 3.2, 3.0, or Swagger 2.0 specification
-// into a GoRequest Project using B08's ImportPlan / B01's ChangeSet / B05's Redactor.
+// into a GoTo Project using B08's ImportPlan / B01's ChangeSet / B05's Redactor.
 func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIImportOptions) (*ImportPlan, error) {
 	if p == nil || p.Store == nil {
 		return nil, errors.New("target project is nil")
@@ -885,7 +885,7 @@ func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIIm
 			Code:       "swagger-2.0-migrated-to-openapi-3.1",
 			Severity:   LossInfo,
 			SourcePath: filename,
-			Message:    "Swagger 2.0 specification migrated to GoRequest HTTP requests, OpenAPI 3.1 operation contracts, and JSON Schema Draft 2020-12 schemas.",
+			Message:    "Swagger 2.0 specification migrated to GoTo HTTP requests, OpenAPI 3.1 operation contracts, and JSON Schema Draft 2020-12 schemas.",
 		})
 	} else if valReport.Kind == SpecKindOpenAPI30 {
 		losses = append(losses, LossItem{
@@ -927,7 +927,7 @@ func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIIm
 		return nil, err
 	}
 
-	// 1. Stage reusable component schemas / Swagger definitions into `.gorequest/schemas/<slug>.schema.json`
+	// 1. Stage reusable component schemas / Swagger definitions into `.goto/schemas/<slug>.schema.json`
 	schemaRefToRelPath := map[string]string{}
 	rawSchemasMap := extractRootSchemasMap(root, valReport.Kind)
 	for _, schemaName := range sortedMapKeys(rawSchemasMap) {
@@ -956,7 +956,7 @@ func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIIm
 		schemaRefToRelPath["#/definitions/"+schemaName] = schemaRel
 	}
 
-	// 2. Stage reusable security schemes into `.gorequest/auth/<id>.auth.yaml`
+	// 2. Stage reusable security schemes into `.goto/auth/<id>.auth.yaml`
 	secSchemesMeta := map[string]OpenAPISecuritySchemeMeta{}
 	schemeNameToAuthID := map[string]string{}
 	rawSecSchemes := extractRootSecuritySchemesMap(root, valReport.Kind)
@@ -968,7 +968,7 @@ func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIIm
 		meta := parseSecuritySchemeMeta(sm)
 		secSchemesMeta[secName] = meta
 
-		authScheme, secretSlot, supported := buildGoRequestAuthScheme(secName, meta)
+		authScheme, secretSlot, supported := buildGoToAuthScheme(secName, meta)
 		if !supported {
 			continue
 		}
@@ -1040,7 +1040,7 @@ func StageOpenAPIImport(p *Project, data []byte, filename string, opts OpenAPIIm
 		return nil, err
 	}
 
-	// 4. Stage Operations -> `.gorequest/collections/.../*.request.yaml`
+	// 4. Stage Operations -> `.goto/collections/.../*.request.yaml`
 	globalSecReqs := parseSecurityRequirementSlice(root["security"])
 	globalConsumes := extractStringSlice(root["consumes"])
 	globalProduces := extractStringSlice(root["produces"])
@@ -1628,7 +1628,7 @@ func parseSecuritySchemeMeta(sm map[string]any) OpenAPISecuritySchemeMeta {
 	}
 }
 
-func buildGoRequestAuthScheme(secName string, meta OpenAPISecuritySchemeMeta) (*AuthScheme, string, bool) {
+func buildGoToAuthScheme(secName string, meta OpenAPISecuritySchemeMeta) (*AuthScheme, string, bool) {
 	t := strings.ToLower(strings.TrimSpace(meta.Type))
 	slotBase := sanitizeSecretSlotName(secName, "api_auth")
 	switch t {

@@ -699,8 +699,8 @@ func TestJSONResponsesCarryDemoMarker(t *testing.T) {
 
 	for _, path := range []string{"/health", "/users", "/format/json", "/status/404"} {
 		resp, _ := request(t, srv.Client(), http.MethodGet, srv.URL+path, nil)
-		if got := resp.Header.Get("X-Demo-Server"); got != "gorequest-demo" {
-			t.Fatalf("%s X-Demo-Server = %q, want gorequest-demo", path, got)
+		if got := resp.Header.Get("X-Demo-Server"); got != "goto-demo" {
+			t.Fatalf("%s X-Demo-Server = %q, want goto-demo", path, got)
 		}
 	}
 }

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // fakeTransport is a synchronous in-memory Transport. Inbox messages are

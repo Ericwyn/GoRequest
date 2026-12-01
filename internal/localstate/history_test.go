@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func rec(ts time.Time, id, method, u string, status int) Record {

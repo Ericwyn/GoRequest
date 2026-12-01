@@ -3,7 +3,7 @@ package runner
 import (
 	"context"
 	"encoding/json"
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 	"strings"
 	"testing"
 )

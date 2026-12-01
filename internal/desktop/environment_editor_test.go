@@ -8,7 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // writeProjectWithoutEnvs creates a project then removes its environments so a
@@ -16,7 +16,7 @@ import (
 func writeProjectWithoutEnvs(t *testing.T, name string) string {
 	t.Helper()
 	dir := writeProject(t, name)
-	if err := os.RemoveAll(filepath.Join(dir, ".gorequest", "environments")); err != nil {
+	if err := os.RemoveAll(filepath.Join(dir, ".goto", "environments")); err != nil {
 		t.Fatal(err)
 	}
 	return dir
@@ -230,7 +230,7 @@ func TestEnvEditorCancelAndDiscardDoNotWrite(t *testing.T) {
 	if len(ps.project.Environments) != before {
 		t.Fatal("cancel/discard must not change the environment model")
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".gorequest", "environments", "draft.yaml")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, ".goto", "environments", "draft.yaml")); !os.IsNotExist(err) {
 		t.Fatal("cancel/discard must not write a file")
 	}
 }
@@ -274,7 +274,7 @@ func TestEnvEditorProjectIsolation(t *testing.T) {
 	if _, ok := psB.project.Environments["alpha-only"]; ok {
 		t.Fatal("A's draft leaked into B")
 	}
-	if _, err := os.Stat(filepath.Join(dirB, ".gorequest", "environments", "alpha-only.yaml")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dirB, ".goto", "environments", "alpha-only.yaml")); !os.IsNotExist(err) {
 		t.Fatal("A's environment file must not be written under B")
 	}
 

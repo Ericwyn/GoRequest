@@ -12,16 +12,16 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
-// newFixtureProject creates a temporary, real .gorequest/ project loaded via
+// newFixtureProject creates a temporary, real .goto/ project loaded via
 // core.OpenProject. No shared project, real credential store or remote service
 // is touched. Asserts are declared as raw yaml.Node entries in request files.
 func newFixtureProject(t *testing.T, requests map[string]string) (*core.Project, string) {
 	t.Helper()
 	root := t.TempDir()
-	gq := filepath.Join(root, ".gorequest")
+	gq := filepath.Join(root, ".goto")
 	store := core.NewStore(gq)
 	projectYAML := []byte("schemaVersion: 1\nid: fixture-project\nname: Fixture\nvariables:\n  baseUrl: http://fixture.invalid\n")
 	if err := store.WriteAtomic("project.yaml", projectYAML); err != nil {

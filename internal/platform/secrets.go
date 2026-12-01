@@ -6,11 +6,11 @@ import (
 	"strings"
 	"unicode"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // EnvSecrets resolves secrets from environment variables named
-// GOREQUEST_SECRET_<NAME>, where NAME is upper-cased with non-alphanumeric
+// GOTO_SECRET_<NAME>, where NAME is upper-cased with non-alphanumeric
 // characters turned into underscores. This keeps secret values out of project
 // files and works in headless CI without a GUI.
 type EnvSecrets struct {
@@ -18,7 +18,7 @@ type EnvSecrets struct {
 }
 
 // NewEnvSecrets returns an environment-backed secret provider.
-func NewEnvSecrets() EnvSecrets { return EnvSecrets{Prefix: "GOREQUEST_SECRET_"} }
+func NewEnvSecrets() EnvSecrets { return EnvSecrets{Prefix: "GOTO_SECRET_"} }
 
 // Get returns the secret value if the environment variable is set and non-empty.
 func (e EnvSecrets) Get(name string) (string, bool) {
@@ -27,6 +27,11 @@ func (e EnvSecrets) Get(name string) (string, bool) {
 	}
 	key := e.Prefix + NormalizeSecretName(name)
 	v, ok := os.LookupEnv(key)
+	// Original deployments can keep their environment configuration. An
+	// explicitly set (even empty) GoTo value always takes precedence.
+	if !ok && e.Prefix == "GOTO_SECRET_" {
+		v, ok = os.LookupEnv("GOREQUEST_SECRET_" + NormalizeSecretName(name))
+	}
 	if !ok || v == "" {
 		return "", false
 	}

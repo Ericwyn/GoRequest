@@ -1,7 +1,7 @@
 package desktop
 
 import (
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/docgen"
 
 	"github.com/egoist/mygo/ui"
 )

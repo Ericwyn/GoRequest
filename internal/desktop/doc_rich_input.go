@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 type docRichRow struct {

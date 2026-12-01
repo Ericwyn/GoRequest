@@ -1,4 +1,4 @@
-module gorequest
+module github.com/Ericwyn/goto
 
 go 1.27.3
 

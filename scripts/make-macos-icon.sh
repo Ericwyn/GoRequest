@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild the macOS app icon from the user-provided GoRequest logo.
+# Rebuild the macOS app icon from the user-provided GoTo logo.
 #
 # This is a deterministic technical conversion only: Go scales the source
 # onto a transparent canvas with macOS optical margins, sips resamples it to
@@ -13,17 +13,17 @@
 #
 #   sh scripts/make-macos-icon.sh
 #
-# Committed outputs (safe to keep): assets/brand/gorequest.icns,
-# assets/brand/gorequest-512.png, internal/brand/gorequest-macos.png.
+# Committed outputs (safe to keep): assets/brand/goto.icns,
+# assets/brand/goto-512.png, internal/brand/goto-macos.png.
 # The temporary .iconset is created in a
 # mktemp dir and removed, so no intermediate iconset lands in Git.
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SRC="$ROOT/assets/brand/gorequest-logo.png"
-ICNS="$ROOT/assets/brand/gorequest.icns"
-PNG512="$ROOT/assets/brand/gorequest-512.png"
-MACPNG="$ROOT/internal/brand/gorequest-macos.png"
+SRC="$ROOT/assets/brand/goto-logo.png"
+ICNS="$ROOT/assets/brand/goto.icns"
+PNG512="$ROOT/assets/brand/goto-512.png"
+MACPNG="$ROOT/internal/brand/goto-macos.png"
 
 if [ ! -f "$SRC" ]; then
   echo "missing source: $SRC" >&2
@@ -45,9 +45,9 @@ if [ "$W" != 1600 ] || [ "$H" != 1600 ] || [ "$A" != "yes" ]; then
   exit 1
 fi
 
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/gorequest-iconset.XXXXXX")
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/goto-iconset.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
-ICN="$TMP/gorequest.iconset"
+ICN="$TMP/goto.iconset"
 mkdir -p "$ICN"
 
 (cd "$ROOT" && go run ./scripts/macos-icon "$SRC" "$MACPNG")

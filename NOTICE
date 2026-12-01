@@ -1,0 +1,31 @@
+GoTo — a modified version of GoRequest
+
+Current project and corresponding source:
+  https://github.com/Ericwyn/goto
+Original project:
+  https://github.com/Flyinsky2004/GoRequest
+Original author: Flyinsky2004 (w2084151024@gmail.com) and GoRequest contributors.
+Original code and artwork remain attributable to their respective authors.
+GoTo modifications: Copyright (C) 2026 Ericwyn and GoTo contributors.
+Existing copyright notices and the original Git history are retained.
+
+Modification notice — 2026-12-01
+This is an independently maintained modified version, not an official release
+of GoRequest. Changes include desktop UI, interaction and accessibility/layout
+refinements, font and scaling controls, packaging/release automation, the GoTo
+name, and the Ericwyn/goto update source. Git history records individual changes.
+No endorsement by the original author is implied.
+
+This program is free software: you may redistribute and modify it under the
+GNU Affero General Public License, version 3. The complete license is provided
+in LICENSE. This notice does not remove or replace any existing license terms.
+
+This program is distributed WITHOUT ANY WARRANTY, to the extent permitted by
+applicable law; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See LICENSE sections 15 and 16.
+
+Binary distributors must provide the complete Corresponding Source for the
+exact version distributed, including required build/install scripts, under the
+license's applicable source-delivery terms. A link to an unrelated version or
+to the original project alone is not a substitute. If a modified version is
+used to interact with users remotely over a network, section 13 applies.

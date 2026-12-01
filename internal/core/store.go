@@ -48,7 +48,7 @@ func Digest(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// Store reads and writes files rooted at a single .gorequest directory. All
+// Store reads and writes files rooted at a single .goto directory. All
 // relative paths are confined to that directory; path traversal and symlink
 // escapes (including dangling symlinks) are rejected.
 type Store struct {
@@ -56,7 +56,7 @@ type Store struct {
 	Limits StoreLimits
 }
 
-// NewStore returns a Store rooted at the given .gorequest directory.
+// NewStore returns a Store rooted at the given .goto directory.
 func NewStore(root string) *Store { return &Store{Root: root} }
 
 // EffectiveLimits returns the store's limits with defaults filled in.

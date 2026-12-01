@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Expansion is the result of deriving the card blocks of one document.
@@ -113,7 +113,7 @@ func ExpandDoc(project *core.Project, src string, opts CardOptions) (*Expansion,
 			continue
 		}
 
-		if trimmed == EndMarker {
+		if isEndMarker(trimmed) {
 			// A stray end marker without an open generated block: keep it so
 			// the author sees and removes it; DiagnoseRefs reports it.
 			exp.StrayEndLines = append(exp.StrayEndLines, i+1)
@@ -133,7 +133,7 @@ func ExpandDoc(project *core.Project, src string, opts CardOptions) (*Expansion,
 // BeginMarker is user content and is never consumed. Markers inside code
 // regions (a fenced example quoting the syntax) do not close the block.
 func generatedBlockEnd(lines []string, start int) int {
-	if start >= len(lines) || strings.TrimSpace(strings.TrimRight(lines[start], "\r\n")) != BeginMarker {
+	if start >= len(lines) || !isBeginMarker(strings.TrimSpace(strings.TrimRight(lines[start], "\r\n"))) {
 		return start - 1
 	}
 	var fence fenceTracker
@@ -143,7 +143,7 @@ func generatedBlockEnd(lines []string, start int) int {
 			continue
 		}
 		trimmed := strings.TrimSpace(t)
-		if trimmed == EndMarker {
+		if isEndMarker(trimmed) {
 			return i
 		}
 		if _, isDirective, _ := ParseDirectiveLine(t); isDirective {
@@ -199,5 +199,5 @@ func missingRequestNote() string {
 // ExpandedSourceHasRefs reports whether src contains anything docgen would
 // change; cheap check for preview hot paths.
 func ExpandedSourceHasRefs(src string) bool {
-	return strings.Contains(src, "<!-- gorequest:") || strings.Contains(src, "gorequest://")
+	return strings.Contains(src, "<!-- gorequest:") || strings.Contains(src, "<!-- goto:") || strings.Contains(src, "goto://") || strings.Contains(src, "gorequest://")
 }

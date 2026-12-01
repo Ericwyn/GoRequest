@@ -1,4 +1,4 @@
-// Package snippet turns a saved GoRequest request definition plus a chosen
+// Package snippet turns a saved GoTo request definition plus a chosen
 // environment into reviewable call-example code in cURL, Go, Python,
 // JavaScript and TypeScript (documentation-codegen.md §4).
 //
@@ -21,7 +21,7 @@ import (
 	"errors"
 	"fmt"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Language identifies one supported snippet target.
@@ -150,7 +150,7 @@ func Generate(p *core.Project, entry *core.RequestEntry, lang Language, opts Opt
 	res.Notes = append(res.Notes,
 		Note{Code: "snippet-network-policy",
 			Severity: SeverityInfo,
-			Message:  "GoRequest may run with device-level proxy, custom CA/mTLS, stage timeouts, redirect policy or a cookie jar (Network settings); generated code runs with the target runtime's defaults (TLS verification on) — review the network profile before treating behavior as identical"})
+			Message:  "GoTo may run with device-level proxy, custom CA/mTLS, stage timeouts, redirect policy or a cookie jar (Network settings); generated code runs with the target runtime's defaults (TLS verification on) — review the network profile before treating behavior as identical"})
 
 	var code string
 	switch lang {

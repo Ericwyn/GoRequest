@@ -41,7 +41,7 @@
    - `TLSConfig.InsecureSkipVerify` 默认 `false`；最低版本默认 `TLS 1.2`。
    - 当 `MergedTargetPolicy.EnforceTLSVerify == true`（本机默认开启）时，任何尝试设置 `InsecureSkipVerify: true` 的调用在发网前直接返回 `*ConfigError`。
 2. **系统 CA 与自定义 CA 组合**：
-   - `UseSystemCA` 默认 `true`（加载 `x509.SystemCertPool()`）；`CustomCARef` 支持通过 `local:<slot>` 或 `.gorequest/` 相对路径加载 PEM 根证书/中间证书（上限 `4 MiB`，校验有效 `CERTIFICATE` PEM 块）。
+   - `UseSystemCA` 默认 `true`（加载 `x509.SystemCertPool()`）；`CustomCARef` 支持通过 `local:<slot>` 或 `.goto/` 相对路径加载 PEM 根证书/中间证书（上限 `4 MiB`，校验有效 `CERTIFICATE` PEM 块）。
 3. **mTLS 私钥仅限本机槽位映射**：
    - `ClientKeyRef` 强制要求 `local:<slot>` 本机映射槽位（由 `platform.NetworkStore` 或 `LocalFileProvider` 解析为本机绝对路径）；若引用共享项目相对路径（如 `certs/client.key`），在发网前直接拒绝并返回 `*ConfigError`，确保私钥绝不进入 Git 跟踪目录。私钥内容加载后立即登记至 `Redactor`。
 
@@ -49,7 +49,7 @@
 
 1. **无全局状态，严格按项目与会话隔离**：
    - 每个 `projectState` 持有独立的 `*core.CookieJar`（作用域为 `<projectSlug>:<hash>`），不同项目窗口互不共享 Cookie；`CloneForSession` 为单次自动化运行或数据行提供深拷贝隔离副本，子会话 `Set-Cookie` 变更不污染父项目 Cookie 罐。
-   - Cookie 仅驻留内存会话，绝不写入 `.gorequest/` 仓库文件。
+   - Cookie 仅驻留内存会话，绝不写入 `.goto/` 仓库文件。
 2. **RFC 6265 语义与安全防护**：
    - 区分 `HostOnly`（无 `Domain` 属性时仅精确匹配请求主机）与 Domain Cookie（子域匹配）；拒绝跨站域、单标签公共后缀（如 `Domain=com`）及非回环明文 HTTP 写入 `Secure` Cookie。
    - 按最长 `Path` 优先、最早 `CreatedAt` 次之排序发送；`Max-Age < 0` 或过期时间已过的 `Set-Cookie` 自动删除既有条目；所有 Cookie 值自动登记至 `Redactor`。

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 const (
@@ -29,7 +29,7 @@ const (
 func oauthFixtureProject(t *testing.T, requestYAML, suiteYAML string, files map[string]string) *core.Project {
 	t.Helper()
 	root := t.TempDir()
-	store := core.NewStore(filepath.Join(root, ".gorequest"))
+	store := core.NewStore(filepath.Join(root, ".goto"))
 	put := func(rel, body string) {
 		t.Helper()
 		if err := store.WriteAtomic(rel, []byte(body)); err != nil {

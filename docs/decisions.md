@@ -6,7 +6,7 @@
 
 ### ADR-001：固定产品名称
 
-状态：已确定。名称为 **GoRequest**。历史对话讨论过同名生态问题，但本次明确固定名称，不重新启动命名选择。包路径、仓库归属、发布域名和分发渠道仍待实际确认。
+状态：已确定。名称为 **GoTo**。历史对话讨论过同名生态问题，但本次明确固定名称，不重新启动命名选择。包路径、仓库归属、发布域名和分发渠道仍待实际确认。
 
 ### ADR-002：Go + MyGo Native UI
 
@@ -20,7 +20,7 @@
 
 ### ADR-004：Local-first、Git-native、项目文本为事实来源
 
-状态：已确定。项目放 `.gorequest/`，请求独立 YAML，文档独立 Markdown，Schema/示例使用 JSON，协议定义保留 Proto 和 GraphQL SDL。可以与业务代码共仓库，不要求账号、云数据库或 Git 存在。
+状态：已确定。项目放 `.goto/`，请求独立 YAML，文档独立 Markdown，Schema/示例使用 JSON，协议定义保留 Proto 和 GraphQL SDL。可以与业务代码共仓库，不要求账号、云数据库或 Git 存在。
 
 影响：必须支持外部编辑、稳定 ID、差异友好的序列化和明确版本。缓存/索引可重建，不能成为唯一项目资料。
 
@@ -42,14 +42,14 @@
 
 ### ADR-009：取消独立产品 CLI
 
-状态：已确定（2026-11-05，用户决策）。取消 GoRequest 的独立命令行产品：不再提供 `cmd/gorequest`、命令解析、退出码契约、安装/调用示例与分发配置。桌面应用是唯一产品入口；纯 Go Core 保留并由桌面复用。仓库自身的 `go build/test/vet` CI 保留为工程质量门禁，但不代表产品可在无桌面 CI 中运行用户项目。此决策取代 ADR-003 中原“独立 CLI 共享 Core”的 CLI 部分，以及路线图 1.0-A 的 CLI/CI 交付项。
+状态：已确定（2026-11-05，用户决策）。取消 GoTo 的独立命令行产品：不再提供 `cmd/goto`、命令解析、退出码契约、安装/调用示例与分发配置。桌面应用是唯一产品入口；纯 Go Core 保留并由桌面复用。仓库自身的 `go build/test/vet` CI 保留为工程质量门禁，但不代表产品可在无桌面 CI 中运行用户项目。此决策取代 ADR-003 中原“独立 CLI 共享 Core”的 CLI 部分，以及路线图 1.0-A 的 CLI/CI 交付项。
 
 ### ADR-010：Secret 外部化与系统凭据后端
 
 状态：已确定（2026-11-07 按代码事实同步）。凭据值不进入项目文件：项目与环境只保存 secret 名称清单（`secrets:`）与 `{{secret.<name>}}` 引用，实际值从本机凭据后端或显式绑定取得。
 
 - 解析边界为 `SecretProvider` 接口；`{{secret.*}}` 是保留命名空间，不回退到同名普通变量，缺失或后端不可用即报错。secret 值与敏感运行值在预览、导出、错误信息中脱敏。
-- 桌面按 `Override(内存) → 选中后端 → Env` 分层解析；默认后端为系统凭据。用户可显式切换为 `~/.gorequest/secrets` 下按项目/克隆隔离的本地文件，该文件为明文存储，UI 必须如实标识，不能伪装加密。环境变量后端约定为 `GOREQUEST_SECRET_<NAME>`（大写、非字母数字转下划线），用于无 GUI/CI 场景，保持只读覆盖且不参与迁移。
+- 桌面按 `Override(内存) → 选中后端 → Env` 分层解析；默认后端为系统凭据。用户可显式切换为 `~/.goto/secrets` 下按项目/克隆隔离的本地文件，该文件为明文存储，UI 必须如实标识，不能伪装加密。环境变量后端约定为 `GOTO_SECRET_<NAME>`（大写、非字母数字转下划线），用于无 GUI/CI 场景，保持只读覆盖且不参与迁移。
 - 系统凭据采用 MyGo Secrets 适配（macOS Keychain / Windows Credential Manager / Linux Secret Service），项目隔离键为 `<projectSlug>:sha256(规范化项目根)[:16]`；默认后端缺失、锁定或不支持时报不可用，不静默降级到明文文件。本地文件方案仅在用户主动选择后使用，目录 0700、文件 0600、原子写入并拒绝符号链接。
 - 切换存储位置先枚举项目声明与持久管理清单、预读来源、复制并逐项读回校验；全部成功才持久化选择并刷新 HTTP/WS/Runner 使用的 provider 与管理缓存。失败保持旧方案并回滚本轮目标写入，来源副本始终保留；目标已有不同值时由用户显式选择保留或覆盖。Keychain 无法枚举时只覆盖声明与管理清单中的名称，不声称迁移全库。
 - 实现证据：`internal/platform/secrets.go`、`internal/platform/keychain.go`、`internal/platform/keychain_management.go`、`internal/platform/secret_store.go`、`internal/platform/secret_file.go`、`internal/platform/secret_switch.go`；`internal/core/variables.go`、`internal/core/auth.go`、`internal/core/identity_redact.go`；`internal/desktop/manager.go`、`internal/desktop/identity_management.go`。此前 Q-03 的待决策项由本 ADR 收敛。

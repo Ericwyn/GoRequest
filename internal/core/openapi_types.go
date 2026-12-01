@@ -21,7 +21,7 @@ const (
 	SwaggerVersion20 = "2.0"
 )
 
-// SourceMode identifies whether the GoRequest project or an external OpenAPI
+// SourceMode identifies whether the GoTo project or an external OpenAPI
 // specification is the primary contract source of truth (openapi-auth.md §2).
 type SourceMode string
 
@@ -186,7 +186,7 @@ type ContractSourceRef struct {
 }
 
 // OperationContract holds operation-level OpenAPI 3.1/3.2 contract metadata on
-// a GoRequest Request (persisted under `extensions.openapi`).
+// a GoTo Request (persisted under `extensions.openapi`).
 type OperationContract struct {
 	OperationID  string                      `json:"operationId,omitempty" yaml:"operationId,omitempty"`
 	Summary      string                      `json:"summary,omitempty" yaml:"summary,omitempty"`

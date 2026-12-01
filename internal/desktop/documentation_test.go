@@ -8,7 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const docGuideSrc = "# Guide\n\n## Install\n\nBody text.\n\n## Usage\n\nMore text.\n"

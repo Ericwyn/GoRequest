@@ -51,7 +51,7 @@ func generateTestPKI(t *testing.T) *certBundle {
 	}
 	caTmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "GoRequest Test Root CA"},
+		Subject:               pkix.Name{CommonName: "GoTo Test Root CA"},
 		NotBefore:             now,
 		NotAfter:              now.Add(2 * time.Hour),
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
@@ -105,7 +105,7 @@ func generateTestPKI(t *testing.T) *certBundle {
 	}
 	cliTmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(3),
-		Subject:      pkix.Name{CommonName: "gorequest-mtls-client"},
+		Subject:      pkix.Name{CommonName: "goto-mtls-client"},
 		NotBefore:    now,
 		NotAfter:     now.Add(2 * time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature,
@@ -275,7 +275,7 @@ func TestExecuteMTLSClientCertAndLocalPrivateKeyBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatalf("mTLS request failed: %v", err)
 	}
-	if res.Status != 200 || gotClientCN != "gorequest-mtls-client" {
+	if res.Status != 200 || gotClientCN != "goto-mtls-client" {
 		t.Fatalf("mTLS status=%d clientCN=%q", res.Status, gotClientCN)
 	}
 	if res.Trace == nil || !res.Trace.ClientCertUsed {

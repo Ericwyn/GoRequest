@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
 )
 
 func TestFoundationCombinedSettingsAndInteropEntry(t *testing.T) {
@@ -127,7 +127,7 @@ func TestFoundationImportIsRecordedInLocalHistoryAndVisibleToGit(t *testing.T) {
 	if err := g.refreshNow(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	expected := ".gorequest/" + tab.Entry.RelPath
+	expected := ".goto/" + tab.Entry.RelPath
 	found := false
 	for _, e := range g.status.Entries {
 		if e.Path == expected {

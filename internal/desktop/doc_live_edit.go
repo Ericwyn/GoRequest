@@ -7,9 +7,9 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 // Integration hooks for the parallel U07 (tables) and U08 (mentions) modules.

@@ -23,9 +23,9 @@ import (
 // DefaultMaxUploadBytes, and unconfigured file ports fail before network with a
 // ConfigError if a request references files.
 type PlanOptions struct {
-	// ProjectRoot is the absolute path to .gorequest/ (used when ProjectFiles is nil).
+	// ProjectRoot is the absolute path to .goto/ (used when ProjectFiles is nil).
 	ProjectRoot string
-	// ProjectFiles opens relative files strictly confined to .gorequest/.
+	// ProjectFiles opens relative files strictly confined to .goto/.
 	ProjectFiles ProjectFileOpener
 	// LocalFiles resolves explicit "local:<slot>" / localFile mappings on this device.
 	LocalFiles LocalFileProvider

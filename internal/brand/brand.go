@@ -1,4 +1,4 @@
-// Package brand owns the GoRequest logo bytes so the desktop app can use the
+// Package brand owns the GoTo logo bytes so the desktop app can use the
 // original artwork for in-app display and platform-sized icons. The PNGs are
 // embedded: the running binary never depends on a path in
 // the source tree, a checkout layout, or the user's Downloads folder.
@@ -11,18 +11,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// LogoPNG is the user-provided GoRequest logo, unchanged: 1600×1600 RGBA with
+// LogoPNG is the user-provided GoTo logo, unchanged: 1600×1600 RGBA with
 // a transparent area outside its macOS rounded-square container. It is the
 // single source for every derived icon; see scripts/make-macos-icon.sh for the
 // deterministic size/format conversion into an .icns app-bundle resource.
 //
-//go:embed gorequest-logo.png
+//go:embed goto-logo.png
 var LogoPNG []byte
 
 // macOSIconPNG includes transparent optical margins for the Dock. The bundle
 // icon is generated from these same pixels by scripts/make-macos-icon.sh.
 //
-//go:embed gorequest-macos.png
+//go:embed goto-macos.png
 var macOSIconPNG []byte
 
 // logoImage decodes the embedded PNG once. ui.DecodeBitmap accepts PNG and

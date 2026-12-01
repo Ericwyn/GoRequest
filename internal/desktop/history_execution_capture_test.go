@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestFullHistoryPreservesRealStreamThroughExecutionAndReload(t *testing.T) {

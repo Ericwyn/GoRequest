@@ -3,10 +3,13 @@ package desktop
 import (
 	"fmt"
 	"runtime"
+	"runtime/debug"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/legal"
 )
 
 // appearanceDark resolves whether the frame should use the dark palette. An
@@ -178,7 +181,7 @@ func settingsBody(c *ui.Context, t *ui.Theme, cfg *configStore, prefs *workspace
 		content := func() {
 			ui.Scroll(c).Grow(1).FillWidth().FillHeight().Label("settings-content-scroll").Children(func() {
 				uikit.TabContent(c, *selected, func(int) {
-					ui.Column(c).Gap(10).FillWidth().Padding(0, 2).Children(func() {
+					ui.Column(c).Gap(10).FillWidth().Padding(0, 16, 0, 2).Children(func() {
 						settingsCategoryContentWithUpdates(c, p, m, settingsCategory(*selected), cfg, prefs, up, host, setStatus)
 					})
 				})
@@ -398,7 +401,9 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 	if up != nil {
 		version = up.versionLabel(lang)
 	}
-	ui.Column(c).Gap(10).FillWidth().Children(func() {
+	body := ui.Column(c).Gap(10).FillWidth()
+	licenseOpen := ui.Local(body, "about-license-open", func() bool { return false })
+	body.Children(func() {
 		ui.Text(c, titles[int(settingsCategoryAbout)]).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0)
 		ui.Box(c).Radius(12).BorderWidth(1).BorderColor(p.Hairline).Background(p.Sidebar).Padding(4, 12).FillWidth().Children(func() {
 			ui.Column(c).Gap(2).FillWidth().Children(func() {
@@ -406,7 +411,7 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 					ui.Row(c).Gap(10).AlignItems(ui.Center).FillWidth().Children(func() {
 						ui.Text(c, k).Width(96).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine().Shrink(0)
 						if link != "" {
-							ui.Link(c, v, link).FontSize(12).SingleLine().Grow(1)
+							ui.Link(c, v, link).FontSize(uikit.UIFontSize(c, 12)).SingleLine().Grow(1).Tooltip(link)
 							return
 						}
 						ui.Text(c, v).FontSize(uikit.UIFontSize(c, 12)).SingleLine().Grow(1).TextColor(p.Text)
@@ -416,13 +421,20 @@ func settingsAbout(c *ui.Context, p uikit.Palette, m *messages, cfg *configStore
 				infoRow(at.Developer, aboutDeveloperName, "")
 				infoRow(at.Contact, aboutContactEmail, "mailto:"+aboutContactEmail)
 				infoRow(at.Project, aboutProjectURL, aboutProjectURL)
+				infoRow(at.Upstream, "GoRequest · Flyinsky2004", aboutUpstreamURL)
 				infoRow(m.PlatformLabel, runtime.GOOS+"/"+runtime.GOARCH, "")
 				infoRow(m.GoLabel, runtime.Version(), "")
 				infoRow(m.ConfigFileLabel, configLocation(m, cfg), "")
 				infoRow(m.RecentProjectsLabel, fmt.Sprintf("%d", len(cfg.recent())), "")
 			})
 		})
-		ui.Text(c, m.SecretNote).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+		ui.Text(c, at.Attribution).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+		ui.Text(c, at.Warranty).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted)
+		ui.Link(c, at.Source, correspondingSourceURL()).FontSize(uikit.UIFontSize(c, 12))
+		ui.Collapsible(c, at.License, licenseOpen, func() {
+			ui.Text(c, legal.Notice).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
+			ui.Text(c, legal.License).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Text)
+		})
 
 		ui.Text(c, at.Updates).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).LetterSpacing(0)
 		settingsUpdateContent(c, p, lang, host, up, setStatus)
@@ -506,4 +518,32 @@ func historyRetentionValue(choices []string, choice string) int {
 		}
 	}
 	return 90
+}
+
+// correspondingSourceURL prefers the exact source revision recorded by Go.
+// Dirty/development builds cannot claim a public commit is their exact source.
+func correspondingSourceURL() string {
+	if validSourceRevision(buildSourceRevision) {
+		return aboutProjectURL + "/tree/" + buildSourceRevision
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		var rev string
+		modified := false
+		for _, setting := range bi.Settings {
+			switch setting.Key {
+			case "vcs.revision":
+				rev = setting.Value
+			case "vcs.modified":
+				modified = setting.Value == "true"
+			}
+		}
+		if !modified && validSourceRevision(rev) {
+			return aboutProjectURL + "/tree/" + rev
+		}
+	}
+	return aboutProjectURL
+}
+
+func validSourceRevision(rev string) bool {
+	return len(rev) == 40 && strings.Trim(rev, "0123456789abcdef") == ""
 }

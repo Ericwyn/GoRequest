@@ -13,7 +13,7 @@ import (
 // CookieEntry represents a single HTTP cookie stored in an isolated project or
 // session CookieJar, or parsed from a response's Set-Cookie headers.
 // Cookie values are runtime/device-local state and must never be written to
-// shared .gorequest/ repository files.
+// shared .goto/ repository files.
 type CookieEntry struct {
 	Name       string
 	Value      string
@@ -332,7 +332,7 @@ func (j *CookieJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
 // request to u, ordered per RFC 6265 §5.4 (longer Path first, then earlier
 // CreatedAt).
 func (j *CookieJar) Cookies(u *url.URL) []*http.Cookie {
-	entries := j. matchingEntriesForURL(u)
+	entries := j.matchingEntriesForURL(u)
 	if len(entries) == 0 {
 		return nil
 	}

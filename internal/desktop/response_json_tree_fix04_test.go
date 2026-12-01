@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
 )
 
 // fix04TreeFixture renders the production response panel in JSON Tree mode over

@@ -13,7 +13,7 @@ import (
 func createOpenAPITestProject(t *testing.T) *Project {
 	t.Helper()
 	tmp := t.TempDir()
-	gq := filepath.Join(tmp, ".gorequest")
+	gq := filepath.Join(tmp, ".goto")
 	for _, sub := range []string{"collections", "environments", "auth", "docs", "schemas"} {
 		if err := os.MkdirAll(filepath.Join(gq, sub), 0o755); err != nil {
 			t.Fatalf("mkdir %s: %v", sub, err)

@@ -13,9 +13,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
-	"gorequest/internal/protocolrun"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/protocolrun"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 // SuiteDir is the project-relative directory for newly created suite files.

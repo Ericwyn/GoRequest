@@ -1,4 +1,4 @@
-// Package update implements GoRequest's own update check against the public
+// Package update implements GoTo's own update check against the public
 // GitHub Releases API. It is deliberately independent of MyGo's Updater: the
 // published releases carry no MyGo-signed update feed, so calling
 // mygo.Updater would fail with ErrUpdatesDisabled. This package compares real

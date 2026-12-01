@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // ConflictPolicy decides what happens to a name that is bound in both the

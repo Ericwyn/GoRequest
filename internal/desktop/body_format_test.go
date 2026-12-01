@@ -1,8 +1,8 @@
 package desktop
 
 import (
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
 	"strings"
 	"testing"
 	"time"

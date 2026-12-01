@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const redactedLiteral = "***"

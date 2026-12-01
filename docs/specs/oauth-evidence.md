@@ -139,8 +139,8 @@
      5. `Scopes + Audience + UseToken + Subject`：排序去重后的权限范围与目标受众。
    - 不同本地项目克隆目录、不同方案、不同 Client/Scope 绝不串用 Token。
 2. **零共享文件污染与零明文回退**：
-   - `access_token`、`refresh_token`、`id_token`、`client_secret` 绝不写入 `gorequest.yaml`、`auth/*.yaml`、`requests/**/*.yaml` 或任何 Git 跟踪文件。
-   - 持久化缓存通过 `internal/platform.KeychainOAuthTokenStore` 写入系统凭据后端（`service = "gorequest.oauth"`）。
+   - `access_token`、`refresh_token`、`id_token`、`client_secret` 绝不写入 `goto.yaml`、`auth/*.yaml`、`requests/**/*.yaml` 或任何 Git 跟踪文件。
+   - 持久化缓存通过 `internal/platform.KeychainOAuthTokenStore` 写入系统凭据后端（`service = "goto.oauth"`）。
    - 当系统凭据后端返回 `errors.ErrUnsupported` 时：
      - 若开启了持久化要求（`RequirePersistentStore: true` 或显式持久化保存），直接返回 `*core.ConfigError`（含 `errors.ErrUnsupported`），**绝不回退写入本地明文 JSON/YAML 文件**；
      - 仅在用户当前内存会话周期内可选择性使用进程内存缓存（进程退出即销毁）。

@@ -354,19 +354,19 @@ console.log("ts runtime ok");
 }
 
 func TestTypeScriptTypecheckIfAvailable(t *testing.T) {
-	tsc := os.Getenv("GOREQUEST_TSC")
+	tsc := os.Getenv("GOTO_TSC")
 	var args []string
 	if tsc == "" {
 		path, err := exec.LookPath("tsc")
 		if err != nil {
-			t.Skip("tsc is not installed; TypeScript type checking was not run (set GOREQUEST_TSC to a local tsc)")
+			t.Skip("tsc is not installed; TypeScript type checking was not run (set GOTO_TSC to a local tsc)")
 		}
 		tsc = path
 	} else if strings.HasSuffix(tsc, ".js") || strings.HasSuffix(tsc, ".cjs") || strings.HasSuffix(tsc, ".mjs") {
 		args = append(args, tsc)
 		tsc, _ = exec.LookPath("node")
 		if tsc == "" {
-			t.Skip("GOREQUEST_TSC points at a script but node is not installed")
+			t.Skip("GOTO_TSC points at a script but node is not installed")
 		}
 	}
 	if v, err := exec.Command(tsc, append(args, "--version")...).Output(); err != nil {

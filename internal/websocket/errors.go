@@ -9,10 +9,10 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
-// configErrorf builds the same *core.ConfigError the rest of GoRequest uses
+// configErrorf builds the same *core.ConfigError the rest of GoTo uses
 // for pre-network failures, so core.IsConfig and core.Redactor.RedactError
 // keep working unchanged.
 func configErrorf(format string, args ...any) error {

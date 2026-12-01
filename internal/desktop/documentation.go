@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docgen"
 )
 
 // This file owns the document workspace's interaction state and its extra
@@ -617,7 +617,7 @@ func (dm *docMessages) diagText(d core.DocDiagnostic) string {
 	case docgen.DiagBadReference, docgen.DiagRefNoCard, docgen.DiagStrayEnd, docgen.DiagTooManyRefs, docgen.DiagScrubbed:
 		return d.Message
 	case core.DiagMissingRequest, docgen.DiagMissingRequest:
-		// C03: a gorequest reference whose request is not in the project.
+		// C03: a goto reference whose request is not in the project.
 		return fmt.Sprintf(dm.MissingRequestRef, d.Dest)
 	default:
 		return fmt.Sprintf(dm.DiagBadLink, d.Dest)

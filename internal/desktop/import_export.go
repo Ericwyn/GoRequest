@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Import source kind constants for the Import modal segmented switch.
@@ -212,7 +212,7 @@ func (a *App) StageImportPreview() {
 
 	filePath := strings.TrimSpace(st.ImportFilePath)
 	if filePath == "" {
-		st.ImportErr = "Please enter or browse to an import file (.json, .yaml, or .gorequest-bundle.zip)."
+		st.ImportErr = "Please enter or browse to an import file (.json, .yaml, or .goto-bundle.zip)."
 		return
 	}
 	data, err := os.ReadFile(filePath)

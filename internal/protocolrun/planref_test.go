@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // writeFile writes data at root/rel, creating parent directories.

@@ -14,7 +14,7 @@ http:
       value: beta
       enabled: true
     - name: search
-      value: "go request"
+      value: "go to"
       enabled: true
   headers:
     - name: Content-Type
@@ -26,7 +26,7 @@ http:
   body:
     type: json
     value:
-      message: "你好，GoRequest"
+      message: "你好，GoTo"
       nested:
         ok: true
         count: 3

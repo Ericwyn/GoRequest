@@ -479,7 +479,7 @@ func TestValidateSecretName(t *testing.T) {
 			t.Errorf("expected %q to be rejected", bad)
 		}
 	}
-	for _, ok := range []string{"apiToken", "db.password", "GOREQUEST-1"} {
+	for _, ok := range []string{"apiToken", "db.password", "GOTO-1"} {
 		if err := ValidateSecretName(ok); err != nil {
 			t.Errorf("expected %q to be accepted: %v", ok, err)
 		}

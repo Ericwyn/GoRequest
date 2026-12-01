@@ -3,7 +3,7 @@ package desktop
 import (
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // kvCheckSide is the side of the KV enable checkbox's visible box. It is a

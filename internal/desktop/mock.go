@@ -12,10 +12,10 @@ import (
 
 	"runtime"
 
-	"gorequest/internal/core"
-	"gorequest/internal/mockserver"
-	"gorequest/internal/protocolrun/runneradapter"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/protocolrun/runneradapter"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 const defaultWorkspaceMockFileID = "workspace-mocks"
@@ -215,7 +215,7 @@ func (a *App) OpenMockServer() {
 	a.reloadMockCatalogLocked(s)
 }
 
-// ReloadMockRules reloads `.gorequest/mocks/*.mock.yaml` from the current project
+// ReloadMockRules reloads `.goto/mocks/*.mock.yaml` from the current project
 // and recompiles the active scenario snapshot.
 func (a *App) ReloadMockRules() {
 	if a == nil || a.ps == nil || a.ps.project == nil {
@@ -475,7 +475,7 @@ func (a *App) ClearMockAccessLog() {
 
 // CreateMockRuleFromActiveRequest builds a sanitized MockRule from the active
 // request tab (and its last response example if present), saves it to
-// `.gorequest/mocks/workspace-mocks.mock.yaml`, and reloads the mock catalog.
+// `.goto/mocks/workspace-mocks.mock.yaml`, and reloads the mock catalog.
 func (a *App) CreateMockRuleFromActiveRequest() {
 	if a == nil || a.ps == nil || a.ps.project == nil {
 		return

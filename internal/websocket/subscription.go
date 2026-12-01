@@ -12,8 +12,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // GraphQLTransportWS implements the "graphql-transport-ws" subprotocol

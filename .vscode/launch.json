@@ -1,6 +1,6 @@
 {
-  // VS Code debug configurations for GoRequest Desktop (Go extension + Delve).
-  // GoRequest ships a single native desktop app (MyGo Native UI); there is no
+  // VS Code debug configurations for GoTo Desktop (Go extension + Delve).
+  // GoTo ships a single native desktop app (MyGo Native UI); there is no
   // standalone product CLI.
   "version": "0.2.0",
   "configurations": [
@@ -9,7 +9,7 @@
       "type": "go",
       "request": "launch",
       "mode": "auto",
-      "program": "${workspaceFolder}/cmd/gorequest-desktop",
+      "program": "${workspaceFolder}/cmd/goto-desktop",
       "args": ["-project", "examples/sample-project"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
@@ -19,7 +19,7 @@
       "type": "go",
       "request": "launch",
       "mode": "auto",
-      "program": "${workspaceFolder}/cmd/gorequest-desktop",
+      "program": "${workspaceFolder}/cmd/goto-desktop",
       "args": [],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"

@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 func observeDocStates(t *testing.T) map[*Tab]*docViewState {
@@ -123,7 +123,7 @@ func TestDocSlashMenuIconsParseAndPaintDistinctSVGs(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	wantLink := "[@auth/Login](gorequest://request/" + entry.Request.ID + ")\n"
+	wantLink := "[@auth/Login](goto://request/" + entry.Request.ID + ")\n"
 	if got := tab.DocEditor.Buffer.String(); got != wantLink {
 		t.Fatalf("request picker inserted %q, want %q", got, wantLink)
 	}
@@ -448,7 +448,7 @@ func TestDocCanvasSlashOffsetMappingInProjectedBlocks(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	wantTail := "- first\n- [@auth/Login](gorequest://request/" + entry.Request.ID + ")\n"
+	wantTail := "- first\n- [@auth/Login](goto://request/" + entry.Request.ID + ")\n"
 	if !strings.HasSuffix(tab.DocEditor.Buffer.String(), wantTail) {
 		t.Fatalf("list /request result = %q, want suffix %q", tab.DocEditor.Buffer.String(), wantTail)
 	}
@@ -459,7 +459,7 @@ func TestDocCanvasFrontMatterProtectedFromSetextProjectionAndMerge(t *testing.T)
 	a, ps := openTestProject(t, "FrontMatter Protection")
 	entry := addRequestForTest(t, ps, "auth", "Login")
 	fm := "---\ntitle: Payments API\nversion: 2\n---\n"
-	body := "\n## Overview\n\nSee [Guide][g1] and [@auth/login](gorequest://request/" + entry.Request.ID + ").\n\n[g1]: ./guide.md\n"
+	body := "\n## Overview\n\nSee [Guide][g1] and [@auth/login](goto://request/" + entry.Request.ID + ").\n\n[g1]: ./guide.md\n"
 	src := fm + body
 	tab := openDocForTest(t, ps, "docs/frontmatter.md", src)
 	tt := ui.NewTester(a.View, 1200, 820)
@@ -495,7 +495,7 @@ func TestDocCanvasFrontMatterProtectedFromSetextProjectionAndMerge(t *testing.T)
 		t.Fatalf("frontmatter corrupted or merged: %q", got)
 	}
 	if !strings.Contains(got, "[Guide][g1]") || !strings.Contains(got, "[g1]: ./guide.md") ||
-		!strings.Contains(got, "gorequest://request/"+entry.Request.ID) {
+		!strings.Contains(got, "goto://request/"+entry.Request.ID) {
 		t.Fatalf("reference links or request IDs altered: %q", got)
 	}
 }

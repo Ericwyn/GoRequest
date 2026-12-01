@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // SchemaExampleError is returned when a JSON Schema uses constructs outside the

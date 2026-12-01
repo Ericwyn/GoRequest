@@ -3,11 +3,11 @@ package docmention
 import (
 	"strings"
 
-	"gorequest/internal/core"
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/docgen"
 )
 
-// LinkRef is one gorequest://request/ link found in a document, with the
+// LinkRef is one goto://request/ link found in a document, with the
 // source span needed to repair it without touching its label.
 type LinkRef struct {
 	// ID is the request ID the link names, best effort for a malformed one.
@@ -20,14 +20,14 @@ type LinkRef struct {
 	// Start and End bound the whole link; DestStart and DestEnd bound the
 	// destination alone.
 	Start, DestStart, DestEnd, End int
-	// Malformed marks a gorequest:// destination the reference grammar
+	// Malformed marks a goto:// destination the reference grammar
 	// cannot parse.
 	Malformed bool
 	// Found reports that the ID resolves in the owner project.
 	Found bool
 }
 
-// ScanRequestLinks finds every gorequest://request/ link in src and resolves
+// ScanRequestLinks finds every goto://request/ link in src and resolves
 // it against the project snapshot. Code spans and fenced blocks are excluded
 // by docgen's scanner, so a sample link in a code block is not reported as
 // stale. The scan is read-only and sends nothing.

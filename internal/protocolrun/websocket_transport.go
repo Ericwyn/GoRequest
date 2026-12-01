@@ -9,8 +9,8 @@ import (
 
 	gorilla "github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	"gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/websocket"
 )
 
 // defaultFrameQueue bounds frames buffered between the session read pump and

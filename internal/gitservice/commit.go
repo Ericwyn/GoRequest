@@ -82,7 +82,7 @@ func (s *Service) Commit(ctx context.Context, repoRoot string, req CommitRequest
 		}
 	}
 
-	tmpDir, err := os.MkdirTemp("", "gorequest-git-index-*")
+	tmpDir, err := os.MkdirTemp("", "goto-git-index-*")
 	if err != nil {
 		return nil, fmt.Errorf("create isolated git index: %w", err)
 	}
@@ -202,7 +202,7 @@ func (s *Service) Commit(ctx context.Context, repoRoot string, req CommitRequest
 	if _, err := s.run(ctx, root, runOpts{
 		op:       "update-ref",
 		repoRoot: root,
-		args:     []string{"update-ref", "-m", "gorequest: selective commit", ref, commit, old},
+		args:     []string{"update-ref", "-m", "goto: selective commit", ref, commit, old},
 	}); err != nil {
 		return nil, err
 	}

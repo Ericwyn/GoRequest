@@ -9,7 +9,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const localFilesFileName = "local-files.json"
@@ -21,7 +21,7 @@ type localFilesDisk struct {
 // localFileStore persists explicit local-machine file mappings ("local:<slot>"
 // -> absolute local path) in the OS config directory alongside config.json.
 // When path is empty (in-memory test configs), nothing touches disk.
-// Shared .gorequest/ files never receive machine paths.
+// Shared .goto/ files never receive machine paths.
 type localFileStore struct {
 	mu       sync.RWMutex
 	path     string
@@ -207,7 +207,7 @@ func (a *App) BoundLocalFile(ps *projectState, slot string) (string, bool) {
 }
 
 // pickLocalFileDialog opens the native OS file picker (for regular files, never
-// copying into .gorequest/) and delivers the chosen path back on the owning
+// copying into .goto/) and delivers the chosen path back on the owning
 // window's UI thread.
 func (a *App) pickLocalFileDialog(onChosen func(absPath string)) {
 	if a == nil || a.win == nil {
@@ -248,7 +248,7 @@ func (a *App) pickLocalFileDialog(onChosen func(absPath string)) {
 	}()
 }
 
-// projectFilesSuggestions lists existing regular files inside .gorequest/
+// projectFilesSuggestions lists existing regular files inside .goto/
 // (excluding *.request.yaml, *.auth.yaml, environments/*.yaml and project.yaml)
 // as relative '/' suggestions for body.file inputs.
 func projectFilesSuggestions(p *core.Project) []string {

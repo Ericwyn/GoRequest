@@ -1,6 +1,6 @@
 # N04：原生 GraphQL Query/Mutation 首阶段（P02-phase1）
 
-负责人 CC-N04；分支 `cc/N04-graphql-http`；worktree `/private/tmp/gorequest-next5-20261109/graphql`。
+负责人 CC-N04；分支 `cc/N04-graphql-http`；worktree `/private/tmp/goto-next5-20261109/graphql`。
 
 目标：第一等 GraphQL 请求能保存/重开，原生编辑 Document/Variables/operationName，经现有网络鉴权发送 Query/Mutation，明确呈现 data/errors。范围不含 Subscription、Introspection、SDL Explorer、自动补全与完整 Runner GraphQL 断言；必须明确标为后续，不能勾完整 P02。已有 WS 不是 GraphQL Subscription。
 

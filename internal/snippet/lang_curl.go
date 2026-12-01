@@ -57,7 +57,7 @@ func renderCURL(snap *snapshot, res *Result) string {
 // writeReviewHeader writes the reviewable provenance block shared by all
 // language renderers (comment prefix differs by language).
 func writeReviewHeader(b *strings.Builder, snap *snapshot, res *Result, comment string) {
-	fmt.Fprintf(b, "%s Snippet for GoRequest request %s (id: %s)\n", comment, goQuote(snap.Name), snap.ID)
+	fmt.Fprintf(b, "%s Snippet for GoTo request %s (id: %s)\n", comment, goQuote(snap.Name), snap.ID)
 	fmt.Fprintf(b, "%s Runtime: %s\n", comment, res.Runtime)
 	if snap.Auth.Source != "" && snap.Auth.Source != "none" {
 		fmt.Fprintf(b, "%s Auth source: %s\n", comment, snap.Auth.Source)
@@ -72,7 +72,7 @@ func writeReviewHeader(b *strings.Builder, snap *snapshot, res *Result, comment 
 			fmt.Fprintf(b, "%s   %s = <%s>\n", comment, env, desc)
 		}
 	}
-	fmt.Fprintf(b, "%s Secrets and local file paths are never embedded by GoRequest.\n", comment)
+	fmt.Fprintf(b, "%s Secrets and local file paths are never embedded by GoTo.\n", comment)
 	b.WriteByte('\n')
 }
 
@@ -138,7 +138,7 @@ func curlBodyArgs(snap *snapshot, res *Result, args *[]string) {
 		}
 		res.Notes = append(res.Notes, Note{Code: "snippet-urlencoded-runtime-curl",
 			Severity: SeverityWarning,
-			Message:  "urlencoded secret values are encoded by curl --data-urlencode, which may differ from GoRequest's Go-style encoding for spaces (%20 instead of +); verify against the runner if the value is encoding-sensitive"})
+			Message:  "urlencoded secret values are encoded by curl --data-urlencode, which may differ from GoTo's Go-style encoding for spaces (%20 instead of +); verify against the runner if the value is encoding-sensitive"})
 
 	case bodyMultipart:
 		for _, part := range body.Parts {

@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // requestAuthModes lists the request-level auth modes editable in the Auth tab.
@@ -63,7 +63,7 @@ var identityMessagesZh = identityMessages{
 	InheritClearedByFolder: "上级文件夹（%s）已显式清除鉴权，此请求实际不附加凭据。",
 	InheritSummaryMissing:  "上级引用的鉴权方案 %q 未找到，发送前需修正。",
 	ExplicitNoneHint:       "显式清除继承鉴权（此请求不附加任何凭据）。",
-	SchemeRefLabel:         "复用鉴权方案 ID（.gorequest/auth/*.auth.yaml）",
+	SchemeRefLabel:         "复用鉴权方案 ID（.goto/auth/*.auth.yaml）",
 	ChooseScheme:           "选择方案",
 	SchemeResolvedPrefix:   "当前引用方案：%s",
 	SchemeMissingWarning:   "未找到鉴权方案 %q；保存仍保留引用，但发送前需创建该方案。",
@@ -90,7 +90,7 @@ var identityMessagesEn = identityMessages{
 	InheritClearedByFolder: "Folder (%s) explicitly clears inherited auth; sends without credentials.",
 	InheritSummaryMissing:  "Inherited auth scheme %q not found; fix before sending.",
 	ExplicitNoneHint:       "Explicitly clears inherited auth for this request.",
-	SchemeRefLabel:         "Reusable auth scheme ID (.gorequest/auth/*.auth.yaml)",
+	SchemeRefLabel:         "Reusable auth scheme ID (.goto/auth/*.auth.yaml)",
 	ChooseScheme:           "Schemes",
 	SchemeResolvedPrefix:   "Referenced scheme: %s",
 	SchemeMissingWarning:   "Auth scheme %q not found; ref is preserved on save, define it before sending.",

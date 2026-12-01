@@ -6,11 +6,11 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
-	"gorequest/internal/docgen"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
+	"github.com/Ericwyn/goto/internal/docgen"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 // docSlashMenu draws the canvas slash menu below the active block. It is a

@@ -464,11 +464,11 @@ func TestFileSecurityPathTraversalSymlinkAndMissingPreNetwork(t *testing.T) {
 	if err := os.MkdirAll(assetsDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Symlink file pointing outside .gorequest/.
+	// Symlink file pointing outside .goto/.
 	_ = os.Symlink(outsideFile, filepath.Join(assetsDir, "escape-file.txt"))
-	// Symlink directory pointing outside .gorequest/.
+	// Symlink directory pointing outside .goto/.
 	_ = os.Symlink(outsideDir, filepath.Join(assetsDir, "escape-dir"))
-	// Broken symlink inside .gorequest/.
+	// Broken symlink inside .goto/.
 	_ = os.Symlink(filepath.Join(outsideDir, "does-not-exist"), filepath.Join(assetsDir, "broken.txt"))
 
 	var hits atomic.Int32

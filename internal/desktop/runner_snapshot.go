@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/protocolrun/runneradapter"
+	"github.com/Ericwyn/goto/internal/runner"
 	"gopkg.in/yaml.v3"
-	"gorequest/internal/core"
-	"gorequest/internal/protocolrun/runneradapter"
-	"gorequest/internal/runner"
 )
 
 // Preparation runs on the initiating UI thread. Providers are sealed before

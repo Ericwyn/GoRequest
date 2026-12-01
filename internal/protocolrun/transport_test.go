@@ -12,9 +12,9 @@ import (
 
 	gorilla "github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
-	"gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
+	"github.com/Ericwyn/goto/internal/websocket"
 )
 
 func liveBaseOptions(t *testing.T) websocket.Options {

@@ -80,7 +80,7 @@ type IDMapping struct {
 }
 
 // VariableSourceNote explains where an imported variable or secret originates
-// and how it is represented in GoRequest without leaking raw secret values.
+// and how it is represented in GoTo without leaking raw secret values.
 type VariableSourceNote struct {
 	Name          string `json:"name" yaml:"name"`
 	Scope         string `json:"scope" yaml:"scope"`   // environment | collection | request-auth | header | bundle
@@ -151,7 +151,7 @@ func (l ArchiveLimits) withDefaults() ArchiveLimits {
 
 // ImportOptions configures staging for cURL, Postman, or Portable Bundle imports.
 type ImportOptions struct {
-	// TargetFolderRel is an optional folder path inside .gorequest/collections
+	// TargetFolderRel is an optional folder path inside .goto/collections
 	// (e.g. "collections/imported" or "imported"). Empty means "collections".
 	TargetFolderRel string
 	// DefaultRequestName overrides the generated request name for single-request imports.
@@ -430,7 +430,7 @@ func projectRootDir(p *Project) string {
 	if p == nil || p.Dir == "" {
 		return ""
 	}
-	if filepath.Base(p.Dir) == ".gorequest" {
+	if IsProjectDirectoryName(filepath.Base(p.Dir)) {
 		return filepath.Dir(p.Dir)
 	}
 	return p.Dir
@@ -508,7 +508,7 @@ func DetectInteropFormat(data []byte, filename string) (InteropFormat, string, e
 		((data[2] == 3 && data[3] == 4) || (data[2] == 5 && data[3] == 6)) {
 		return FormatPortableBundle, "v1", nil
 	}
-	if strings.HasSuffix(lowerName, ".gorequest-bundle.zip") || strings.HasSuffix(lowerName, ".zip") {
+	if strings.HasSuffix(lowerName, ".goto-bundle.zip") || strings.HasSuffix(lowerName, ".zip") {
 		if len(data) >= 4 && data[0] == 'P' && data[1] == 'K' {
 			return FormatPortableBundle, "v1", nil
 		}

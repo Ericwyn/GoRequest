@@ -19,7 +19,7 @@
 ### Core（纯 Go，无 GUI 依赖）
 
 - `AuthSchemeInfo` / `IdentityReference` / `AuthSchemeInUseError`：方案清单、引用诊断、删除阻断。
-- `ValidateAuthSchemeID(id)`、`ListAuthSchemes()`、`LoadAuthScheme(id)`、`CreateAuthScheme(s)`、`SaveAuthScheme(s, baseline)`、`DeleteAuthScheme(id, baseline, clearReferences)`：`.gorequest/auth/<id>.auth.yaml` 的基线检查 CRUD。`auth.ref` 永远只保存引用 ID，**不会展开成内联方案**。
+- `ValidateAuthSchemeID(id)`、`ListAuthSchemes()`、`LoadAuthScheme(id)`、`CreateAuthScheme(s)`、`SaveAuthScheme(s, baseline)`、`DeleteAuthScheme(id, baseline, clearReferences)`：`.goto/auth/<id>.auth.yaml` 的基线检查 CRUD。`auth.ref` 永远只保存引用 ID，**不会展开成内联方案**。
 - `SaveFolderAuthPreserving(folderRel, auth, baseline)`：用 `MergeCollectionYAML` + `SaveCollectionPreserving` 写 `collection.yaml`，保留 ID/名称/变量/注释/扩展字段；外改时返回 `*ConflictError`。
 - `FolderAuthImpact(folderRel)`：只列出当前确实从该文件夹继承鉴权的请求（更深层文件夹或请求级覆盖不计入）。
 - `SecretReferences(secrets)` / `IdentityDiagnostics(secrets)`：汇总环境声明、方案、文件夹、请求中的 `{{secret.*}}` 来源；输出 `bound` / `missing` / `unavailable` 与缺失方案引用，**不含任何秘密值或编码变体**。
@@ -39,7 +39,7 @@
 
 ## 3. 未冻结项与兼容性声明
 
-- `.gorequest/auth/<id>.auth.yaml` 仍沿用已合入的 `AuthScheme` v1 字段（`id/type/token/username/password/name/in/value/extensions`），本卡**没有新增或改变字段**；`extensions` 与注释经保真合并保留。
+- `.goto/auth/<id>.auth.yaml` 仍沿用已合入的 `AuthScheme` v1 字段（`id/type/token/username/password/name/in/value/extensions`），本卡**没有新增或改变字段**；`extensions` 与注释经保真合并保留。
 - `collection.yaml` 的 `auth` 仍沿用已合入的 `AuthRef` 语义（`none` 标量、`{ref: id}`、内联映射）；本卡不引入新语法。
 - 一次性确认令牌是**进程内临时对象**，不写共享项目、不写设备配置、不进入历史；不宣称是稳定持久化格式。
 - `core/plan.go` 的 `PlanConfirmGate(plan)` 调用是集成补丁的最小增量；未应用补丁时 `SetPlanConfirmGate` 仍可记录门闩，但 `Execute` 会按现有策略明确要求确认（失败关闭），不会静默放行或沿用宽泛授权。

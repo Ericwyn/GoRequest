@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
-	"gorequest/internal/desktop/uikit"
 )
 
 func TestMarkdownPreferencesCompatibilityAndRoundTrip(t *testing.T) {

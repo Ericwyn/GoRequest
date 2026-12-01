@@ -63,7 +63,7 @@
 
 ## 5. 凭据
 
-- 不在项目、仓库配置或 GoRequest 配置中保存 Git 凭据。
+- 不在项目、仓库配置或 GoTo 配置中保存 Git 凭据。
 - SSH 复用系统 ssh-agent 与 `~/.ssh/config`；`BatchMode=yes` 使缺少可用密钥时立即失败而不是等待输入。
 - HTTPS 复用用户**全局** Git credential helper（如 osxkeychain/store），禁止仓库本地 helper；`GIT_TERMINAL_PROMPT=0` 保证无交互。
 - 面板确认框显示远程地址时剥离 userinfo（`***@`），命令错误诊断也会脱敏 `scheme://userinfo@`。

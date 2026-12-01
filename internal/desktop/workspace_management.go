@@ -9,8 +9,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // This file owns the B02 workbench management layer above the existing tree
@@ -37,7 +37,7 @@ func (m *Manager) createProjectAt(parent, name string) (string, error) {
 	return root, nil
 }
 
-// createProjectInPlace scaffolds .gorequest inside an existing code folder and
+// createProjectInPlace scaffolds .goto inside an existing code folder and
 // opens it. It never nests a project-name folder and never runs git init.
 func (m *Manager) createProjectInPlace(dir string) (string, error) {
 	root, err := core.CreateProjectInPlace(dir)
@@ -668,7 +668,7 @@ func (m *Manager) openGlobalWorkspace() error {
 	// The scratch area is not a project the user picked; keep it out of recents.
 	m.cfg.removeRecent(root)
 	if app.win != nil {
-		app.win.SetTitle("GoRequest — " + m.msg().GlobalWorkspaceTitle)
+		app.win.SetTitle("GoTo — " + m.msg().GlobalWorkspaceTitle)
 	}
 	app.status = m.msg().GlobalWorkspaceOpened
 	m.keepLastProjectAfterGlobal(prevLast, root)

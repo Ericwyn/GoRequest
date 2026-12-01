@@ -20,7 +20,7 @@ func TestTitleBarGNOMEStyleSurfaces(t *testing.T) {
 				tt := ui.NewTester(func(c *ui.Context) {
 					c.SetZoom(zoom)
 					ui.Column(c).Fill().Children(func() {
-						renderWindowTitleBar(c, w, "GoRequest", m)
+						renderWindowTitleBar(c, w, "GoTo", m)
 					})
 				}, 720, 100)
 				tt.SetDark(dark)

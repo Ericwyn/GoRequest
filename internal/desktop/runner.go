@@ -12,9 +12,9 @@ import (
 	"sync"
 	"weak"
 
-	"gorequest/internal/core"
-	"gorequest/internal/mockserver"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 const runnerEventLimit = 256
@@ -388,7 +388,7 @@ func writeRunnerReport(result *runner.RunResult, destination, projectRoot string
 		return err
 	}
 	for dir := parent; ; dir = filepath.Dir(dir) {
-		if filepath.Base(dir) == ".gorequest" || filepath.Base(dir) == ".git" {
+		if core.IsProjectDirectoryName(filepath.Base(dir)) || filepath.Base(dir) == ".git" {
 			return errors.New("choose a report location outside project metadata")
 		}
 		if filepath.Dir(dir) == dir {
@@ -419,7 +419,7 @@ func writeRunnerReport(result *runner.RunResult, destination, projectRoot string
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(parent, ".gorequest-report-*")
+	f, err := os.CreateTemp(parent, ".goto-report-*")
 	if err != nil {
 		return err
 	}

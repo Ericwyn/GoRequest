@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 type unreadableSwitchBackend struct {

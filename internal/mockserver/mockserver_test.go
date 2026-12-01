@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 func strPtr(s string) *string { return &s }
@@ -176,7 +176,7 @@ func TestMatchersScenariosTemplatesAnd404NearMiss(t *testing.T) {
 						{Name: "dryRun", Equals: strPtr("false")},
 					},
 					Headers: []KeyValueMatcher{
-						{Name: "X-Client", Equals: strPtr("gorequest")},
+						{Name: "X-Client", Equals: strPtr("goto")},
 					},
 					Body: &BodyMatcher{
 						JSONFields: []JSONFieldMatcher{
@@ -216,7 +216,7 @@ func TestMatchersScenariosTemplatesAnd404NearMiss(t *testing.T) {
 		Method:  "POST",
 		Path:    "/v1/orders/ord-900",
 		Query:   url.Values{"dryRun": {"false"}},
-		Headers: http.Header{"X-Client": {"gorequest"}, "Origin": {"https://app.local"}},
+		Headers: http.Header{"X-Client": {"goto"}, "Origin": {"https://app.local"}},
 		Body:    []byte(`{"item":{"sku":"SKU-1"},"quantity":2}`),
 	}
 
@@ -250,7 +250,7 @@ func TestMatchersScenariosTemplatesAnd404NearMiss(t *testing.T) {
 		Method:  "POST",
 		Path:    "/v1/orders/ord-900",
 		Query:   url.Values{"dryRun": {"true"}},
-		Headers: http.Header{"X-Client": {"gorequest"}},
+		Headers: http.Header{"X-Client": {"goto"}},
 		Body:    []byte(`{"item":{"sku":"SKU-1"},"quantity":2}`),
 	}
 	missDec := snapA.Evaluate(missReq, red)
@@ -571,7 +571,7 @@ func TestRunSuiteWithControlledMockAndScenarioIsolation(t *testing.T) {
 		t.Fatalf("SaveRequest: %v", err)
 	}
 
-	// Save a mock file into .gorequest/mocks/
+	// Save a mock file into .goto/mocks/
 	mf := &MockFile{
 		SchemaVersion:   1,
 		ID:              "items-mock",
@@ -699,7 +699,7 @@ func TestRunSuiteWithControlledMockAndScenarioIsolation(t *testing.T) {
 		t.Fatalf("expected 413 for oversized body, got %d", resp.StatusCode)
 	}
 
-	// Verify no runtime artifacts leaked into .gorequest/environments
+	// Verify no runtime artifacts leaked into .goto/environments
 	entries, err := os.ReadDir(filepath.Join(proj.Dir, "environments"))
 	if err != nil {
 		t.Fatalf("ReadDir environments: %v", err)

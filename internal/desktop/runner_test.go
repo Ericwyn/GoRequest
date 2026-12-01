@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/runner"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
-	"gorequest/internal/runner"
 )
 
 func TestRunnerMailboxBoundedAndFinal(t *testing.T) {
@@ -151,7 +151,7 @@ func TestRunnerEmptySavedSelectionIsVisibleConfigError(t *testing.T) {
 }
 func TestRunnerExportRejectsOtherProjectMetadata(t *testing.T) {
 	root := t.TempDir()
-	other := filepath.Join(t.TempDir(), ".gorequest")
+	other := filepath.Join(t.TempDir(), ".goto")
 	if err := os.Mkdir(other, 0700); err != nil {
 		t.Fatal(err)
 	}

@@ -1,6 +1,6 @@
 # F02：GraphQL Schema/订阅及 WebSocket 有界自动化
 
-先读 formal4-common-20261110.md。分支 `cc/F02-protocols`，worktree `/private/tmp/gorequest-formal4-20261110/protocols`。拥有core/graphql、graphql/ws UI、stream/websocket及新增protocolrun；不直接编辑runner文件/依赖清单。
+先读 formal4-common-20261110.md。分支 `cc/F02-protocols`，worktree `/private/tmp/goto-formal4-20261110/protocols`。拥有core/graphql、graphql/ws UI、stream/websocket及新增protocolrun；不直接编辑runner文件/依赖清单。
 
 ## 现状与阶段目标
 

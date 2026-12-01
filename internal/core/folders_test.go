@@ -10,7 +10,7 @@ import (
 // folderRel is a convenience to reach the on-disk collections dir for a test
 // project root returned by NewProject.
 func collectionsAbs(root string) string {
-	return filepath.Join(root, ".gorequest", "collections")
+	return filepath.Join(root, ".goto", "collections")
 }
 
 func mustNewProject(t *testing.T, name string) (string, *Project) {

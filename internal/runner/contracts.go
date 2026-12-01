@@ -1,4 +1,4 @@
-// Package runner implements GoRequest's pure-Go automation engine: typed
+// Package runner implements GoTo's pure-Go automation engine: typed
 // assertions, JSONPath extraction, declarative pre/post actions, collection and
 // suite DAG execution, data-row isolation, retry, cancellation, live events and
 // JSON/JUnit reports.
@@ -111,7 +111,7 @@ type SuiteStep struct {
 }
 
 // DatasetSpec selects the data-driven rows for a suite. File paths are relative
-// to the .gorequest/ directory and resolved through the confined core.Store, so
+// to the .goto/ directory and resolved through the confined core.Store, so
 // path escapes and symlink escapes are rejected before any request is sent.
 type DatasetSpec struct {
 	Format    string            `yaml:"format"` // csv | json

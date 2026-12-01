@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 type fontCatalog struct {
@@ -159,9 +159,9 @@ type fontMessages struct{ Section, Interface, Code, Default, SearchHint, Note, M
 
 func fontMessagesFor(l language) fontMessages {
 	if l == langEnglish {
-		return fontMessages{"Fonts", "Interface font", "Code font", "System default", "Type a font name to filter", "Installed fonts on this device only. Code fonts list monospaced families first. Newly installed fonts appear after restart.", "Unavailable: %s — using system default", "GoRequest · Request settings · 请求设置", "const status = 200; // 字体预览"}
+		return fontMessages{"Fonts", "Interface font", "Code font", "System default", "Type a font name to filter", "Installed fonts on this device only. Code fonts list monospaced families first. Newly installed fonts appear after restart.", "Unavailable: %s — using system default", "GoTo · Request settings · 请求设置", "const status = 200; // 字体预览"}
 	}
-	return fontMessages{"字体", "界面字体", "代码字体", "系统默认", "输入字体名称筛选", "仅使用本机已安装字体；代码字体优先列出等宽字体。新安装的字体重启后显示。", "字体不可用：%s，当前使用系统默认", "GoRequest · 请求设置 · Request settings", "const status = 200; // 字体预览"}
+	return fontMessages{"字体", "界面字体", "代码字体", "系统默认", "输入字体名称筛选", "仅使用本机已安装字体；代码字体优先列出等宽字体。新安装的字体重启后显示。", "字体不可用：%s，当前使用系统默认", "GoTo · 请求设置 · Request settings", "const status = 200; // 字体预览"}
 }
 
 func fontSettingsGroup(c *ui.Context, p uikit.Palette, cfg *configStore, setStatus func(string)) {

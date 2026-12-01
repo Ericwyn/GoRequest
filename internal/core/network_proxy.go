@@ -30,7 +30,7 @@ const (
 
 // ProxyConfig holds machine-local or per-request proxy settings. Proxy
 // credentials live in machine-local storage / OS Keychain and must never be
-// written to shared .gorequest/ repository files.
+// written to shared .goto/ repository files.
 type ProxyConfig struct {
 	Mode           ProxyMode `yaml:"mode,omitempty" json:"mode,omitempty"`
 	URL            string    `yaml:"url,omitempty" json:"url,omitempty"`
@@ -73,11 +73,11 @@ func (p ProxyConfig) EffectiveMode() ProxyMode {
 }
 
 type resolvedProxy struct {
-	mode        ProxyMode
-	proxyURL    *url.URL
-	username    string
-	password    string
-	noProxy     string
+	mode         ProxyMode
+	proxyURL     *url.URL
+	username     string
+	password     string
+	noProxy      string
 	displayLabel string
 }
 

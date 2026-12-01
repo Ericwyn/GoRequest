@@ -3,7 +3,7 @@ package desktop
 import (
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // updateModalFor draws the manager-level update modal in the window that owns

@@ -12,10 +12,10 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docgen"
-	"gorequest/internal/docmention"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docgen"
+	"github.com/Ericwyn/goto/internal/docmention"
 )
 
 // This file owns the @ interface reference completion of the document
@@ -25,7 +25,7 @@ import (
 // canonical DocEditor, and never sends a request. The canonical source stays
 // plain Markdown; a confirmed mention is written as
 //
-//	[@auth/用户登录](gorequest://request/auth.login)
+//	[@auth/用户登录](goto://request/auth.login)
 //
 // so the identity is the stable request ID and the visible label is only a
 // snapshot.

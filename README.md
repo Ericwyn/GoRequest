@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="assets/brand/gorequest-512.png" width="120" height="120" alt="GoRequest" />
+  <img src="assets/brand/goto-512.png" width="120" height="120" alt="GoTo" />
 </p>
 
-<h1 align="center">GoRequest</h1>
+<h1 align="center">GoTo</h1>
+
+> 基于 [Flyinsky2004/GoRequest](https://github.com/Flyinsky2004/GoRequest) 的独立修改版本；当前项目与更新源为 [Ericwyn/goto](https://github.com/Ericwyn/goto)。保留原作者署名及 GNU AGPL-3.0 许可，详见 [NOTICE](NOTICE)。
 
 <p align="center">
   <strong>本地优先、Git 原生的 API 开发与文档工作台</strong>
@@ -20,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Flyinsky2004/GoRequest"><img src="https://img.shields.io/github/stars/Flyinsky2004/GoRequest?style=flat-square&logo=github" alt="GitHub stars" /></a>
+  <a href="https://github.com/Ericwyn/goto"><img src="https://img.shields.io/github/stars/Ericwyn/goto?style=flat-square&logo=github" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/badge/Go-1.27.3-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27.3" />
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-lightgrey?style=flat-square" alt="macOS and Windows" />
   <img src="https://img.shields.io/badge/UI-MyGo%20Native-6C5CE7?style=flat-square" alt="MyGo Native UI" />
@@ -29,10 +31,10 @@
 
 ---
 
-## 为什么选择 GoRequest
+## 为什么选择 GoTo
 
 - **本地优先**：无需登录账号，编辑、调试、文档和 Mock 都在本机完成。
-- **Git 原生**：每个请求是独立 YAML 文件，项目资料放在 `.gorequest/`，可以随业务代码一起审阅、提交和合并。
+- **Git 原生**：每个请求是独立 YAML 文件，项目资料放在 `.goto/`，可以随业务代码一起审阅、提交和合并。
 - **原生桌面**：Go + MyGo Native UI 直接绘制界面，不使用 WebView。
 - **密钥更安全**：支持 `{{secret.name}}` 引用，真实密钥保留在本机系统凭据、用户主动选择的本地文件或环境变量中，避免随项目提交。
 - **多项目并行**：每个项目独立窗口，标签、未保存编辑、环境和响应互不干扰。
@@ -49,7 +51,7 @@
 
 - 项目 → 环境 → 集合 → 请求的分层变量
 - None / Bearer / Basic / API Key，以及 OAuth 2.0 与 OIDC
-- 支持 `{{secret.name}}` 引用，真实密钥保留在本机系统凭据、用户主动选择的本地文件或环境变量中，避免随项目提交；默认使用系统 Keychain，可显式切换到 `~/.gorequest/secrets` 下按项目/克隆隔离的本地文件（明文，UI 会如实标识），切换会先列出计划、复制并逐项读回校验；生产环境变更需显式确认
+- 支持 `{{secret.name}}` 引用，真实密钥保留在本机系统凭据、用户主动选择的本地文件或环境变量中，避免随项目提交；默认使用系统 Keychain，可显式切换到 `~/.goto/secrets` 下按项目/克隆隔离的本地文件（明文，UI 会如实标识），切换会先列出计划、复制并逐项读回校验；生产环境变更需显式确认
 
 ### 网络与响应
 
@@ -86,15 +88,15 @@
 - **独立标题栏**：可选 GNOME 风格独立顶栏，带统一灰色圆形最小化、最大化 / 还原和关闭按钮，随浅色 / 深色主题切换，支持拖动及双击最大化。开关对新窗口或重启后生效，默认关闭，既有窗口和未保存内容不受影响。标题栏固定 40 DIP 高，按钮 24 DIP、间距 6 DIP，不随界面缩放变化（系统 HiDPI 正常生效）。
 
 
-> **开发状态**：GoRequest 仍在持续开发中。以上是当前代码中已具备的能力；完整范围与未完成项见 [实现状态](docs/implementation-status.md) 与 [开发路线图](docs/roadmap.md)。
+> **开发状态**：GoTo 仍在持续开发中。以上是当前代码中已具备的能力；完整范围与未完成项见 [实现状态](docs/implementation-status.md) 与 [开发路线图](docs/roadmap.md)。
 
 ## 下载
 
-安装包通过 GitHub [Releases](https://github.com/Flyinsky2004/GoRequest/releases) 分发。发布工作流为以下目标构建产物：
+安装包通过 GitHub [Releases](https://github.com/Ericwyn/goto/releases) 分发。发布工作流为以下目标构建产物：
 
 | 平台 | 架构 | 产物 |
 | --- | --- | --- |
-| macOS 12+ | Apple Silicon / Intel | 含 `GoRequest.app` 的 `.dmg` 与 `.tar.gz` |
+| macOS 12+ | Apple Silicon / Intel | 含 `GoTo.app` 的 `.dmg` 与 `.tar.gz` |
 | Windows | x64 / ARM64 | `.exe` 安装器、`.zip` 便携版 |
 | Linux | amd64 / arm64 | 独立二进制 `.tar.gz`、Debian/Ubuntu `.deb` |
 
@@ -106,11 +108,11 @@ macOS 使用 ad-hoc 签名，Windows 未配置代码签名，首次打开时系�
 需要 **Go 1.27.3 或更高版本**。
 
 ```bash
-git clone https://github.com/Flyinsky2004/GoRequest.git
-cd GoRequest
+git clone https://github.com/Ericwyn/goto.git
+cd goto
 
 # 直接运行桌面应用并打开示例项目
-go run ./cmd/gorequest-desktop -project examples/sample-project
+go run ./cmd/goto-desktop -project examples/sample-project
 ```
 
 可选：启动本地演示服务，配合桌面应用手动联调。
@@ -122,8 +124,8 @@ go run ./examples/demo-server -addr 127.0.0.1:4010
 构建独立二进制：
 
 ```bash
-go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
-./bin/gorequest-desktop -project examples/sample-project
+go build -o bin/goto-desktop ./cmd/goto-desktop
+./bin/goto-desktop -project examples/sample-project
 ```
 
 ### Linux 构建 .deb
@@ -132,8 +134,8 @@ go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
 
 ```bash
 sh scripts/build-deb.sh
-# 默认：bin/gorequest_0.1.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
-sudo apt install ./bin/gorequest_0.1.0_amd64.deb
+# 默认：bin/goto-desktop_0.1.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
+sudo apt install ./bin/goto-desktop_0.1.0_amd64.deb
 
 # 可选：指定版本、架构和输出目录
 sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
@@ -149,14 +151,30 @@ sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
 
 ## 反馈与贡献
 
-- 问题与建议：提交 [GitHub Issue](https://github.com/Flyinsky2004/GoRequest/issues)
+- 问题与建议：提交 [GitHub Issue](https://github.com/Ericwyn/goto/issues)
 - 代码与文档改进：欢迎 Pull Request
 - 请勿在 Issue、PR 或示例项目中粘贴真实密钥或凭据
 
 ## 许可证
 
-GoRequest 以 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）发布。
+GoTo 以 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）发布。
 
 ## 开发资料
 
 [实现状态](docs/implementation-status.md) · [产品需求](docs/product-requirements.md) · [技术架构](docs/architecture.md) · [存储格式](docs/storage-format.md) · [开发路线图](docs/roadmap.md) · [设计决策](docs/decisions.md)
+
+
+### 来源、修改与分发
+
+原版 GoRequest 由 Flyinsky2004 及贡献者开发，本项目保留原版版权和 Git 历史。
+GoTo 修改由 Ericwyn 及贡献者维护；2026-12-01 更名并调整 UI、打包与更新源。
+本软件按 GNU AGPL-3.0 提供，不附带任何担保。完整条款见 [LICENSE](LICENSE)，来源和修改声明见 [NOTICE](NOTICE)。
+分发二进制时须同时提供该版本的完整对应源码及构建/安装脚本；发布前阅读 [分发检查表](docs/licensing.md)。
+
+### 改名兼容说明
+
+新项目使用 `.goto/`，原有 `.gorequest/` 项目可直接打开，不自动重命名或复制。
+新安装使用 `GoTo` 设备配置目录；检测到原有 `GoRequest` 设备目录时原地沿用，保留历史与本机配置。
+新环境变量使用 `GOTO_SECRET_<NAME>` / `GOTO_GLOBAL_DIR`，旧 `GOREQUEST_*` 名称作为回退仍可使用。
+原有 OS 凭据命名空间、SDK 所有权清单属于持久格式，保留以免丢失绑定或覆盖手写文件；文档新引用使用 `goto://` / `goto:`，同时识别原版标记。
+源码入口改为 `go run ./cmd/goto-desktop`；仓库所在外部文件夹无需同步改名。

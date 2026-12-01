@@ -1,6 +1,6 @@
 # N03：桌面 Runner 的受控 Mock 生命周期（C01-phase3）
 
-负责人 CC-N03；分支 `cc/N03-mock-runner`；worktree `/private/tmp/gorequest-next5-20261109/mock-runner`。
+负责人 CC-N03；分支 `cc/N03-mock-runner`；worktree `/private/tmp/goto-next5-20261109/mock-runner`。
 
 目标：用户勾选本次运行使用 Mock，选择已保存规则/场景，点击运行后完成启动→注入实际端口→Suite→关闭；取消/失败/关闭窗口也必须释放，不写共享环境，不留监听器。
 

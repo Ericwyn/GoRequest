@@ -10,9 +10,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/diagram"
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/diagram"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 const diagramDocSrc = "# 图\n\n```mermaid\nflowchart TD\n  A[开始] --> B{判断}\n  B -->|是| C[完成]\n  B -->|否| D[其他]\n```\n"
@@ -170,7 +170,7 @@ func TestDocDiagramDarkAndScaledLayouts(t *testing.T) {
 	if !docDiagramWired.Load() {
 		t.Skip("requires docs/task-results/F03-integration.patch (public doc_live/documentation hooks)")
 	}
-	dir, err := os.MkdirTemp("", "gorequest-F03-visuals-")
+	dir, err := os.MkdirTemp("", "goto-F03-visuals-")
 	if err != nil {
 		t.Fatal(err)
 	}

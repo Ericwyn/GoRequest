@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 func TestSecretStorageCorruptPreferenceDoesNotSelectAnotherBackend(t *testing.T) {

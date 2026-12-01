@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/mockserver"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/runner"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -27,7 +27,7 @@ const (
 func newMockRunnerApp(t *testing.T, files map[string]string) (*App, *queuedTestWindow, string) {
 	t.Helper()
 	root := writeProject(t, "N03 Mock Runner")
-	store := core.NewStore(filepath.Join(root, ".gorequest"))
+	store := core.NewStore(filepath.Join(root, ".goto"))
 	for name, body := range files {
 		if err := store.WriteAtomic(name, []byte(body)); err != nil {
 			t.Fatalf("write %s: %v", name, err)
@@ -159,8 +159,8 @@ func TestRunnerControlledMockTwoStepTwoRowsLoopback(t *testing.T) {
 	files["mocks/items.mock.yaml"] = mockRuleFile(200, `{"id":"{{path.id}}","ok":true}`)
 	a, w, root := newMockRunnerApp(t, files)
 
-	mockPath := filepath.Join(root, ".gorequest", "mocks", "items.mock.yaml")
-	envPath := filepath.Join(root, ".gorequest", "environments", "dev.yaml")
+	mockPath := filepath.Join(root, ".goto", "mocks", "items.mock.yaml")
+	envPath := filepath.Join(root, ".goto", "environments", "dev.yaml")
 	mockBefore, _ := os.ReadFile(mockPath)
 	envBefore, _ := os.ReadFile(envPath)
 
@@ -231,7 +231,7 @@ func TestRunnerControlledMockFreezesRules(t *testing.T) {
 	s := a.runnerState(false)
 	// The snapshot is frozen synchronously in StartRunner; changing the file now
 	// must not affect this run.
-	mockPath := filepath.Join(root, ".gorequest", "mocks", "items.mock.yaml")
+	mockPath := filepath.Join(root, ".goto", "mocks", "items.mock.yaml")
 	if err := os.WriteFile(mockPath, []byte(mockRuleFile(500, `{"ok":false}`)), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -628,7 +628,7 @@ func TestRunnerControlledMockCancelThenRerunUsesNewGeneration(t *testing.T) {
 	s := a.runnerState(false)
 	genA := s.generation
 	// Freeze run A's snapshot, then make the next run fast.
-	mockPath := filepath.Join(root, ".gorequest", "mocks", "slow.mock.yaml")
+	mockPath := filepath.Join(root, ".goto", "mocks", "slow.mock.yaml")
 	fast := `schemaVersion: 1
 id: slow-mock
 name: Fast

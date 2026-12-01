@@ -21,17 +21,17 @@ func TestRenderHTMLHeadingAnchorsAndCards(t *testing.T) {
 
 func TestRenderHTMLLinkClasses(t *testing.T) {
 	src := "" +
-		"[卡](gorequest://request/users.me)\n\n" +
-		"[坏](gorequest://request/a b)\n\n" +
+		"[卡](goto://request/users.me)\n\n" +
+		"[坏](goto://request/a b)\n\n" +
 		"[外](https://example.com/x)\n\n" +
 		"[危](javascript:alert(1))\n\n" +
 		"[下](other.md#锚)\n"
 	out := RenderHTML(src, RenderOptions{})
 	if !strings.Contains(out, `<a href="#docgen-request-users-me">卡</a>`) {
-		t.Fatalf("gorequest link not anchored: %s", out)
+		t.Fatalf("goto link not anchored: %s", out)
 	}
-	if !strings.Contains(out, `class="docgen-badref"`) || strings.Contains(out, `href="gorequest://request/a b"`) {
-		t.Fatalf("malformed gorequest link must not produce an href: %s", out)
+	if !strings.Contains(out, `class="docgen-badref"`) || strings.Contains(out, `href="goto://request/a b"`) {
+		t.Fatalf("malformed goto link must not produce an href: %s", out)
 	}
 	if !strings.Contains(out, `<a href="https://example.com/x">外</a>`) {
 		t.Fatalf("external link lost: %s", out)

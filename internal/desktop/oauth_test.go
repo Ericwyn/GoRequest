@@ -23,7 +23,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestOAuthMessagesCoverBothLanguages(t *testing.T) {
@@ -175,7 +175,7 @@ extensions:
       - openid
       - profile
 `
-	if err := os.WriteFile(filepath.Join(dir, ".gorequest", "auth", "corp-oidc.auth.yaml"), []byte(oauthSchemeYAML), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".goto", "auth", "corp-oidc.auth.yaml"), []byte(oauthSchemeYAML), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -345,7 +345,7 @@ extensions:
     scopes:
       - repo
 `
-	if err := os.WriteFile(filepath.Join(dir, ".gorequest", "auth", "cli-device.auth.yaml"), []byte(deviceYAML), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".goto", "auth", "cli-device.auth.yaml"), []byte(deviceYAML), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -408,4 +408,3 @@ extensions:
 		t.Fatalf("expected ActiveCancel to be invoked on CancelFlow click")
 	}
 }
-

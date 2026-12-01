@@ -4,11 +4,11 @@
 
 ## 基线、范围与复现证据
 
-main 起点 `0ff698b`（M01/M02 已集成）。本方案/账本提交作为实际创建基线。分支 `codex/M03-stable-document-layout`，worktree `/private/tmp/gorequest-M03-20261109`。归属 docedit inline/投影及 desktop doc_live/doc_rich_input 等布局路径和对应测试；不重做 M01 列表/表格和 M02 代码功能。用户 dev.yaml/document.md/debug 产物不触碰。只本地 commit，不 merge/main、push、部署、重启用户应用，不修改全局设置、依赖、模块缓存或其他会话。
+main 起点 `0ff698b`（M01/M02 已集成）。本方案/账本提交作为实际创建基线。分支 `codex/M03-stable-document-layout`，worktree `/private/tmp/goto-M03-20261109`。归属 docedit inline/投影及 desktop doc_live/doc_rich_input 等布局路径和对应测试；不重做 M01 列表/表格和 M02 代码功能。用户 dev.yaml/document.md/debug 产物不触碰。只本地 commit，不 merge/main、push、部署、重启用户应用，不修改全局设置、依赖、模块缓存或其他会话。
 
-截图参考（只读）：`/private/tmp/gorequest-M03-reference.png`。主代理已看到截图：README「典型操作→请求回显」正文激活时，光标落在“响应中的”之后，下方 query 与“适合验证”各起一行，后续标题随之下移。不要根据截图推算物理像素就写死宽度。
+截图参考（只读）：`/private/tmp/goto-M03-reference.png`。主代理已看到截图：README「典型操作→请求回显」正文激活时，光标落在“响应中的”之后，下方 query 与“适合验证”各起一行，后续标题随之下移。不要根据截图推算物理像素就写死宽度。
 
-主代理核对本仓库 `examples/sample-project/.gorequest/docs/README.md:60`，该段源码确实分三行：
+主代理核对本仓库 `examples/sample-project/.goto/docs/README.md:60`，该段源码确实分三行：
 
     `POST /echo` 携带重复的 `tag` 查询参数、自定义 `X-Demo` 头与 JSON Body。响应中的
     `query` 数组保留先后顺序与重复键，`headers` 保留同名多值，`body` 为收到的原文。

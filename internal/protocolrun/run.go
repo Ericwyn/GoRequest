@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"gorequest/internal/stream"
+	"github.com/Ericwyn/goto/internal/stream"
 )
 
 // MaxResultPayloadBytes bounds the payload preview retained in a step result.

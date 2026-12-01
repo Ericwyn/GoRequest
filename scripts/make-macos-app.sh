@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build a minimal, unsigned, development-only GoRequest.app on macOS.
+# Build a minimal, unsigned, development-only GoTo.app on macOS.
 #
 # This wires the generated icon as a real bundle resource (CFBundleIconFile +
-# Contents/Resources/gorequest.icns) next to the built executable. It is NOT a
+# Contents/Resources/goto.icns) next to the built executable. It is NOT a
 # signed/notarized release or an installer/DMG: it is the smallest reproducible
 # .app that lets Finder / the Dock pick up the app icon for local runs.
 #
@@ -16,8 +16,8 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 OUT=${1:-"$ROOT/bin"}
-APP="$OUT/GoRequest.app"
-ICNS="$ROOT/assets/brand/gorequest.icns"
+APP="$OUT/GoTo.app"
+ICNS="$ROOT/assets/brand/goto.icns"
 
 if [ ! -f "$ICNS" ]; then
   echo "missing $ICNS; run: sh scripts/make-macos-icon.sh" >&2
@@ -33,12 +33,12 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key>               <string>GoRequest</string>
-  <key>CFBundleDisplayName</key>        <string>GoRequest</string>
-  <key>CFBundleIdentifier</key>         <string>local.gorequest.desktop</string>
-  <key>CFBundleExecutable</key>         <string>gorequest-desktop</string>
+  <key>CFBundleName</key>               <string>GoTo</string>
+  <key>CFBundleDisplayName</key>        <string>GoTo</string>
+  <key>CFBundleIdentifier</key>         <string>io.github.ericwyn.goto</string>
+  <key>CFBundleExecutable</key>         <string>goto-desktop</string>
   <key>CFBundlePackageType</key>        <string>APPL</string>
-  <key>CFBundleIconFile</key>           <string>gorequest.icns</string>
+  <key>CFBundleIconFile</key>           <string>goto.icns</string>
   <key>CFBundleShortVersionString</key> <string>0.1.0</string>
   <key>CFBundleVersion</key>            <string>1</string>
   <key>LSMinimumSystemVersion</key>     <string>11.0</string>
@@ -47,7 +47,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-cp "$ICNS" "$APP/Contents/Resources/gorequest.icns"
+cp "$ICNS" "$APP/Contents/Resources/goto.icns"
+cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$APP/Contents/Resources/"
 
 # Validate the plist with the stock tool; fail loudly on malformed packaging.
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
@@ -56,12 +57,12 @@ plutil -lint "$APP/Contents/Info.plist" >/dev/null
 # errors from other tasks (e.g. parallel work on diagnostics / Mock), and an
 # incomplete bundle should not be left looking finished. Fix the reported
 # errors in their owning tasks, then re-run; this script never patches them.
-if ! (cd "$ROOT" && go build -o "$APP/Contents/MacOS/gorequest-desktop" ./cmd/gorequest-desktop); then
+if ! (cd "$ROOT" && go build -o "$APP/Contents/MacOS/goto-desktop" ./cmd/goto-desktop); then
   echo "go build failed; no runnable executable was produced (bundle metadata/icon are still in place)" >&2
   echo "resolve compile errors in their owning tasks, then re-run this script" >&2
   exit 1
 fi
 
 echo "built $APP"
-echo "icon:  $APP/Contents/Resources/gorequest.icns (CFBundleIconFile)"
+echo "icon:  $APP/Contents/Resources/goto.icns (CFBundleIconFile)"
 echo "run:   open \"$APP\" --args -project \"$ROOT/examples/sample-project\""

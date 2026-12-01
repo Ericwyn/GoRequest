@@ -1,4 +1,4 @@
-// Package gitservice implements GoRequest's Git workflow over the system Git
+// Package gitservice implements GoTo's Git workflow over the system Git
 // CLI. It is pure Go (no GUI, no MyGo) and is safe for Core-adjacent use: every
 // command is invoked with an explicit argument vector (never a shell), accepts
 // a cancellation context, runs with repository hooks and repo-configured

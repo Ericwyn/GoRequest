@@ -43,7 +43,7 @@ func newHandler() http.Handler {
 // sets the demo marker header so responses are easy to recognize in the app.
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("X-Demo-Server", "gorequest-demo")
+	w.Header().Set("X-Demo-Server", "goto-demo")
 	w.WriteHeader(status)
 	if v != nil {
 		_ = json.NewEncoder(w).Encode(v)

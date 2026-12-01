@@ -16,9 +16,9 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/core"
-	"gorequest/internal/stream"
-	gows "gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/stream"
+	gows "github.com/Ericwyn/goto/internal/websocket"
 )
 
 // websocket_state.go owns the per-tab WebSocket workspace state and everything

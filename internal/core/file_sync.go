@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// SyncEntityKind classifies tracked files under .gorequest/.
+// SyncEntityKind classifies tracked files under .goto/.
 type SyncEntityKind string
 
 const (
@@ -22,7 +22,7 @@ const (
 )
 
 // SyncEventKind classifies an external filesystem transition between two
-// snapshots of a .gorequest/ directory.
+// snapshots of a .goto/ directory.
 type SyncEventKind string
 
 const (
@@ -32,7 +32,7 @@ const (
 	SyncRenamed  SyncEventKind = "renamed"
 )
 
-// SyncEvent describes one external file change detected under .gorequest/.
+// SyncEvent describes one external file change detected under .goto/.
 type SyncEvent struct {
 	Kind           SyncEventKind
 	EntityKind     SyncEntityKind
@@ -182,7 +182,7 @@ type DiskFileRecord struct {
 }
 
 // DiskSnapshot is a complete point-in-time read of tracked files under
-// .gorequest/.
+// .goto/.
 type DiskSnapshot struct {
 	Files  map[string]*DiskFileRecord // relPath -> record
 	Issues []Issue
@@ -326,7 +326,7 @@ func (e *SyncEngine) SetOpenBuffersProvider(fn func() []OpenBuffer) {
 	e.openBuffersFn = fn
 }
 
-// RecordLocalSave informs the sync engine that GoRequest itself just wrote data
+// RecordLocalSave informs the sync engine that GoTo itself just wrote data
 // to relPath, updating the snapshot and baseline cache so the next watcher scan
 // does not treat our own save as an external edit.
 func (e *SyncEngine) RecordLocalSave(relPath string, data []byte) {
@@ -347,7 +347,7 @@ func (e *SyncEngine) RecordLocalSave(relPath string, data []byte) {
 	}
 }
 
-// RecordLocalMove informs the sync engine that GoRequest itself moved oldRel to
+// RecordLocalMove informs the sync engine that GoTo itself moved oldRel to
 // newRel with content data.
 func (e *SyncEngine) RecordLocalMove(oldRel, newRel string, data []byte) {
 	if e == nil {
@@ -364,7 +364,7 @@ func (e *SyncEngine) RecordLocalMove(oldRel, newRel string, data []byte) {
 	e.RecordLocalSave(newRel, data)
 }
 
-// RecordLocalDelete informs the sync engine that GoRequest itself deleted relPath.
+// RecordLocalDelete informs the sync engine that GoTo itself deleted relPath.
 func (e *SyncEngine) RecordLocalDelete(relPath string) {
 	if e == nil {
 		return
@@ -528,7 +528,7 @@ func classifyProjectFile(rel string) (SyncEntityKind, bool) {
 	return "", false
 }
 
-// ScanDiskSnapshot scans s.Root for all tracked GoRequest files while enforcing
+// ScanDiskSnapshot scans s.Root for all tracked GoTo files while enforcing
 // path confinement, symlink escape rejection, file count caps, and per-file
 // size limits. It never writes to disk or accesses the network.
 func ScanDiskSnapshot(s *Store, limits StoreLimits) (*DiskSnapshot, error) {
@@ -580,8 +580,8 @@ func ScanDiskSnapshot(s *Store, limits StoreLimits) (*DiskSnapshot, error) {
 			}
 		}
 		if d.IsDir() {
-			// Skip local ignored output dirs inside .gorequest if any exist.
-			if strings.HasPrefix(name, ".gorequest-") || name == ".git" {
+			// Skip local ignored output dirs inside .goto if any exist.
+			if strings.HasPrefix(name, ".goto-") || strings.HasPrefix(name, ".gorequest-") || name == ".git" {
 				return filepath.SkipDir
 			}
 			return nil
@@ -1021,7 +1021,7 @@ func nonEmptyTrimmedLines(b []byte) []string {
 	return out
 }
 
-// ScanAndSync scans .gorequest/, diffs against the engine's last known disk
+// ScanAndSync scans .goto/, diffs against the engine's last known disk
 // snapshot, refreshes clean Project state in memory, and isolates dirty open
 // buffers into three-version SyncConflicts without overwriting disk or losing
 // unsaved edits.
@@ -1090,7 +1090,7 @@ func (e *SyncEngine) ScanAndSync() (*SyncReport, error) {
 
 		// Self-write suppression: if the on-disk digest already equals this
 		// buffer's own reading baseline, the change we observed is NOT an external
-		// divergence from what the buffer is based on — it is GoRequest's own
+		// divergence from what the buffer is based on — it is GoTo's own
 		// write reflected back by the watcher (an in-place rename that rewrites
 		// the same path, a save whose snapshot echo raced the ack, etc.). This must
 		// be suppressed for clean AND dirty buffers so a local save/rename is never

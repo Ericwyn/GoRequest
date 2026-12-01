@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // The scrubber decides which stored example values may appear in derived

@@ -1,4 +1,4 @@
-// Package docgen derives API documentation from GoRequest project requests.
+// Package docgen derives API documentation from GoTo project requests.
 //
 // It is deliberately read-only: a request definition is consumed exactly as
 // stored, references resolve against the in-memory project snapshot, and no
@@ -7,8 +7,8 @@
 //
 // Reference syntax (v1, constrained and round-trippable):
 //
-//	[打开请求](gorequest://request/users.me)                       … inline link
-//	<!-- gorequest:request id="users.me" view="parameters" -->    … card directive
+//	[打开请求](goto://request/users.me)                       … inline link
+//	<!-- goto:request id="users.me" view="parameters" -->    … card directive
 package docgen
 
 import (
@@ -16,11 +16,11 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // RefLinkPrefix is the URI form of an inline request reference.
-const RefLinkPrefix = "gorequest://request/"
+const RefLinkPrefix = "goto://request/"
 
 // MaxRequestIDLen bounds the ID accepted inside a reference. Project request
 // IDs are slugs of collections and names, far below the bound.
@@ -28,16 +28,16 @@ const MaxRequestIDLen = 128
 
 // Directive prefix/suffix delimit a card directive comment.
 const (
-	DirectivePrefix = "<!-- gorequest:request "
+	DirectivePrefix = "<!-- goto:request "
 	DirectiveSuffix = " -->"
 	// BeginMarker opens a derived (generated) block; docgen emits it
 	// directly below a card directive.
-	BeginMarker = "<!-- gorequest:begin -->"
+	BeginMarker = "<!-- goto:begin -->"
 	// EndMarker closes a derived block. Content between BeginMarker and the
 	// next code-region-aware EndMarker is owned by docgen and replaced on
 	// every derivation; both markers are inert comments to plain readers,
 	// and a re-derivation expects them in this order only.
-	EndMarker = "<!-- gorequest:end -->"
+	EndMarker = "<!-- goto:end -->"
 )
 
 // View tokens select which card sections a directive derives. Unknown tokens
@@ -55,7 +55,7 @@ var AllViews = []string{ViewCard, ViewParameters, ViewResponses}
 // ValidRequestID reports whether id may appear inside a reference. The
 // charset matches what project tooling generates (core slugs and OpenAPI
 // sanitized operation IDs): ASCII letters, digits, dot, underscore, hyphen.
-// IDs outside the charset remain usable inside GoRequest but are reported
+// IDs outside the charset remain usable inside GoTo but are reported
 // unreachable from documents instead of being half-parsed.
 func ValidRequestID(id string) bool {
 	if id == "" || len(id) > MaxRequestIDLen || strings.Contains(id, "..") {
@@ -74,14 +74,17 @@ func ValidRequestID(id string) bool {
 	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
 }
 
-// ParseRefLink parses a gorequest://request/<id> destination. ok=false means
-// dest is not a request reference. A gorequest:// destination with a
+// ParseRefLink parses a goto://request/<id> destination. ok=false means
+// dest is not a request reference. A goto:// destination with a
 // different shape is a malformed reference, reported via IsValidRefShape.
 func ParseRefLink(dest string) (id string, ok bool) {
-	if !strings.HasPrefix(dest, RefLinkPrefix) {
+	rest, ok := strings.CutPrefix(dest, RefLinkPrefix)
+	if !ok {
+		rest, ok = strings.CutPrefix(dest, "gorequest://request/")
+	}
+	if !ok {
 		return "", false
 	}
-	rest := dest[len(RefLinkPrefix):]
 	if rest == "" || strings.ContainsAny(rest, " \t\r\n/?#%\\") {
 		return "", false
 	}
@@ -91,12 +94,12 @@ func ParseRefLink(dest string) (id string, ok bool) {
 	return rest, true
 }
 
-// IsValidRefShape reports whether dest is a gorequest:// reference shape,
+// IsValidRefShape reports whether dest is a goto:// reference shape,
 // independent of grammar details. Used to tell "not our reference at all"
 // (handled elsewhere) from "our reference that cannot be used" (a document
 // error).
 func IsValidRefShape(dest string) bool {
-	return strings.HasPrefix(dest, "gorequest://")
+	return strings.HasPrefix(dest, "goto://") || strings.HasPrefix(dest, "gorequest://")
 }
 
 // RefKind tells what a scanned occurrence is.
@@ -181,10 +184,10 @@ func FormatRefLink(id, name string) string {
 // be the comment; attributes appear in order (id first, optional view
 // second); values are double-quoted without escapes; no further attributes.
 func ParseDirectiveLine(line string) ([]string, bool, error) {
-	trimmed := strings.TrimSpace(line)
+	trimmed := canonicalDirective(strings.TrimSpace(line))
 	if !strings.HasPrefix(trimmed, DirectivePrefix) || trimmed == DirectivePrefix {
-		// Other gorequest comments (the markers, future forms) are not card
-		// directives; only the complete gorequest:request prefix enters
+		// Other goto comments (the markers, future forms) are not card
+		// directives; only the complete goto:request prefix enters
 		// grammar validation.
 		return nil, false, nil
 	}
@@ -327,7 +330,7 @@ func ScanDocument(src string) []RefOccurrence {
 
 // malformedDirectiveID extracts a best-effort ID for diagnostics.
 func malformedDirectiveID(line string) string {
-	rest, ok := strings.CutPrefix(strings.TrimSpace(line), DirectivePrefix)
+	rest, ok := strings.CutPrefix(canonicalDirective(strings.TrimSpace(line)), DirectivePrefix)
 	if !ok {
 		return ""
 	}
@@ -340,7 +343,7 @@ func malformedDirectiveID(line string) string {
 }
 
 func directiveID(line string) string {
-	rest, _ := strings.CutPrefix(strings.TrimSpace(line), DirectivePrefix)
+	rest, _ := strings.CutPrefix(canonicalDirective(strings.TrimSpace(line)), DirectivePrefix)
 	id, _, ok := cutQuoted(strings.TrimPrefix(rest, `id="`))
 	if !ok {
 		return ""
@@ -368,3 +371,16 @@ func sortOccurrences(occs []RefOccurrence) {
 		return occs[i].Line < occs[j].Line
 	})
 }
+
+// canonicalDirective reads the original serialized syntax without rewriting
+// hand-authored text; newly generated directives use the GoTo prefix.
+func canonicalDirective(line string) string {
+	if strings.HasPrefix(line, "<!-- gorequest:request ") {
+		return "<!-- goto:request " + strings.TrimPrefix(line, "<!-- gorequest:request ")
+	}
+	return line
+}
+func isBeginMarker(line string) bool {
+	return line == BeginMarker || line == "<!-- gorequest:begin -->"
+}
+func isEndMarker(line string) bool { return line == EndMarker || line == "<!-- gorequest:end -->" }

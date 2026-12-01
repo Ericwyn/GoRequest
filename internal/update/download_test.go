@@ -28,11 +28,11 @@ func candidateWithAssets(assetName, assetURL, digest string, extra ...Asset) *Ca
 func TestDownloadVerifiesSHA256SUMS(t *testing.T) {
 	body := "installer-bytes"
 	sum := sha256Hex(body)
-	cand := candidateWithAssets("gorequest-0.0.2-arm64.dmg", "https://example.test/app.dmg", "",
+	cand := candidateWithAssets("goto-0.0.2-arm64.dmg", "https://example.test/app.dmg", "",
 		Asset{Name: "SHA256SUMS", URL: "https://example.test/SHA256SUMS"})
 	f := &fakeHTTP{responses: map[string]fakeResponse{
 		"https://example.test/app.dmg":    {status: 200, body: body},
-		"https://example.test/SHA256SUMS": {status: 200, body: sum + "  gorequest-0.0.2-arm64.dmg\n"},
+		"https://example.test/SHA256SUMS": {status: 200, body: sum + "  goto-0.0.2-arm64.dmg\n"},
 	}}
 	u := &Updater{Client: f, TempDir: t.TempDir()}
 	got, err := u.Download(context.Background(), cand, nil)
@@ -46,7 +46,7 @@ func TestDownloadVerifiesSHA256SUMS(t *testing.T) {
 	if err != nil || string(data) != body {
 		t.Fatalf("downloaded file = %q, %v", data, err)
 	}
-	if filepath.Base(got.Path) != "gorequest-0.0.2-arm64.dmg" {
+	if filepath.Base(got.Path) != "goto-0.0.2-arm64.dmg" {
 		t.Fatalf("file name = %q", got.Path)
 	}
 }
@@ -54,7 +54,7 @@ func TestDownloadVerifiesSHA256SUMS(t *testing.T) {
 func TestDownloadVerifiesGitHubDigest(t *testing.T) {
 	body := "digest-bytes"
 	sum := sha256Hex(body)
-	cand := candidateWithAssets("gorequest-setup-0.0.2-amd64.exe", "https://example.test/setup.exe", "sha256:"+sum)
+	cand := candidateWithAssets("goto-setup-0.0.2-amd64.exe", "https://example.test/setup.exe", "sha256:"+sum)
 	f := &fakeHTTP{responses: map[string]fakeResponse{
 		"https://example.test/setup.exe": {status: 200, body: body},
 	}}

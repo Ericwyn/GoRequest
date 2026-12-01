@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/brand"
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/brand"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // newProjectMode is the kind of project the creation sheet builds. The two
@@ -20,9 +20,9 @@ import (
 type newProjectMode int
 
 const (
-	// newProjectIndependent creates <parent>/<project name>/.gorequest.
+	// newProjectIndependent creates <parent>/<project name>/.goto.
 	newProjectIndependent newProjectMode = iota
-	// newProjectExisting creates <existing code root>/.gorequest directly.
+	// newProjectExisting creates <existing code root>/.goto directly.
 	newProjectExisting
 )
 
@@ -76,7 +76,7 @@ func (w *welcomeState) view(c *ui.Context) {
 
 	ui.Column(c).Fill().Children(func() {
 		if w.separateTitleBar {
-			renderWindowTitleBar(c, w.win, "GoRequest", m)
+			renderWindowTitleBar(c, w.win, "GoTo", m)
 		}
 		// Brand block. The logo goes to the left of the existing wordmark and
 		// tagline; it is a small, single decorative image, not a replacement
@@ -88,7 +88,7 @@ func (w *welcomeState) view(c *ui.Context) {
 					ui.Image(c, logo).Size(48, 48)
 				}
 				ui.Column(c).Gap(6).Children(func() {
-					ui.Text(c, "GoRequest").FontSize(uikit.UIFontSize(c, 24)).Bold().SingleLine()
+					ui.Text(c, "GoTo").FontSize(uikit.UIFontSize(c, 24)).Bold().SingleLine()
 					ui.Text(c, m.WelcomeTagline).FontSize(uikit.UIFontSize(c, 12)).TextColor(t.TextMuted).SingleLine()
 				})
 			})
@@ -413,7 +413,7 @@ func (w *welcomeState) newProjectFields(c *ui.Context, p uikit.Palette, m *messa
 	ui.Text(c, m.NewProjectFolderHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint)
 }
 
-// newProjectPathPreview shows exactly where .gorequest will be written. It is
+// newProjectPathPreview shows exactly where .goto will be written. It is
 // the same computation the creation uses, so the preview cannot drift from the
 // real result.
 func (w *welcomeState) newProjectPathPreview(c *ui.Context, p uikit.Palette, pm *welcomeProjectMessages) {
@@ -431,7 +431,7 @@ func (w *welcomeState) newProjectFinalPath(pm *welcomeProjectMessages) string {
 		if dir == "" {
 			return pm.FinalPathExistingPlaceholder
 		}
-		return filepath.Join(dir, ".gorequest")
+		return filepath.Join(dir, ".goto")
 	}
 	if strings.TrimSpace(w.newProjParent) == "" || strings.TrimSpace(w.newProjName) == "" {
 		return pm.FinalPathIndependentPlaceholder
@@ -440,7 +440,7 @@ func (w *welcomeState) newProjectFinalPath(pm *welcomeProjectMessages) string {
 	if err != nil {
 		return pm.FinalPathIndependentPlaceholder
 	}
-	return filepath.Join(target, ".gorequest")
+	return filepath.Join(target, ".goto")
 }
 
 func (w *welcomeState) createProject() {

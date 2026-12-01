@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // DefaultAwaitMaxMessages bounds how many messages one await may examine when

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/egoist/mygo/ui"
-	"gorequest/internal/core"
 )
 
 func TestTabRenameSavesWhenLeavingEditor(t *testing.T) {

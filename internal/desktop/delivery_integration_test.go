@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // These scenarios exercise the public entry points after combining the four
@@ -91,7 +91,7 @@ func TestMergedSyncRefreshesFolderAuthAndDocumentSearch(t *testing.T) {
 	if _, err := core.NewProject(dir, "Merged"); err != nil {
 		t.Fatal(err)
 	}
-	root := filepath.Join(dir, ".gorequest")
+	root := filepath.Join(dir, ".goto")
 	if err := os.MkdirAll(filepath.Join(root, "collections/group"), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestMergedManagerStartsAndStopsFileWatcher(t *testing.T) {
 	if ctrl == nil || ctrl.watcher == nil {
 		t.Fatal("manager did not start file watcher")
 	}
-	if err := os.WriteFile(filepath.Join(dir, ".gorequest/docs/external.md"), []byte("# External\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".goto/docs/external.md"), []byte("# External\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	timer := time.NewTimer(3 * time.Second)
@@ -210,7 +210,7 @@ func TestMergedEnvironmentDraftRetainsOpeningBaselineAcrossRefresh(t *testing.T)
 	draft := a.ps.envUI
 	draft.varRows[0].Value = "unsaved"
 	rel := a.ps.project.EnvEntries["dev"].RelPath
-	abs := filepath.Join(dir, ".gorequest", rel)
+	abs := filepath.Join(dir, ".goto", rel)
 	external := "schemaVersion: 1\nid: dev\nvariables:\n  base: external\n"
 	if err := os.WriteFile(abs, []byte(external), 0644); err != nil {
 		t.Fatal(err)

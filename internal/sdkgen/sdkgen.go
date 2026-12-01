@@ -59,6 +59,8 @@ const (
 )
 
 // ManifestName is the ownership manifest written last in the target directory.
+// Keep this original wire-format filename: changing it would lose ownership
+// baselines and could mistake generated files for user-written code.
 const ManifestName = ".gorequest-sdk-manifest.json"
 
 // Sentinel errors let the desktop layer classify failures without string
@@ -95,7 +97,7 @@ type Options struct {
 	// project root and the project store.
 	TargetDir string
 	// ProjectRoot is the project folder (the directory containing
-	// .gorequest/). When set, TargetDir must not be inside it.
+	// .goto/). When set, TargetDir must not be inside it.
 	ProjectRoot string
 	// IncludeUnsupported generates only the supported subset instead of
 	// blocking the whole run. The preview always lists every skipped

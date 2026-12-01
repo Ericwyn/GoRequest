@@ -13,7 +13,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func openGraphQLTab(t *testing.T, ps *projectState, name string) *Tab {
@@ -41,7 +41,7 @@ func TestGraphQLTabSaveReopenPreservesDocumentAndVariables(t *testing.T) {
 		t.Fatalf("save: %v", err)
 	}
 	rel := tab.Entry.RelPath
-	data, err := os.ReadFile(filepath.Join(ps.root, ".gorequest", rel))
+	data, err := os.ReadFile(filepath.Join(ps.root, ".goto", rel))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestGraphQLTabExternalConflictIsReported(t *testing.T) {
 	if err := ps.saveTab(tab); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(ps.root, ".gorequest", tab.Entry.RelPath)
+	path := filepath.Join(ps.root, ".goto", tab.Entry.RelPath)
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
 		t.Fatal(err)

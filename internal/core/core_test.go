@@ -288,7 +288,7 @@ func TestProjectDuplicateID(t *testing.T) {
 	if _, err := NewProject(dir, "Demo"); err != nil {
 		t.Fatal(err)
 	}
-	gq := filepath.Join(dir, ".gorequest", "collections")
+	gq := filepath.Join(dir, ".goto", "collections")
 	if err := os.MkdirAll(gq, 0o755); err != nil {
 		t.Fatal(err)
 	}

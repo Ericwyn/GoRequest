@@ -19,7 +19,7 @@
 1. **纯 Go Core 隔离（ADR-003）**：`internal/core` 不导入 `mygo`，仅定义 `SecretProvider`（`Get(name) (string, bool)`）与可选诊断接口 `SecretInspector`（区分 `bound` / `missing` / `unavailable`，永不返回秘密原文）。
 2. **同仓库多克隆隔离（`storage-format.md` §1）**：系统凭据键采用 `<projectSlug>:<sha256(canonicalProjectRoot)[:16]>/<secretName>`，总长度严格校验 `<= 256` 字节。同一 Git 仓库在不同本地目录克隆、或不同项目声明同名 `apiToken` 时互不串读。
 3. **无明文降级硬约束**：
-   - 解析顺序：显式内存覆盖（单次运行/测试注入）→ 系统钥匙串（`KeychainSecrets`）→ 显式环境变量（`EnvSecrets`：`GOREQUEST_SECRET_<NAME>`）。
+   - 解析顺序：显式内存覆盖（单次运行/测试注入）→ 系统钥匙串（`KeychainSecrets`）→ 显式环境变量（`EnvSecrets`：`GOTO_SECRET_<NAME>`）。
    - 当系统凭据存储不可用（`errors.ErrUnsupported` 或钥匙串锁定）且未通过环境变量提供该秘密时，直接返回 `*core.ConfigError` 并给出后端状态诊断，**严禁回退写入或读取任何本地明文文件**。
 4. **跨平台验收边界声明**：当前工作环境（macOS 无交互测试进程）通过可注入 `KeychainDriver` 完整验证成功读写、克隆隔离、超限拒绝、钥匙串锁定、`errors.ErrUnsupported` 与零磁盘落盘，并验证 `MyGoKeychainDriver` 真实编译对接 `mygo.Secrets`；真实 macOS 钥匙串解锁弹窗、Windows Credential Manager 与 Linux `libsecret`/D-Bus 实机交互留待三平台人工验收，不在自动化测试中污染宿主真实登录钥匙串。
 
@@ -44,7 +44,7 @@
 2. **语义枚举**：
    - 缺省（YAML 省略 `auth` / `Auth == nil` / `Mode == ""`）：**`inherit`**，沿用最近上级的有效决定。
    - `auth: none`（`Mode == "none"`）：**显式清除**上级鉴权；若内层文件夹设为 `none`，其下设为 `inherit` 的请求实际生效为无鉴权，除非请求自身再声明 `ref` 或 `inline`。
-   - `auth: { ref: <id> }`（`Mode == "ref"`）：引用 `.gorequest/auth/<id>.auth.yaml`；桌面编辑非鉴权字段（如 URL）保存时保持 `{ ref: <id> }`，绝不展开为 `inline`。
+   - `auth: { ref: <id> }`（`Mode == "ref"`）：引用 `.goto/auth/<id>.auth.yaml`；桌面编辑非鉴权字段（如 URL）保存时保持 `{ ref: <id> }`，绝不展开为 `inline`。
    - `auth: <inline>`（`Mode == "inline"`）：请求或文件夹内联 `bearer`、`basic`、`apikey`（`in: header | query | cookie`）。
 
 ## 3. 敏感属性传播与多编码脱敏契约（供 B06 / B08 / A01 复用）

@@ -48,7 +48,7 @@ func TestWindowDragRegions(t *testing.T) {
 			tt := ui.NewTester(func(c *ui.Context) {
 				ui.Column(c).Fill().Children(func() {
 					ui.Column(c).Height(52).FillWidth().Children(func() {
-						ui.Text(c, "GoRequest").Padding(8, 78)
+						ui.Text(c, "GoTo").Padding(8, 78)
 						windowDragBrand(c, 78)
 					})
 					left, right := windowDragInsets(c, true)

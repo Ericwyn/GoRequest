@@ -1,14 +1,17 @@
 {
-  "name": "GoRequest",
-  "slug": "gorequest",
-  "identifier": "local.gorequest.desktop",
+  "name": "GoTo",
+  "slug": "goto",
+  "identifier": "io.github.ericwyn.goto",
   "version": "0.1.0",
-  "main": "./cmd/gorequest-desktop",
-  "icon": "assets/brand/gorequest-logo.png",
+  "main": "./cmd/goto-desktop",
+  "icon": "assets/brand/goto-logo.png",
   "out": "bin/release",
-  "resources": ["LICENSE"],
+  "resources": [
+    "LICENSE",
+    "NOTICE"
+  ],
   "macos": {
-    "icon": "assets/brand/gorequest.icns",
+    "icon": "assets/brand/goto.icns",
     "minimumSystemVersion": "12.0"
   }
 }

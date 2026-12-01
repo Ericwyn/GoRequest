@@ -1,4 +1,4 @@
-// Package desktop builds the native MyGo user interface for GoRequest. It
+// Package desktop builds the native MyGo user interface for GoTo. It
 // holds only views and interaction state; all request, variable, auth and
 // execution logic lives in the pure Go core package.
 package desktop
@@ -12,8 +12,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 var (
@@ -207,9 +207,9 @@ func (a *App) View(c *ui.Context) {
 	})
 	ui.Column(c).Fill().Children(func() {
 		if a.separateTitleBar {
-			title := "GoRequest — " + a.ps.name()
+			title := "GoTo — " + a.ps.name()
 			if a.isGlobal {
-				title = "GoRequest — " + a.msg().GlobalWorkspaceTitle
+				title = "GoTo — " + a.msg().GlobalWorkspaceTitle
 			}
 			renderWindowTitleBar(c, a.win, title, a.msg())
 		}

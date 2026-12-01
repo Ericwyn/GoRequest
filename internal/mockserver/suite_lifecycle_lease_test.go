@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const leaseFakeSecret = "fake-lease-secret-7c1d"

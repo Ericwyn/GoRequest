@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // Diagnostic kinds produced by docgen for document references. They extend
@@ -56,7 +56,7 @@ func DiagnoseRefs(project *core.Project, docRel, src string, exp *Expansion) []c
 			out = append(out, core.DocDiagnostic{
 				RelPath: docRel, Line: r.Line, Column: r.Column,
 				Severity: core.SeverityError, Kind: DiagBadReference, Dest: r.Dest,
-				Message: fmt.Sprintf("malformed gorequest reference: %s (%s)", r.Dest, malformedDetail(r)),
+				Message: fmt.Sprintf("malformed goto reference: %s (%s)", r.Dest, malformedDetail(r)),
 			})
 		case requestEntryFor(project, r.ID) == nil:
 			out = append(out, core.DocDiagnostic{
@@ -107,23 +107,23 @@ func DiagnoseRefs(project *core.Project, docRel, src string, exp *Expansion) []c
 
 func malformedDetail(r RefOccurrence) string {
 	switch {
-	case strings.Contains(r.Dest, "gorequest://") && !strings.HasPrefix(r.Dest, RefLinkPrefix):
-		return "only gorequest://request/<id> is supported"
+	case strings.Contains(r.Dest, "goto://") && !strings.HasPrefix(r.Dest, RefLinkPrefix):
+		return "only goto://request/<id> is supported"
 	case strings.HasPrefix(r.Dest, RefLinkPrefix):
 		return "the ID must be ASCII letters, digits, dot, underscore or hyphen"
 	default:
-		return "a card directive must be <!-- gorequest:request id=\"…\" view=\"…\" --> on one line"
+		return "a card directive must be <!-- goto:request id=\"…\" view=\"…\" --> on one line"
 	}
 }
 
 // MergeDocDiagnostics combines B09 document diagnostics with docgen reference
-// diagnostics. Findings about gorequest:// destinations (which docgen owns)
+// diagnostics. Findings about goto:// destinations (which docgen owns)
 // are dropped from the base list so the same merge stays correct before and
 // after the core-side reference integration lands.
 func MergeDocDiagnostics(base, refs []core.DocDiagnostic) []core.DocDiagnostic {
 	out := make([]core.DocDiagnostic, 0, len(base)+len(refs))
 	for _, d := range base {
-		if strings.HasPrefix(d.Dest, "gorequest://") {
+		if IsValidRefShape(d.Dest) {
 			continue
 		}
 		out = append(out, d)

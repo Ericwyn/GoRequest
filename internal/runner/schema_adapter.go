@@ -15,8 +15,8 @@ import (
 	"sync"
 	"unicode/utf8"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"gopkg.in/yaml.v3"
-	"gorequest/internal/core"
 )
 
 var errSchemaConfig = errors.New("invalid or unsupported offline schema configuration")

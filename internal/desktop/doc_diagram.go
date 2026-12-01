@@ -14,10 +14,10 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/diagram"
-	"gorequest/internal/docedit"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/diagram"
+	"github.com/Ericwyn/goto/internal/docedit"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 // This file owns the native Mermaid surface: a read-only diagram card on

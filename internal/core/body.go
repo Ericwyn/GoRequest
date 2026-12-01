@@ -14,23 +14,23 @@ import (
 // Body type tokens (v1 candidate draft; compatible extension over MVP
 // json/text/xml, not unilaterally frozen as a public schema).
 const (
-	BodyNone       = "none"
-	BodyJSON       = "json"
-	BodyText       = "text"
-	BodyXML        = "xml"
-	BodyURLEncoded = "urlencoded"
-	BodyFormData   = "form-data"
-	BodyBinary     = "binary"
+	BodyNone        = "none"
+	BodyJSON        = "json"
+	BodyText        = "text"
+	BodyXML         = "xml"
+	BodyURLEncoded  = "urlencoded"
+	BodyFormData    = "form-data"
+	BodyBinary      = "binary"
 	BodyUnsupported = "unsupported"
 )
 
 // LocalFileRefPrefix marks an explicit local-machine file binding slot in
 // Body.File or MultipartPart.File (for example "local:avatar"). Only the slot
-// identifier is stored in shared .gorequest YAML; actual machine paths live in
+// identifier is stored in shared .goto YAML; actual machine paths live in
 // OS-local state and never enter Git-tracked files.
 const LocalFileRefPrefix = "local:"
 
-// FileRefKind distinguishes a .gorequest-relative file reference from an
+// FileRefKind distinguishes a .goto-relative file reference from an
 // explicit local-machine file mapping slot.
 type FileRefKind int
 
@@ -43,7 +43,7 @@ const (
 // FileRef is a parsed file reference from Body.File or MultipartPart.
 type FileRef struct {
 	Kind FileRefKind
-	// Path is the normalized forward-slash relative path inside .gorequest/
+	// Path is the normalized forward-slash relative path inside .goto/
 	// when Kind == FileRefProject.
 	Path string
 	// Slot is the logical binding key when Kind == FileRefLocal.
@@ -67,7 +67,7 @@ func ValidateLocalSlot(slot string) error {
 	return nil
 }
 
-// ValidateProjectRelPath validates a .gorequest-relative file path lexically
+// ValidateProjectRelPath validates a .goto-relative file path lexically
 // without touching the filesystem. Symlink containment is checked separately
 // when opening the file.
 func ValidateProjectRelPath(rel string) (string, error) {
@@ -80,19 +80,19 @@ func ValidateProjectRelPath(rel string) (string, error) {
 	// Reject Windows drive letters, UNC paths, backslashes and leading slashes
 	// on every OS so project files remain portable and cannot smuggle host paths.
 	if strings.HasPrefix(rel, "/") || strings.HasPrefix(rel, `\`) || strings.Contains(rel, `\`) {
-		return "", configErrorf("file path %q must use relative '/' paths under .gorequest/", rel)
+		return "", configErrorf("file path %q must use relative '/' paths under .goto/", rel)
 	}
 	if len(rel) >= 2 && ((rel[0] >= 'A' && rel[0] <= 'Z') || (rel[0] >= 'a' && rel[0] <= 'z')) && rel[1] == ':' {
 		return "", configErrorf("absolute drive path %q is not allowed in project files; use %s<slot>", rel, LocalFileRefPrefix)
 	}
 	for _, seg := range strings.Split(rel, "/") {
 		if seg == ".." {
-			return "", configErrorf("file path %q escapes .gorequest/", rel)
+			return "", configErrorf("file path %q escapes .goto/", rel)
 		}
 	}
 	clean := path.Clean(rel)
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.HasPrefix(clean, "/") {
-		return "", configErrorf("file path %q escapes .gorequest/", rel)
+		return "", configErrorf("file path %q escapes .goto/", rel)
 	}
 	return clean, nil
 }
@@ -203,7 +203,7 @@ type MultipartPart struct {
 	Kind        string // "" (inferred), "text", or "file"
 	Value       string
 	hasValue    bool
-	File        string // .gorequest-relative path, or "local:<slot>"
+	File        string // .goto-relative path, or "local:<slot>"
 	LocalFile   string // explicit local slot ("localFile" key in YAML)
 	FileName    string // optional Content-Disposition filename override
 	ContentType string // optional part Content-Type

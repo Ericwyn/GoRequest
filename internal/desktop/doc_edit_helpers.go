@@ -1,6 +1,6 @@
 package desktop
 
-import "gorequest/internal/docedit"
+import "github.com/Ericwyn/goto/internal/docedit"
 
 // docBlockAtCaret returns the block a caret at off belongs to. A caret at the
 // very end of the last line (the block has no trailing newline) stays in that

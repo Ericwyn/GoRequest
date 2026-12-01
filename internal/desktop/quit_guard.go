@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/core"
-	"gorequest/internal/update"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/update"
 )
 
 // installerHandoff is a verified update package waiting to be opened. It lives

@@ -24,7 +24,7 @@ type OpenedFile struct {
 	Size   int64  // >= 0 when known
 }
 
-// ProjectFileOpener opens files strictly confined to a project's .gorequest
+// ProjectFileOpener opens files strictly confined to a project's .goto
 // directory.
 type ProjectFileOpener interface {
 	OpenProjectFile(ctx context.Context, rel string) (*OpenedFile, error)
@@ -32,7 +32,7 @@ type ProjectFileOpener interface {
 
 // LocalFileProvider resolves an explicit local-machine file mapping slot (from
 // "local:<slot>" or localFile) to an absolute path on the current device.
-// Machine paths are never stored in shared .gorequest files.
+// Machine paths are never stored in shared .goto files.
 type LocalFileProvider interface {
 	ResolveLocalFile(slot string) (absPath string, ok bool)
 }
@@ -50,7 +50,7 @@ func (m MapLocalFiles) ResolveLocalFile(slot string) (string, bool) {
 	return p, ok
 }
 
-// DirFileOpener opens files relative to Root (typically .gorequest/), rejecting
+// DirFileOpener opens files relative to Root (typically .goto/), rejecting
 // path traversal, symlink escapes, broken symlinks and non-regular files.
 type DirFileOpener struct {
 	Root string

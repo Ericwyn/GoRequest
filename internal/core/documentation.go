@@ -8,8 +8,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"gorequest/internal/diagram"
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/diagram"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // This file holds the core of the Markdown document workspace: heading

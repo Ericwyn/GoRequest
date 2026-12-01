@@ -1,6 +1,6 @@
 package runner
 
-import "gorequest/internal/core"
+import "github.com/Ericwyn/goto/internal/core"
 
 // redactReport closes the A01/A02 report boundary after all workers finish.
 // Step-level masking alone cannot protect dataset values and saved metadata,

@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestDesktopOpenAPIImportMigrationStrictLossAndUndo(t *testing.T) {

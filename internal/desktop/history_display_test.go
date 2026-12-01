@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/localstate"
+	"github.com/Ericwyn/goto/internal/localstate"
 )
 
 func TestHistoryEndpointDisplay(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/sdkgen"
+	"github.com/Ericwyn/goto/internal/sdkgen"
 )
 
 // waitSDKPreview joins the background preview goroutine started by

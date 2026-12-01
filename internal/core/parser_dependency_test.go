@@ -38,7 +38,7 @@ func TestCoreHasNoDesktopToolkitImports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"gorequest/internal/markdown"`) {
+	if !strings.Contains(string(data), `"github.com/Ericwyn/goto/internal/markdown"`) {
 		t.Error("documentation.go should parse through internal/markdown")
 	}
 }

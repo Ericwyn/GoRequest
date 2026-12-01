@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"gorequest/internal/core"
-	"gorequest/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/mockserver"
 )
 
 // mock_rule_editor.go implements the C01 phase 2 structured rule editor model.

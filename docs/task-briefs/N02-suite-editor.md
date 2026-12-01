@@ -1,6 +1,6 @@
 # N02：Suite 可视化编排与数据源配置首阶段（A02-phase3）
 
-负责人 CC-N02；分支 `cc/N02-suite-editor`；worktree `/private/tmp/gorequest-next5-20261109/suite-editor`。
+负责人 CC-N02；分支 `cc/N02-suite-editor`；worktree `/private/tmp/goto-next5-20261109/suite-editor`。
 
 目标：用户在桌面创建、打开、修改一个真实 `.suite.yaml`，选择跨集合请求、依赖和 CSV/JSON 数据源，保存后由现有 Runner 执行。不能只交一个无保存行为的表单。第一阶段只配置已有数据文件并预览，不做电子表格式数据内容编辑；报告保留该后续范围。
 

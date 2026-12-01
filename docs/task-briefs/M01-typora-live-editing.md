@@ -4,7 +4,7 @@
 
 ## 归属与基线
 
-负责人：Herdr 中的 Codex；单代理串行处理两个问题，不开子代理。起点 main `a1c06ae`，派工文档登记提交为实际代码共同基线。分支 `codex/M01-typora-live-editing`；worktree `/private/tmp/gorequest-M01-20261109`。主仓库有用户 dev.yaml、document.md 和 debug 二进制，均不得触碰或纳入提交。不升级 Go/MyGo、不改用户配置、不 push、不部署、不重启用户应用。遵守仓库 AGENTS.md；只本地 commit。此卡承接 B09 编辑体验，不代表完整 B09 已验收。
+负责人：Herdr 中的 Codex；单代理串行处理两个问题，不开子代理。起点 main `a1c06ae`，派工文档登记提交为实际代码共同基线。分支 `codex/M01-typora-live-editing`；worktree `/private/tmp/goto-M01-20261109`。主仓库有用户 dev.yaml、document.md 和 debug 二进制，均不得触碰或纳入提交。不升级 Go/MyGo、不改用户配置、不 push、不部署、不重启用户应用。遵守仓库 AGENTS.md；只本地 commit。此卡承接 B09 编辑体验，不代表完整 B09 已验收。
 
 ## 先读、先复现
 

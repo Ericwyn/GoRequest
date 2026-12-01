@@ -11,11 +11,12 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const (
-	// DefaultKeychainService is the OS credential service namespace used by GoRequest.
+	// DefaultKeychainService keeps the original OS credential namespace so
+	// upgrading to GoTo never loses existing project-scoped bindings.
 	DefaultKeychainService = "dev.gorequest.secrets"
 
 	// MaxKeychainKeyBytes matches mygo's OS credential key length ceiling.
@@ -95,7 +96,7 @@ func ProjectScopeKey(projectID, projectRoot string) (string, error) {
 	if resolved, err := filepath.EvalSymlinks(clean); err == nil {
 		clean = filepath.Clean(resolved)
 	}
-	if filepath.Base(clean) == ".gorequest" {
+	if core.IsProjectDirectoryName(filepath.Base(clean)) {
 		clean = filepath.Dir(clean)
 	}
 
@@ -215,7 +216,7 @@ func (k *KeychainSecrets) Probe() SecretBackendInfo {
 	}
 	info := k.staticInfo()
 	if k.driver != nil {
-		if key, err := ScopedSecretKey(k.scope, "__gorequest_probe__"); err != nil {
+		if key, err := ScopedSecretKey(k.scope, "__goto_probe__"); err != nil {
 			info.Available = false
 			info.Detail = err.Error()
 		} else {
@@ -391,7 +392,7 @@ func (k *KeychainSecrets) Delete(name string) error {
 
 // LayeredSecrets resolves secrets across explicit memory overrides, the
 // user-selected backend (OS keychain or the explicit local-file store), and
-// process EnvSecrets (GOREQUEST_SECRET_<NAME>) in strict order. Switching the
+// process EnvSecrets (GOTO_SECRET_<NAME>) in strict order. Switching the
 // backend changes only the middle layer; the environment override stays
 // read-only and keeps its existing priority.
 type LayeredSecrets struct {

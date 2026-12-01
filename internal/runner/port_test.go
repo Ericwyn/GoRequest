@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 type fakeAuthProvider struct {

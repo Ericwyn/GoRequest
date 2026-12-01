@@ -56,7 +56,7 @@ MyGo 包路径。集成记录 `docs/task-results/integration-2026-11-06.md` 与�
 $ go list -deps ./internal/core | grep -i mygo
 （无输出；grep 退出码 1）
 
-$ go list -deps ./internal/core | grep 'gorequest/internal/markdown\|github.com/yuin/goldmark' | sort -u
+$ go list -deps ./internal/core | grep 'github.com/Ericwyn/goto/internal/markdown\|github.com/yuin/goldmark' | sort -u
 github.com/yuin/goldmark
 github.com/yuin/goldmark/ast
 github.com/yuin/goldmark/extension
@@ -66,9 +66,9 @@ github.com/yuin/goldmark/renderer
 github.com/yuin/goldmark/renderer/html
 github.com/yuin/goldmark/text
 github.com/yuin/goldmark/util
-gorequest/internal/markdown
+github.com/Ericwyn/goto/internal/markdown
 
-$ go list -deps ./cmd/gorequest-desktop | grep -c 'github.com/egoist/mygo'
+$ go list -deps ./cmd/goto-desktop | grep -c 'github.com/egoist/mygo'
 30
 ```
 

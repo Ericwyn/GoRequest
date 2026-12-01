@@ -7,8 +7,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/core"
-	"gorequest/internal/docedit"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/docedit"
 )
 
 func canvasBlockLabel(t *testing.T, src string, index int) string {
@@ -190,7 +190,7 @@ func TestDocCanvasSlashRequestPickerInsertsStableLink(t *testing.T) {
 	tt.Key(0, ui.KeyEnter) // choose the request
 	tt.Frame()
 	got := tab.DocEditor.Buffer.String()
-	want := "(gorequest://request/" + entry.Request.ID + ")"
+	want := "(goto://request/" + entry.Request.ID + ")"
 	if !strings.Contains(got, want) {
 		t.Fatalf("request link = %q, want %q", got, want)
 	}
@@ -398,7 +398,7 @@ func TestDocCanvasChineseLabels(t *testing.T) {
 func TestDocCanvasDirectiveCardIsReadOnly(t *testing.T) {
 	a, ps := openTestProject(t, "Canvas Card")
 	entry := addRequestForTest(t, ps, "auth", "登录")
-	src := "<!-- gorequest:request id=\"" + entry.Request.ID + "\" -->\n\n<!-- gorequest:begin -->\nold derived\n<!-- gorequest:end -->\n\npara\n"
+	src := "<!-- goto:request id=\"" + entry.Request.ID + "\" -->\n\n<!-- goto:begin -->\nold derived\n<!-- goto:end -->\n\npara\n"
 	tab := openDocForTest(t, ps, "docs/card.md", src)
 	tt := ui.NewTester(a.View, 1200, 820)
 	tt.Frame()
@@ -420,7 +420,7 @@ func TestDocCanvasDirectiveCardIsReadOnly(t *testing.T) {
 	tt.Type(" ")
 	tt.Frame()
 	got := tab.DocEditor.Buffer.String()
-	if !strings.HasPrefix(got, "<!-- gorequest:request") || !strings.Contains(got, "old derived") {
+	if !strings.HasPrefix(got, "<!-- goto:request") || !strings.Contains(got, "old derived") {
 		t.Fatalf("card edit changed the derived text: %q", got)
 	}
 }
@@ -444,7 +444,7 @@ func TestDocCanvasRendersLightDarkAndTwoSizes(t *testing.T) {
 func TestDocCanvasRequestLinkOpensExistingTabWithoutSending(t *testing.T) {
 	a, ps := openTestProject(t, "Canvas Link")
 	entry := addRequestForTest(t, ps, "auth", "登录")
-	src := "[@auth/login](gorequest://request/" + entry.Request.ID + ")\n"
+	src := "[@auth/login](goto://request/" + entry.Request.ID + ")\n"
 	openDocForTest(t, ps, "docs/link.md", src)
 	tt := ui.NewTester(a.View, 1200, 820)
 	tt.Frame()
@@ -504,7 +504,7 @@ func TestDocCanvasSlashRedo(t *testing.T) {
 func TestDocSourceCmdClickOpensReference(t *testing.T) {
 	a, ps := openTestProject(t, "Canvas Source Link")
 	entry := addRequestForTest(t, ps, "auth", "登录")
-	src := "see [@auth/login](gorequest://request/" + entry.Request.ID + ")\n"
+	src := "see [@auth/login](goto://request/" + entry.Request.ID + ")\n"
 	tab := openDocForTest(t, ps, "docs/srclink.md", src)
 	tab.Section = 1
 	tt := ui.NewTester(a.View, 1200, 820)

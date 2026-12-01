@@ -61,9 +61,9 @@ func renderJSFamily(snap *snapshot, res *Result, ts bool) string {
 	fileVars := fileVarAssignments(collectFileInputs(snap))
 	for _, ref := range collectFileInputs(snap) {
 		if ref.IsLocal {
-			fmt.Fprintf(&b, "// GoRequest local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
+			fmt.Fprintf(&b, "// GoTo local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
 		} else {
-			fmt.Fprintf(&b, "// GoRequest project file %s — point this at the local copy.\n", ref.Suggested)
+			fmt.Fprintf(&b, "// GoTo project file %s — point this at the local copy.\n", ref.Suggested)
 		}
 		fmt.Fprintf(&b, "const %s = %s;\n", jsFileVar(fileVars[ref]), jsQuote(filePlaceholder(ref)))
 	}
@@ -94,7 +94,7 @@ func renderJSFamily(snap *snapshot, res *Result, ts bool) string {
 		b.WriteString("]);\n\n")
 		res.Notes = append(res.Notes, Note{Code: "snippet-js-combined-duplicates",
 			Severity: SeverityWarning,
-			Message:  "fetch Headers combines duplicate header names into one comma-joined line; GoRequest sends them as separate header lines — per RFC 9110 both are list-equivalent, but strict servers may see a difference"})
+			Message:  "fetch Headers combines duplicate header names into one comma-joined line; GoTo sends them as separate header lines — per RFC 9110 both are list-equivalent, but strict servers may see a difference"})
 	} else {
 		plain, contentType, hasCT := headerPairs(snap)
 		recordType := "const headers"
@@ -131,7 +131,7 @@ func renderJSFamily(snap *snapshot, res *Result, ts bool) string {
 
 	res.Notes = append(res.Notes, Note{Code: "snippet-ua-default-js",
 		Severity: SeverityInfo,
-		Message:  "User-Agent is undici's default; GoRequest sends Go's Go-http-client/1.1"})
+		Message:  "User-Agent is undici's default; GoTo sends Go's Go-http-client/1.1"})
 	return b.String()
 }
 
@@ -196,7 +196,7 @@ func jsWriteBody(b *strings.Builder, snap *snapshot, res *Result, runtimeForm bo
 			b.WriteString("const body = form.toString();\n\n")
 			res.Notes = append(res.Notes, Note{Code: "snippet-urlencoded-runtime-js",
 				Severity: SeverityWarning,
-				Message:  "urlencoded secret values are encoded by URLSearchParams at run time, which may percent-encode a few characters differently than GoRequest (notably !, ', (, *) — verify against the runner if the value is encoding-sensitive"})
+				Message:  "urlencoded secret values are encoded by URLSearchParams at run time, which may percent-encode a few characters differently than GoTo (notably !, ', (, *) — verify against the runner if the value is encoding-sensitive"})
 		default:
 			var parts []string
 			for _, f := range snap.Body.Fields {
@@ -219,7 +219,7 @@ func jsWriteBody(b *strings.Builder, snap *snapshot, res *Result, runtimeForm bo
 		b.WriteString("const body = form;\n\n")
 		res.Notes = append(res.Notes, Note{Code: "snippet-multipart-boundary-js",
 			Severity: SeverityInfo,
-			Message:  "fetch/undici generates its own multipart boundary; GoRequest's runner uses a random boundary as well (both are protocol-legal)"})
+			Message:  "fetch/undici generates its own multipart boundary; GoTo's runner uses a random boundary as well (both are protocol-legal)"})
 	}
 }
 

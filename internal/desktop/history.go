@@ -15,9 +15,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/localstate"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/localstate"
 )
 
 // Request history (§3): local only, never in the project directory or Git.
@@ -46,7 +46,7 @@ func defaultHistoryDir() string {
 	if err != nil || base == "" {
 		return ""
 	}
-	return filepath.Join(base, "GoRequest", "history")
+	return filepath.Join(core.UserDataDirectory(base), "history")
 }
 
 func newHistoryStore() *historyStore { return &historyStore{dir: defaultHistoryDir()} }

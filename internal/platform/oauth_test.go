@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 type memKeychainDriver struct {
@@ -61,7 +61,7 @@ func (d *memKeychainDriver) Delete(key string) error {
 
 func TestKeychainOAuthTokenStoreCloneIsolationAndChunking(t *testing.T) {
 	drv := newMemKeychainDriver()
-	store := NewKeychainOAuthTokenStore(drv, "test.gorequest.oauth")
+	store := NewKeychainOAuthTokenStore(drv, "test.goto.oauth")
 
 	cfg := &core.OAuthConfig{
 		GrantType: core.OAuthGrantAuthorizationCode,
@@ -99,7 +99,7 @@ func TestKeychainOAuthTokenStoreCloneIsolationAndChunking(t *testing.T) {
 	}
 
 	// Read from a fresh KeychainOAuthTokenStore sharing the same underlying OS keychain driver (tests cold keychain load + chunk reassembly).
-	coldStore := NewKeychainOAuthTokenStore(drv, "test.gorequest.oauth")
+	coldStore := NewKeychainOAuthTokenStore(drv, "test.goto.oauth")
 	gotA, err := coldStore.GetToken(ctx, keyCloneA)
 	if err != nil || gotA == nil {
 		t.Fatalf("GetToken cloneA from cold store failed: rec=%+v err=%v", gotA, err)
@@ -123,7 +123,7 @@ func TestKeychainOAuthTokenStoreCloneIsolationAndChunking(t *testing.T) {
 func TestKeychainOAuthTokenStoreUnsupportedNoPlaintextFallback(t *testing.T) {
 	workDir := t.TempDir()
 	drv := &memKeychainDriver{err: errors.ErrUnsupported}
-	store := NewKeychainOAuthTokenStore(drv, "test.gorequest.oauth")
+	store := NewKeychainOAuthTokenStore(drv, "test.goto.oauth")
 
 	key := core.BuildOAuthCacheKey(workDir, "proj", "oauth-scheme", &core.OAuthConfig{
 		ClientID: "c1",

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // NOTE (C04-phase1): per the standing user decision this batch does not run
@@ -14,7 +14,7 @@ import (
 // integration round; they are written against the current core APIs but are
 // NOT verified as passing yet. docs/task-results/C04-phase1.md records this.
 
-// writeFixtureProject materializes a .gorequest project from relative files.
+// writeFixtureProject materializes a .goto project from relative files.
 func writeFixtureProject(t *testing.T, files map[string]string) *core.Project {
 	t.Helper()
 	dir := t.TempDir()
@@ -22,7 +22,7 @@ func writeFixtureProject(t *testing.T, files map[string]string) *core.Project {
 		t.Fatalf("NewProject: %v", err)
 	}
 	for rel, content := range files {
-		path := filepath.Join(dir, ".gorequest", filepath.FromSlash(rel))
+		path := filepath.Join(dir, ".goto", filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatalf("mkdir %s: %v", rel, err)
 		}

@@ -10,11 +10,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/protocolrun"
-	"gorequest/internal/stream"
-	gows "gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/protocolrun"
+	"github.com/Ericwyn/goto/internal/stream"
+	gows "github.com/Ericwyn/goto/internal/websocket"
 )
 
 // websocket_plan.go owns the bounded script-action workspace: open a saved

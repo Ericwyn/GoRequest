@@ -5,8 +5,8 @@ import (
 
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/docedit"
-	docmd "gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/docedit"
+	docmd "github.com/Ericwyn/goto/internal/markdown"
 )
 
 // This file continues the canvas with formatting actions, the U07 table

@@ -80,7 +80,7 @@ func New(opts Options) (*Service, error) {
 	if _, err := os.Stat(gitPath); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrGitUnavailable, err)
 	}
-	hooks, err := os.MkdirTemp("", "gorequest-git-hooks-*")
+	hooks, err := os.MkdirTemp("", "goto-git-hooks-*")
 	if err != nil {
 		// Fail closed: without a guaranteed-empty hooksPath we cannot promise
 		// that opening a repository never executes its hooks.

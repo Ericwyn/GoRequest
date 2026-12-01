@@ -7,7 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/doctable"
+	"github.com/Ericwyn/goto/internal/doctable"
 )
 
 // docTableHarness renders one table block in a headless window and

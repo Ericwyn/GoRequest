@@ -8,7 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // seedOAuthSchemeProject writes a project with one reusable oauth2 scheme so
@@ -16,7 +16,7 @@ import (
 func seedOAuthSchemeProject(t *testing.T, schemeYAML string) string {
 	t.Helper()
 	dir := seedAuthFixtureProject(t)
-	if err := os.WriteFile(filepath.Join(dir, ".gorequest", "auth", "corp-oauth.auth.yaml"), []byte(schemeYAML), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".goto", "auth", "corp-oauth.auth.yaml"), []byte(schemeYAML), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return dir

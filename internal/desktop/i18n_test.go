@@ -215,7 +215,7 @@ func TestChineseWelcomeAndWorkspaceView(t *testing.T) {
 	m.showWelcome("")
 
 	wt := ui.NewTester(m.welcome.view, 720, 480)
-	if !wt.HasText("GoRequest") {
+	if !wt.HasText("GoTo") {
 		t.Fatalf("brand missing; texts=%v", wt.Texts())
 	}
 	for _, want := range []string{"打开项目…", "最近项目", "设置"} {

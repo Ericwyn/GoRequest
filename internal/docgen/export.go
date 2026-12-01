@@ -1,9 +1,11 @@
 package docgen
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"html"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -11,9 +13,9 @@ import (
 	"strconv"
 	"strings"
 
-	"gorequest/internal/core"
-	"gorequest/internal/diagram"
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/diagram"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // ExportFormat selects the artifact layout.
@@ -29,7 +31,7 @@ const (
 // GeneratedFileMarker is the first line of every file docgen writes; a file
 // without it is a manual file and is never overwritten, whatever the
 // overwrite flag says.
-const GeneratedFileMarker = "<!-- gorequest:generated -->"
+const GeneratedFileMarker = "<!-- goto:generated -->"
 
 // DefaultExportLimits bound an export set.
 const (
@@ -260,7 +262,7 @@ func checkTargetDir(p *core.Project, target string) error {
 	storeRoot := resolveTargetSymlinks(p.Store.Root)
 	abs = resolveTargetSymlinks(abs)
 	if abs == storeRoot || strings.HasPrefix(abs, storeRoot+string(filepath.Separator)) {
-		return fmt.Errorf("target directory is inside the GoRequest project store (%s); pick a separate export directory", p.Store.Root)
+		return fmt.Errorf("target directory is inside the GoTo project store (%s); pick a separate export directory", p.Store.Root)
 	}
 	return nil
 }
@@ -849,11 +851,9 @@ func isDocgenFile(absPath string) bool {
 		return false
 	}
 	defer f.Close()
-	buf := make([]byte, len(GeneratedFileMarker))
-	if _, err := f.Read(buf); err != nil {
-		return false
-	}
-	return string(buf) == GeneratedFileMarker
+	line, _ := bufio.NewReader(io.LimitReader(f, 128)).ReadString('\n')
+	line = strings.TrimRight(line, "\r\n")
+	return line == GeneratedFileMarker || line == "<!-- gorequest:generated -->"
 }
 
 // apply writes the planned files atomically.

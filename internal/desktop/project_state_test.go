@@ -6,7 +6,7 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // fakeWindow is a headless stand-in for a MyGo window. It fires OnClose/OnClosed
@@ -203,7 +203,7 @@ func TestStartExplicitInvalidKeepsLastRecord(t *testing.T) {
 func TestOpenProjectDedupNormalizedPaths(t *testing.T) {
 	m, ff := newTestManager(t)
 	dir := writeProject(t, "One")
-	for _, p := range []string{dir, filepath.Join(dir, ".gorequest"), filepath.Join(dir, ".")} {
+	for _, p := range []string{dir, filepath.Join(dir, ".goto"), filepath.Join(dir, ".")} {
 		if err := m.openProject(p); err != nil {
 			t.Fatalf("openProject(%q): %v", p, err)
 		}

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // AuthRequest is one step's non-interactive OAuth/OIDC material. It contains no

@@ -10,12 +10,12 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const previewBody = `{
   "id": 1024,
-  "name": "GoRequest",
+  "name": "GoTo",
   "active": true,
   "tags": ["api", "native"],
   "meta": null,

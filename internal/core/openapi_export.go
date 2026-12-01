@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// OpenAPIExportOptions configures exporting a GoRequest Project to an OpenAPI
+// OpenAPIExportOptions configures exporting a GoTo Project to an OpenAPI
 // 3.1.2 or 3.2.1 specification in YAML or JSON format.
 type OpenAPIExportOptions struct {
 	TargetVersion   string // "3.1.2" (default) or "3.2.1"
@@ -84,7 +84,7 @@ type NotApplicableCoverageItem struct {
 }
 
 // OpenAPICoverageReport summarizes contract documentation completeness across
-// a GoRequest project using exportable HTTP operations as the denominator.
+// a GoTo project using exportable HTTP operations as the denominator.
 // Documentation coverage and runtime test assertion presence are tracked
 // separately and never conflated (openapi-auth.md §2, acceptance.md §7.1).
 type OpenAPICoverageReport struct {
@@ -313,7 +313,7 @@ func ExportOpenAPI(p *Project, opts OpenAPIExportOptions) (*OpenAPIExportResult,
 	}
 	title := strings.TrimSpace(p.File.Name)
 	if title == "" {
-		title = "GoRequest API"
+		title = "GoTo API"
 	}
 	infoObj := map[string]any{
 		"title":   red.RedactString(title),
@@ -1444,7 +1444,7 @@ func exportSchemaOrRef(
 ) map[string]any {
 	ref := strings.TrimSpace(schemaRef)
 	if ref != "" {
-		cleanRef := filepath.ToSlash(path.Clean(strings.TrimPrefix(ref, ".gorequest/")))
+		cleanRef := filepath.ToSlash(path.Clean(strings.TrimPrefix(strings.TrimPrefix(ref, ".goto/"), ".gorequest/")))
 		if compName, ok := schemaFileToComponentName[cleanRef]; ok {
 			return map[string]any{
 				"$ref": "#/components/schemas/" + compName,
@@ -1481,7 +1481,7 @@ func rewriteInternalSchemaRefs(
 					out[k] = "#/components/schemas/" + strings.TrimPrefix(trimmed, "#/$defs/")
 					continue
 				}
-				clean := filepath.ToSlash(path.Clean(strings.TrimPrefix(trimmed, ".gorequest/")))
+				clean := filepath.ToSlash(path.Clean(strings.TrimPrefix(strings.TrimPrefix(trimmed, ".goto/"), ".gorequest/")))
 				if compName, found := schemaFileToComponentName[clean]; found {
 					out[k] = "#/components/schemas/" + compName
 					continue
@@ -1810,7 +1810,7 @@ func writeAtomicExternalFile(targetPath string, data []byte, overwrite bool) err
 	if err := os.MkdirAll(parentDir, 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(parentDir, ".gorequest-openapi-*")
+	tmp, err := os.CreateTemp(parentDir, ".goto-openapi-*")
 	if err != nil {
 		return err
 	}

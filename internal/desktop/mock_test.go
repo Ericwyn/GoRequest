@@ -8,9 +8,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/mockserver"
-	"gorequest/internal/runner"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/mockserver"
+	"github.com/Ericwyn/goto/internal/runner"
 )
 
 func TestMockModalDoesNotAutoStartAndCreatesRuleFromActiveRequest(t *testing.T) {

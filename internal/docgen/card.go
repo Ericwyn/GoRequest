@@ -8,7 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // CardLabels are the localized labels of a derived card. Cards are written
@@ -59,7 +59,7 @@ func enLabels() CardLabels {
 		Status: "Status", Content: "Content", RespHeaders: "Headers",
 		NoContract:  "No OpenAPI contract is attached; parameters below are derived from the stored request definition.",
 		NoResponses: "No response definitions are recorded for this request.",
-		Deprecated:  "Deprecated", OpenRequest: "Open request %s in GoRequest",
+		Deprecated:  "Deprecated", OpenRequest: "Open request %s in GoTo",
 		DerivedFromDef: "derived from the stored request definition",
 		ScrubbedNote:   "%d value(s) masked and %d blocked as credential-shaped while deriving this card.",
 		BlockedNote:    "One example was withheld because it could not be proven safe to publish.",
@@ -82,7 +82,7 @@ func ChineseCardLabels() CardLabels {
 		Status: "状态", Content: "内容", RespHeaders: "响应头",
 		NoContract:  "未附加 OpenAPI 契约，以下参数按已保存的请求定义派生。",
 		NoResponses: "该请求未记录响应定义。",
-		Deprecated:  "已弃用", OpenRequest: "在 GoRequest 中打开请求 %s",
+		Deprecated:  "已弃用", OpenRequest: "在 GoTo 中打开请求 %s",
 		DerivedFromDef: "按已保存的请求定义派生",
 		ScrubbedNote:   "派生本卡片时自动脱敏 %d 个值，并因疑似凭据阻断 %d 个值。",
 		BlockedNote:    "有一条示例因无法证明可安全发布而被保留，未予展示。",

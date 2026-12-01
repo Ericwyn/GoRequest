@@ -45,7 +45,7 @@ func SectionTitle(c *ui.Context, title string) ui.Element {
 }
 
 // Modal retains MyGo's DialogBase focus trap, escape/click-outside dismissal
-// and Dismissed result, but gives all GoRequest dialogs one shell. The 20-DIP
+// and Dismissed result, but gives all GoTo dialogs one shell. The 20-DIP
 // padding and 20-DIP window margin preserve the settings' established geometry.
 func Modal(c *ui.Context, open *bool, body func()) ui.Element {
 	return ui.DialogBase(c, open, func(back, panel ui.Element) {

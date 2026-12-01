@@ -49,7 +49,7 @@ func snapshotUsesSecret(snap *snapshot) bool {
 }
 
 // renderGo builds a complete, runnable Go program using only the standard
-// library. GoRequest's transport facts (body bytes, header set, timeout) are
+// library. GoTo's transport facts (body bytes, header set, timeout) are
 // frozen into the snapshot exactly as the runner would send them.
 func renderGo(snap *snapshot, res *Result) string {
 	usesMultipart := snap.Body.Kind == bodyMultipart
@@ -138,9 +138,9 @@ func quoteMultipartField(s string) string {
 	b.WriteString("func main() {\n")
 	for _, ref := range collectFileInputs(snap) {
 		if ref.IsLocal {
-			fmt.Fprintf(&b, "\t// GoRequest local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
+			fmt.Fprintf(&b, "\t// GoTo local file slot %s — host paths never enter shared definitions.\n", ref.Suggested)
 		} else {
-			fmt.Fprintf(&b, "\t// GoRequest project file %s — point this at the local copy.\n", ref.Suggested)
+			fmt.Fprintf(&b, "\t// GoTo project file %s — point this at the local copy.\n", ref.Suggested)
 		}
 		fmt.Fprintf(&b, "\tconst %s = %s\n\n", fileVars[ref], goQuote(filePlaceholder(ref)))
 	}

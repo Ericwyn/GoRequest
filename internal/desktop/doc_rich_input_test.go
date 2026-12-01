@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ericwyn/goto/internal/docedit"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown"
-	"gorequest/internal/docedit"
 )
 
 func TestM01ActiveRichEditingGeometryAndRoundTrip(t *testing.T) {
@@ -137,7 +137,7 @@ func TestM01NativeListStructureAndInlineMention(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if !strings.Contains(tab.DocEditor.Buffer.String(), "gorequest://request/"+req.Request.ID) {
+	if !strings.Contains(tab.DocEditor.Buffer.String(), "goto://request/"+req.Request.ID) {
 		t.Fatalf("mention=%q", tab.DocEditor.Buffer.String())
 	}
 }
@@ -176,7 +176,7 @@ func TestM01NativeCompositionDoesNotReparseOrCommitPreedit(t *testing.T) {
 }
 
 func TestM01TableThemeFocusGeometryAndScreenshots(t *testing.T) {
-	dir, err := os.MkdirTemp("", "gorequest-M01-visuals-")
+	dir, err := os.MkdirTemp("", "goto-M01-visuals-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -274,7 +274,7 @@ func TestM01TypingCompletedSyntaxKeepsSourceCaretAffinity(t *testing.T) {
 
 func TestM01ActiveListThemeScreenshots(t *testing.T) {
 	observed := observeDocStates(t)
-	dir, err := os.MkdirTemp("", "gorequest-M01-list-visuals-")
+	dir, err := os.MkdirTemp("", "goto-M01-list-visuals-")
 	if err != nil {
 		t.Fatal(err)
 	}

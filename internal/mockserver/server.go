@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // BindPolicyError is returned when a non-loopback / LAN bind address is requested
@@ -38,7 +38,7 @@ type PortConflictError struct {
 }
 
 func (e *PortConflictError) Error() string {
-	return fmt.Sprintf("mock listen port conflict on %s: address already in use (another service is listening; GoRequest will not terminate external processes or silently switch ports)", e.Addr)
+	return fmt.Sprintf("mock listen port conflict on %s: address already in use (another service is listening; GoTo will not terminate external processes or silently switch ports)", e.Addr)
 }
 
 func (e *PortConflictError) Unwrap() error { return e.Err }
@@ -53,7 +53,7 @@ type ServerConfig struct {
 	OnAccess func(AccessRecord)
 }
 
-// ValidateBindAddress checks the host and port against GoRequest's loopback-first
+// ValidateBindAddress checks the host and port against GoTo's loopback-first
 // security policy and returns the normalized host:port string and whether the
 // bind address is a non-loopback (LAN/all-interfaces) address.
 func ValidateBindAddress(host string, port int, allowLAN bool) (normalizedHost string, addr string, isLAN bool, err error) {

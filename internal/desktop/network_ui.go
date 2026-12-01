@@ -13,9 +13,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // networkMessages holds localized labels for the B04 Transport, Cookie Jar,
@@ -171,7 +171,7 @@ var networkMessagesZh = networkMessages{
 	BinaryPreviewLabel: "前 512 字节十六进制预览：",
 
 	CookieJarTitle:          "项目隔离 Cookie 罐",
-	CookieIsolationNote:     "Cookie 仅保存在当前项目内存会话中，跨项目严格隔离，绝不写入 .gorequest/ 仓库文件。",
+	CookieIsolationNote:     "Cookie 仅保存在当前项目内存会话中，跨项目严格隔离，绝不写入 .goto/ 仓库文件。",
 	CookieFilterPlaceholder: "按域名、路径或名称筛选 Cookie…",
 	CookieEmptyHint:         "当前项目 Cookie 罐为空。",
 	CookieUpsertHeader:      "添加或更新 Cookie",
@@ -290,7 +290,7 @@ var networkMessagesEn = networkMessages{
 	BinaryPreviewLabel: "First 512 bytes hex preview:",
 
 	CookieJarTitle:          "Project Cookie Jar",
-	CookieIsolationNote:     "Cookies are isolated to this project's session in memory and are never written to shared .gorequest/ files.",
+	CookieIsolationNote:     "Cookies are isolated to this project's session in memory and are never written to shared .goto/ files.",
 	CookieFilterPlaceholder: "Filter cookies by domain, path, or name…",
 	CookieEmptyHint:         "No cookies in this project's Cookie Jar.",
 	CookieUpsertHeader:      "Add or Update Cookie",

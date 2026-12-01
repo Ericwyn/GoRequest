@@ -35,11 +35,11 @@ type DocEntry struct {
 	BaselineDigest string
 }
 
-// Project is a loaded .gorequest project. Files on disk are the source of
+// Project is a loaded .goto project. Files on disk are the source of
 // truth; this struct is a read snapshot plus the baseline digests needed for
 // safe saving.
 type Project struct {
-	Dir          string // absolute path to the .gorequest directory
+	Dir          string // absolute path to the .goto directory
 	File         *ProjectFile
 	Store        *Store
 	Requests     map[string]*RequestEntry
@@ -63,24 +63,26 @@ type Project struct {
 	colByDir map[string]*Collection
 }
 
-// LocateProjectDir finds the .gorequest directory for a user-supplied path,
-// which may be the project root, the .gorequest dir itself, or a parent.
+// LocateProjectDir finds the .goto directory for a user-supplied path,
+// which may be the project root, the .goto dir itself, or a parent.
 func LocateProjectDir(dir string) (string, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return "", err
 	}
-	if filepath.Base(abs) == ".gorequest" {
+	if IsProjectDirectoryName(filepath.Base(abs)) {
 		if _, err := os.Stat(filepath.Join(abs, "project.yaml")); err == nil {
 			return abs, nil
 		}
 		return "", fmt.Errorf("%s has no project.yaml", abs)
 	}
-	gq := filepath.Join(abs, ".gorequest")
-	if _, err := os.Stat(filepath.Join(gq, "project.yaml")); err == nil {
-		return gq, nil
+	for _, name := range []string{ProjectDirectory, ".gorequest"} {
+		gq := filepath.Join(abs, name)
+		if _, err := os.Stat(filepath.Join(gq, "project.yaml")); err == nil {
+			return gq, nil
+		}
 	}
-	return "", fmt.Errorf("no .gorequest/project.yaml found under %s", abs)
+	return "", fmt.Errorf("no .goto/project.yaml found under %s", abs)
 }
 
 // OpenProject loads and validates a project. It never performs network access.
@@ -476,13 +478,20 @@ func (p *Project) SaveDoc(rel string, content []byte, baseline string) (string, 
 	return d, nil
 }
 
-// NewProject scaffolds a minimal .gorequest project under dir and returns it.
+// NewProject scaffolds a minimal .goto project under dir and returns it.
 func NewProject(dir, name string) (*Project, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return nil, err
 	}
-	gq := filepath.Join(abs, ".gorequest")
+	// Opening/scaffolding an original project must not create a second store.
+	if existing, err := LocateProjectDir(abs); err == nil {
+		return OpenProject(existing)
+	}
+	if _, err := os.Lstat(filepath.Join(abs, ".gorequest")); !os.IsNotExist(err) {
+		return nil, configErrorf("original .gorequest store exists but cannot be opened; not creating a second store")
+	}
+	gq := filepath.Join(abs, ".goto")
 	for _, sub := range []string{"collections", "environments", "docs", "auth"} {
 		if err := os.MkdirAll(filepath.Join(gq, sub), 0o755); err != nil {
 			return nil, err

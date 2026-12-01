@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // All tests in this package are authored but NOT executed in phase 1; the
@@ -12,7 +12,7 @@ import (
 
 func TestParseDirectiveLineRoundTrip(t *testing.T) {
 	line := FormatDirective("users.me", []string{ViewParameters, ViewResponses})
-	if line != `<!-- gorequest:request id="users.me" view="parameters,responses" -->` {
+	if line != `<!-- goto:request id="users.me" view="parameters,responses" -->` {
 		t.Fatalf("FormatDirective produced %q", line)
 	}
 	views, ok, err := ParseDirectiveLine("  " + line)
@@ -25,27 +25,27 @@ func TestParseDirectiveLineRoundTrip(t *testing.T) {
 	if views, ok, _ := ParseDirectiveLine(FormatDirective("users.me", nil)); !ok || views != nil {
 		t.Fatalf("view-less directive should parse with nil views: %v %v", views, ok)
 	}
-	// Other gorequest comments are not card directives.
+	// Other goto comments are not card directives.
 	if _, ok, _ := ParseDirectiveLine(EndMarker); ok {
 		t.Fatalf("end marker must not parse as a card directive")
 	}
-	if _, ok, _ := ParseDirectiveLine("<!-- gorequest:future thing -->"); ok {
-		t.Fatalf("unknown gorequest comment must not parse as a card directive")
+	if _, ok, _ := ParseDirectiveLine("<!-- goto:future thing -->"); ok {
+		t.Fatalf("unknown goto comment must not parse as a card directive")
 	}
-	if _, ok, _ := ParseDirectiveLine("普通文本 <!-- gorequest:request id=\"x\" -->"); ok {
+	if _, ok, _ := ParseDirectiveLine("普通文本 <!-- goto:request id=\"x\" -->"); ok {
 		t.Fatalf("a mid-sentence comment is not a directive line")
 	}
 }
 
 func TestParseDirectiveLineRejectsBadGrammar(t *testing.T) {
 	cases := []string{
-		`<!-- gorequest:request id="users.me" view="unknown" -->`,
-		`<!-- gorequest:request id="users.me" rogue="1" -->`,
-		`<!-- gorequest:request id="does not exist" -->`,
-		`<!-- gorequest:request id="" -->`,
-		`<!-- gorequest:request id="users.me view="x" -->`,
-		`<!-- gorequest:request id="users.me"`,
-		`<!-- gorequest:request view="parameters" id="x" -->`,
+		`<!-- goto:request id="users.me" view="unknown" -->`,
+		`<!-- goto:request id="users.me" rogue="1" -->`,
+		`<!-- goto:request id="does not exist" -->`,
+		`<!-- goto:request id="" -->`,
+		`<!-- goto:request id="users.me view="x" -->`,
+		`<!-- goto:request id="users.me"`,
+		`<!-- goto:request view="parameters" id="x" -->`,
 	}
 	for _, line := range cases {
 		if _, ok, err := ParseDirectiveLine(line); ok || err == nil {
@@ -70,20 +70,20 @@ func TestValidRequestIDCharset(t *testing.T) {
 }
 
 func TestParseRefLink(t *testing.T) {
-	if id, ok := ParseRefLink("gorequest://request/users.me"); !ok || id != "users.me" {
+	if id, ok := ParseRefLink("goto://request/users.me"); !ok || id != "users.me" {
 		t.Fatalf("good ref = %q %v", id, ok)
 	}
 	for _, bad := range []string{
-		"gorequest://request/", "gorequest://request/a b", "gorequest://request/中文",
-		"gorequest://folder/x", "gorequest://request/x?y", "gorequest://request/x#z",
+		"goto://request/", "goto://request/a b", "goto://request/中文",
+		"goto://folder/x", "goto://request/x?y", "goto://request/x#z",
 		"https://request/x", "docs.md",
 	} {
 		if _, ok := ParseRefLink(bad); ok {
 			t.Errorf("ParseRefLink(%q) should not parse", bad)
 		}
 	}
-	if !IsValidRefShape("gorequest://anything") {
-		t.Fatalf("any gorequest:// prefix is a docgen-owned reference shape")
+	if !IsValidRefShape("goto://anything") {
+		t.Fatalf("any goto:// prefix is a docgen-owned reference shape")
 	}
 	if IsValidRefShape("https://example.com") {
 		t.Fatalf("foreign schemes are not docgen references")
@@ -121,7 +121,7 @@ func TestScanDocumentPositionsAndFences(t *testing.T) {
 	if directiveCount != 1 {
 		t.Fatalf("the directive inside the fenced sample must not be scanned; got %d directives", directiveCount)
 	}
-	srcLine := 1 + strings.Count(string(src[:srcIndex(src, "gorequest://request/users.me")]), "\n")
+	srcLine := 1 + strings.Count(string(src[:srcIndex(src, "goto://request/users.me")]), "\n")
 	if link.Line != srcLine {
 		t.Fatalf("link line %d, want %d", link.Line, srcLine)
 	}
@@ -197,7 +197,7 @@ func TestDiagnoseRefsReportsMissingAndGrammar(t *testing.T) {
 
 func TestMergeDocDiagnosticsDropsGorequestBaseFindings(t *testing.T) {
 	base := []core.DocDiagnostic{
-		{RelPath: "docs/a.md", Line: 3, Column: 1, Severity: core.SeverityError, Kind: core.DiagBadLink, Dest: "gorequest://request/users.me", Message: "pre-patch unsupported scheme"},
+		{RelPath: "docs/a.md", Line: 3, Column: 1, Severity: core.SeverityError, Kind: core.DiagBadLink, Dest: "goto://request/users.me", Message: "pre-patch unsupported scheme"},
 		{RelPath: "docs/a.md", Line: 4, Column: 2, Severity: core.SeverityError, Kind: core.DiagMissingLink, Dest: "nope.md", Message: "missing doc"},
 	}
 	refs := []core.DocDiagnostic{
@@ -205,7 +205,7 @@ func TestMergeDocDiagnosticsDropsGorequestBaseFindings(t *testing.T) {
 	}
 	got := MergeDocDiagnostics(base, refs)
 	if len(got) != 2 {
-		t.Fatalf("merge kept gorequest base finding: %+v", got)
+		t.Fatalf("merge kept goto base finding: %+v", got)
 	}
 	if got[0].Line != 3 || got[0].Kind != DiagScrubbed {
 		t.Fatalf("merge ordering/kind wrong: %+v", got[0])

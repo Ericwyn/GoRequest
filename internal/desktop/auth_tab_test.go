@@ -14,7 +14,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func TestIdentityMessagesCoverBothLanguages(t *testing.T) {
@@ -43,7 +43,7 @@ func TestIdentityMessagesCoverBothLanguages(t *testing.T) {
 func seedAuthFixtureProject(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	gq := filepath.Join(dir, ".gorequest")
+	gq := filepath.Join(dir, ".goto")
 	for _, sub := range []string{"collections", "environments", "docs", "auth"} {
 		if err := os.MkdirAll(filepath.Join(gq, sub), 0o755); err != nil {
 			t.Fatal(err)

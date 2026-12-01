@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 const desktopDuplicateCURL = `curl -X POST https://api.example.com/v1/orders -H "Content-Type: application/json" -d '{"item":"book"}'`

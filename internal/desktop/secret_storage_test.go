@@ -10,8 +10,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 // openStorageProject opens a project with an isolated secret root and an
@@ -499,7 +499,7 @@ func TestSecretStorageEnvOverrideStillWins(t *testing.T) {
 	if _, err := mc.Set("apiToken", "{{SECRET_stored}}"); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("GOREQUEST_SECRET_APITOKEN", "{{SECRET_env}}")
+	t.Setenv("GOTO_SECRET_APITOKEN", "{{SECRET_env}}")
 	if v, ok := a.secretsProvider().Get("apiToken"); !ok || v != "{{SECRET_env}}" {
 		t.Fatalf("environment override no longer wins: %q %v", v, ok)
 	}

@@ -12,9 +12,9 @@
 ## 可重复入口
 
 ```sh
-ATLAS_OUT=/tmp/gorequest-ui-audit-new \
+ATLAS_OUT=/tmp/goto-ui-audit-new \
   go test ./internal/desktop -run '^TestUIAudit' -count=1 -v
-PREVIEW_OUT=/tmp/gorequest-ui-audit-new/04-interaction-states \
+PREVIEW_OUT=/tmp/goto-ui-audit-new/04-interaction-states \
   go test ./internal/desktop -run '^(TestTreeBatchPreviewSnapshots|TestFontSettingsPreviews|TestRequestUIRefinementPreviews)$' -count=1
 
 go test ./internal/desktop/uikit -count=1
@@ -32,9 +32,9 @@ go vet ./internal/desktop/...
 
 ## 本轮证据索引
 
-- 基线图：`/tmp/gorequest-ui-atlas-20261201-8wn0sq`
-- 最终图：`/tmp/gorequest-ui-audit-final-20261201-99o9Bm`（193PNG/12总览/176组对照）
-- 全量通过日志：`/tmp/gorequest-ui-audit-final-tests.log`；此前单轮通过 `/tmp/gorequest-ui-audit-all-tests4.log` 不是最后改动的替代品。
+- 基线图：`/tmp/goto-ui-atlas-20261201-8wn0sq`
+- 最终图：`/tmp/goto-ui-audit-final-20261201-99o9Bm`（193PNG/12总览/176组对照）
+- 全量通过日志：`/tmp/goto-ui-audit-final-tests.log`；此前单轮通过 `/tmp/goto-ui-audit-all-tests4.log` 不是最后改动的替代品。
 - 每轮失败/修复见 `LESSONS.md`（混合字行框、MinHeight参差、Suite滚动遮挡、OpenAPI主要动作越出视口）。
 - 本次没有macOS/Windows实机、原生输入法或屏幕阅读器完整验收；DialogBase行为沿用框架并回归鼠标/键盘基础路径。
 
@@ -42,5 +42,5 @@ go vet ./internal/desktop/...
 
 - 环境滚动条与控件间保留独立通道；`TestEnvironmentScrollbarsDoNotCoverActions` 用12条变量/8条密钥名称，验证内外层滚动、两处16 DIP净空、真实变量/密钥名称删除、固定保存按钮。仅使用合成名称，不读取真实密钥值。
 - 设置内容由640×380扩大为上限720×500 DIP；`TestSettingsRoomierSheetAtActualZoom` 覆盖浅深色、1200×820/1×、1024×720/1.3×和560×360/2×UI20。小窗口分类随表单滚动，实际滚动展开缩放菜单并点击完成；既有类别稳定性和独立滚动回归保留。
-- 离线渲染：`PREVIEW_OUT=/tmp/gorequest-dialog-spacing-20261201 GOCACHE=/tmp/gorequest-gocache go test ./internal/desktop -run '^(TestEnvironmentScrollbarsDoNotCoverActions|TestSettingsRoomierSheetAtActualZoom)$' -count=1`（18张浅深色/缩放原生PNG，已目视常规/窄屏代表图，不启动真实App）。
-- 全量测试初次受沙箱临时端口权限拦截（`/tmp/gorequest-dialog-spacing-all-tests.log`），获准后重跑全部通过（`/tmp/gorequest-dialog-spacing-all-tests-approved.log`，desktop 41.804s）；`go vet ./internal/desktop/...`、`git diff --check` 通过。
+- 离线渲染：`PREVIEW_OUT=/tmp/goto-dialog-spacing-20261201 GOCACHE=/tmp/goto-gocache go test ./internal/desktop -run '^(TestEnvironmentScrollbarsDoNotCoverActions|TestSettingsRoomierSheetAtActualZoom)$' -count=1`（18张浅深色/缩放原生PNG，已目视常规/窄屏代表图，不启动真实App）。
+- 全量测试初次受沙箱临时端口权限拦截（`/tmp/goto-dialog-spacing-all-tests.log`），获准后重跑全部通过（`/tmp/goto-dialog-spacing-all-tests-approved.log`，desktop 41.804s）；`go vet ./internal/desktop/...`、`git diff --check` 通过。

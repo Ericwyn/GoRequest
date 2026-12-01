@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"gorequest/internal/desktop/uikit"
-	"gorequest/internal/docedit"
-	"gorequest/internal/doctable"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/docedit"
+	"github.com/Ericwyn/goto/internal/doctable"
 )
 
 // This file renders one GFM table block of the document canvas as an

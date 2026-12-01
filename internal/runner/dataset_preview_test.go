@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func previewProject(t *testing.T) *core.Project {

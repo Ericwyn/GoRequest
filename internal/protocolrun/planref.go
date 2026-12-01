@@ -17,7 +17,7 @@ import (
 	"os"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // PlanExtensionKey is the request extension key that binds a saved plan file.

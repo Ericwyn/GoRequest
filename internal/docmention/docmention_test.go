@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 func testProject() *core.Project {
@@ -107,7 +107,7 @@ func TestLinkUsesStableIDAndEscapesLabel(t *testing.T) {
 	if !ok {
 		t.Fatal("auth.login should be referenceable")
 	}
-	want := "[@auth/用户登录](gorequest://request/auth.login)"
+	want := "[@auth/用户登录](goto://request/auth.login)"
 	if link != want {
 		t.Fatalf("link = %q, want %q", link, want)
 	}
@@ -118,7 +118,7 @@ func TestLinkUsesStableIDAndEscapesLabel(t *testing.T) {
 	if !ok {
 		t.Fatal("x.y should be referenceable")
 	}
-	if want := `[@a\[b\]\\c](gorequest://request/x.y)`; escaped != want {
+	if want := `[@a\[b\]\\c](goto://request/x.y)`; escaped != want {
 		t.Fatalf("escaped link = %q, want %q", escaped, want)
 	}
 }
@@ -151,9 +151,9 @@ func TestFindTrigger(t *testing.T) {
 }
 
 func TestScanRequestLinksResolvesAndSpans(t *testing.T) {
-	src := "A [@auth/用户登录](gorequest://request/auth.login) and " +
-		"[gone](gorequest://request/gone) and [bad](gorequest://request/中文).\n\n" +
-		"```\n[code](gorequest://request/auth.login)\n```\n"
+	src := "A [@auth/用户登录](goto://request/auth.login) and " +
+		"[gone](goto://request/gone) and [bad](goto://request/中文).\n\n" +
+		"```\n[code](goto://request/auth.login)\n```\n"
 	refs := ScanRequestLinks(testProject(), src)
 	if len(refs) != 3 {
 		t.Fatalf("got %d links, want 3: %+v", len(refs), refs)
@@ -164,7 +164,7 @@ func TestScanRequestLinksResolvesAndSpans(t *testing.T) {
 	if refs[0].Label != "@auth/用户登录" {
 		t.Errorf("label = %q", refs[0].Label)
 	}
-	if got := src[refs[0].DestStart:refs[0].DestEnd]; got != "gorequest://request/auth.login" {
+	if got := src[refs[0].DestStart:refs[0].DestEnd]; got != "goto://request/auth.login" {
 		t.Errorf("destination span = %q", got)
 	}
 	if refs[0].Start != strings.Index(src, "[@auth") {

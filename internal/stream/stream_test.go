@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // These tests are written but NOT run in the P01 phase-1 delivery (the task

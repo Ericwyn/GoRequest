@@ -16,8 +16,8 @@ import (
 
 	mdparser "github.com/egoist/mygo/ui/markdown/parser"
 
-	"gorequest/internal/doctable"
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/doctable"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // Block is one top-level Markdown block of a document.

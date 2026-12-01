@@ -11,9 +11,9 @@
 ```markdown
 请先阅读认证说明，再调用当前用户接口。
 
-[打开当前用户请求](gorequest://request/users.me)
+[打开当前用户请求](goto://request/users.me)
 
-<!-- gorequest:request id="users.me" view="parameters,responses" -->
+<!-- goto:request id="users.me" view="parameters,responses" -->
 ```
 
 以上协议与指令需格式评审；不是已注册的系统链接。普通 Markdown 阅读器至少可读周围叙述，导出时由 Core 展开派生内容。引用只读取本地定义，不在渲染时执行请求。已保存响应示例必须经脱敏审阅，不能用“最近一次响应”自动发布。

@@ -18,12 +18,13 @@ on:
       - .github/workflows/release.yml
       - scripts/**
       - assets/brand/**
-      - cmd/gorequest-desktop/**
+      - cmd/goto-desktop/**
       - internal/**
       - mygo.json
       - go.mod
       - go.sum
       - LICENSE
+      - NOTICE
 
 permissions:
   contents: read

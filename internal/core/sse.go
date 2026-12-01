@@ -205,7 +205,7 @@ func (p *sseParser) Feed(chunk []byte, emit func(SSEEvent)) {
 }
 
 // Flush processes a trailing line and dispatches any pending event. The
-// EventSource specification discards an incomplete event at EOF; GoRequest
+// EventSource specification discards an incomplete event at EOF; GoTo
 // keeps it so a debugging view never loses content the server already sent.
 func (p *sseParser) Flush(emit func(SSEEvent)) {
 	if len(p.line) > 0 {

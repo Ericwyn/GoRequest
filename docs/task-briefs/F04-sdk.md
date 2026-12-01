@@ -1,6 +1,6 @@
 # F04：规范驱动 SDK 类型模型与 TypeScript 首阶段
 
-先读 formal4-common-20261110.md。分支 `cc/F04-sdk`，worktree `/private/tmp/gorequest-formal4-20261110/sdk`。独占sdkgen和sdk desktop文件；不改core OpenAPI、snippet或公共菜单/依赖清单。
+先读 formal4-common-20261110.md。分支 `cc/F04-sdk`，worktree `/private/tmp/goto-formal4-20261110/sdk`。独占sdkgen和sdk desktop文件；不改core OpenAPI、snippet或公共菜单/依赖清单。
 
 ## 现状和目标
 

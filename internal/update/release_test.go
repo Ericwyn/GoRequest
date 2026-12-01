@@ -122,21 +122,21 @@ func TestIsDevelopmentVersion(t *testing.T) {
 
 func TestSelectAsset(t *testing.T) {
 	assets := []Asset{
-		{Name: "gorequest-0.0.2-arm64.dmg"},
-		{Name: "gorequest-0.0.2-amd64.dmg"},
-		{Name: "gorequest-setup-0.0.2-amd64.exe"},
-		{Name: "gorequest-setup-0.0.2-arm64.exe"},
-		{Name: "gorequest-0.0.2-windows-amd64.zip"},
-		{Name: "gorequest-0.0.2-windows-arm64.zip"},
+		{Name: "goto-0.0.2-arm64.dmg"},
+		{Name: "goto-0.0.2-amd64.dmg"},
+		{Name: "goto-setup-0.0.2-amd64.exe"},
+		{Name: "goto-setup-0.0.2-arm64.exe"},
+		{Name: "goto-0.0.2-windows-amd64.zip"},
+		{Name: "goto-0.0.2-windows-arm64.zip"},
 		{Name: "SHA256SUMS"},
 	}
 	cases := []struct {
 		goos, goarch, want string
 	}{
-		{"darwin", "arm64", "gorequest-0.0.2-arm64.dmg"},
-		{"darwin", "amd64", "gorequest-0.0.2-amd64.dmg"},
-		{"windows", "amd64", "gorequest-setup-0.0.2-amd64.exe"},
-		{"windows", "arm64", "gorequest-setup-0.0.2-arm64.exe"},
+		{"darwin", "arm64", "goto-0.0.2-arm64.dmg"},
+		{"darwin", "amd64", "goto-0.0.2-amd64.dmg"},
+		{"windows", "amd64", "goto-setup-0.0.2-amd64.exe"},
+		{"windows", "arm64", "goto-setup-0.0.2-arm64.exe"},
 		{"linux", "amd64", ""},
 		{"darwin", "386", ""},
 	}
@@ -155,7 +155,7 @@ func TestSelectAsset(t *testing.T) {
 
 	// A portable .zip is not an installer this flow can start; report no
 	// installer instead of pretending the archive was launched.
-	if got, ok := SelectAsset([]Asset{{Name: "gorequest-1.0.0-windows-amd64.zip"}}, "windows", "amd64"); ok {
+	if got, ok := SelectAsset([]Asset{{Name: "goto-1.0.0-windows-amd64.zip"}}, "windows", "amd64"); ok {
 		t.Fatalf("zip-only Windows release selected %q as an installer", got.Name)
 	}
 }
@@ -190,7 +190,7 @@ func TestCheckDevelopmentMakesNoRequest(t *testing.T) {
 func TestCheckUpToDateAndNoDowngrade(t *testing.T) {
 	url := "https://api.test/releases?per_page=100&page=1"
 	f := &fakeHTTP{responses: map[string]fakeResponse{
-		url: {status: 200, body: releaseJSON("0.0.2-dev", false, "gorequest-0.0.2-arm64.dmg")},
+		url: {status: 200, body: releaseJSON("0.0.2-dev", false, "goto-0.0.2-arm64.dmg")},
 	}}
 	res, err := newTestChecker(f, "darwin", "arm64").Check(context.Background(), "0.0.2-dev")
 	if err != nil {
@@ -201,7 +201,7 @@ func TestCheckUpToDateAndNoDowngrade(t *testing.T) {
 	}
 
 	f2 := &fakeHTTP{responses: map[string]fakeResponse{
-		url: {status: 200, body: releaseJSON("0.0.1-dev", false, "gorequest-0.0.1-arm64.dmg")},
+		url: {status: 200, body: releaseJSON("0.0.1-dev", false, "goto-0.0.1-arm64.dmg")},
 	}}
 	res, err = newTestChecker(f2, "darwin", "arm64").Check(context.Background(), "1.0.0")
 	if err != nil {
@@ -215,9 +215,9 @@ func TestCheckUpToDateAndNoDowngrade(t *testing.T) {
 func TestCheckPicksHighestNewerWithAsset(t *testing.T) {
 	url := "https://api.test/releases?per_page=100&page=1"
 	body := `[
-		{"tag_name":"0.0.4-dev","draft":false,"prerelease":false,"assets":[{"name":"gorequest-0.0.4-amd64.dmg","browser_download_url":"https://example.test/4"}]},
-		{"tag_name":"0.0.3-dev","draft":false,"prerelease":false,"assets":[{"name":"gorequest-0.0.3-amd64.dmg","browser_download_url":"https://example.test/3"}]},
-		{"tag_name":"0.0.2-dev","draft":false,"prerelease":false,"assets":[{"name":"gorequest-0.0.2-arm64.dmg","browser_download_url":"https://example.test/2"}]}
+		{"tag_name":"0.0.4-dev","draft":false,"prerelease":false,"assets":[{"name":"goto-0.0.4-amd64.dmg","browser_download_url":"https://example.test/4"}]},
+		{"tag_name":"0.0.3-dev","draft":false,"prerelease":false,"assets":[{"name":"goto-0.0.3-amd64.dmg","browser_download_url":"https://example.test/3"}]},
+		{"tag_name":"0.0.2-dev","draft":false,"prerelease":false,"assets":[{"name":"goto-0.0.2-arm64.dmg","browser_download_url":"https://example.test/2"}]}
 	]`
 	f := &fakeHTTP{responses: map[string]fakeResponse{url: {status: 200, body: body}}}
 	res, err := newTestChecker(f, "darwin", "arm64").Check(context.Background(), "0.0.1-dev")
@@ -231,7 +231,7 @@ func TestCheckPicksHighestNewerWithAsset(t *testing.T) {
 	if got := res.Candidate.Release.Version.String(); got != "0.0.2-dev" {
 		t.Fatalf("candidate = %s, want 0.0.2-dev", got)
 	}
-	if res.Candidate.Asset.Name != "gorequest-0.0.2-arm64.dmg" {
+	if res.Candidate.Asset.Name != "goto-0.0.2-arm64.dmg" {
 		t.Fatalf("asset = %q", res.Candidate.Asset.Name)
 	}
 }
@@ -239,9 +239,9 @@ func TestCheckPicksHighestNewerWithAsset(t *testing.T) {
 func TestCheckSkipsDraftAndPrereleaseForStable(t *testing.T) {
 	url := "https://api.test/releases?per_page=100&page=1"
 	body := `[
-		{"tag_name":"2.0.0","draft":true,"prerelease":false,"assets":[{"name":"gorequest-2.0.0-arm64.dmg","browser_download_url":"https://example.test/2"}]},
-		{"tag_name":"1.5.0-beta.1","draft":false,"prerelease":true,"assets":[{"name":"gorequest-1.5.0-beta.1-arm64.dmg","browser_download_url":"https://example.test/b"}]},
-		{"tag_name":"1.1.0","draft":false,"prerelease":false,"assets":[{"name":"gorequest-1.1.0-arm64.dmg","browser_download_url":"https://example.test/1"}]}
+		{"tag_name":"2.0.0","draft":true,"prerelease":false,"assets":[{"name":"goto-2.0.0-arm64.dmg","browser_download_url":"https://example.test/2"}]},
+		{"tag_name":"1.5.0-beta.1","draft":false,"prerelease":true,"assets":[{"name":"goto-1.5.0-beta.1-arm64.dmg","browser_download_url":"https://example.test/b"}]},
+		{"tag_name":"1.1.0","draft":false,"prerelease":false,"assets":[{"name":"goto-1.1.0-arm64.dmg","browser_download_url":"https://example.test/1"}]}
 	]`
 	f := &fakeHTTP{responses: map[string]fakeResponse{url: {status: 200, body: body}}}
 	res, err := newTestChecker(f, "darwin", "arm64").Check(context.Background(), "1.0.0")
@@ -255,7 +255,7 @@ func TestCheckSkipsDraftAndPrereleaseForStable(t *testing.T) {
 
 func TestCheckPrereleaseChannel(t *testing.T) {
 	url := "https://api.test/releases?per_page=100&page=1"
-	body := `[{"tag_name":"1.5.0-beta.2","draft":false,"prerelease":true,"assets":[{"name":"gorequest-1.5.0-beta.2-arm64.dmg","browser_download_url":"https://example.test/b"}]}]`
+	body := `[{"tag_name":"1.5.0-beta.2","draft":false,"prerelease":true,"assets":[{"name":"goto-1.5.0-beta.2-arm64.dmg","browser_download_url":"https://example.test/b"}]}]`
 	f := &fakeHTTP{responses: map[string]fakeResponse{url: {status: 200, body: body}}}
 	res, err := newTestChecker(f, "darwin", "arm64").Check(context.Background(), "1.5.0-beta.1")
 	if err != nil {
@@ -270,12 +270,12 @@ func TestCheckPagination(t *testing.T) {
 	page1 := "https://api.test/releases?per_page=2&page=1"
 	page2 := "https://api.test/releases?per_page=2&page=2"
 	firstPage := `[
-		{"tag_name":"0.0.2-dev","draft":false,"prerelease":false,"assets":[{"name":"gorequest-0.0.2-arm64.dmg","browser_download_url":"https://example.test/2"}]},
-		{"tag_name":"0.0.1-dev","draft":false,"prerelease":false,"assets":[{"name":"gorequest-0.0.1-arm64.dmg","browser_download_url":"https://example.test/1"}]}
+		{"tag_name":"0.0.2-dev","draft":false,"prerelease":false,"assets":[{"name":"goto-0.0.2-arm64.dmg","browser_download_url":"https://example.test/2"}]},
+		{"tag_name":"0.0.1-dev","draft":false,"prerelease":false,"assets":[{"name":"goto-0.0.1-arm64.dmg","browser_download_url":"https://example.test/1"}]}
 	]`
 	f := &fakeHTTP{responses: map[string]fakeResponse{
 		page1: {status: 200, body: firstPage},
-		page2: {status: 200, body: releaseJSON("0.0.3-dev", false, "gorequest-0.0.3-arm64.dmg")},
+		page2: {status: 200, body: releaseJSON("0.0.3-dev", false, "goto-0.0.3-arm64.dmg")},
 	}}
 	c := newTestChecker(f, "darwin", "arm64")
 	c.PerPage = 2
@@ -332,7 +332,7 @@ func TestCheckErrors(t *testing.T) {
 func TestCheckNoAsset(t *testing.T) {
 	url := "https://api.test/releases?per_page=100&page=1"
 	f := &fakeHTTP{responses: map[string]fakeResponse{
-		url: {status: 200, body: releaseJSON("0.0.2-dev", false, "gorequest-0.0.2-amd64.dmg")},
+		url: {status: 200, body: releaseJSON("0.0.2-dev", false, "goto-0.0.2-amd64.dmg")},
 	}}
 	_, err := newTestChecker(f, "darwin", "arm64").Check(context.Background(), "0.0.1-dev")
 	if kind, ok := KindOf(err); !ok || kind != ErrorNoAsset {

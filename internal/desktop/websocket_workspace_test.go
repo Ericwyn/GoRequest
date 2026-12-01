@@ -12,8 +12,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/gorilla/websocket"
 
-	"gorequest/internal/core"
-	gows "gorequest/internal/websocket"
+	"github.com/Ericwyn/goto/internal/core"
+	gows "github.com/Ericwyn/goto/internal/websocket"
 )
 
 // TestWSWorkspaceMessagesCoverEveryField keeps the independent WebSocket

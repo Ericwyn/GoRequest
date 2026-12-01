@@ -1,6 +1,6 @@
 # 示例服务与请求样例
 
-这是 GoRequest 的本地示例项目，配合 `examples/demo-server` 演示桌面内的请求编辑、
+这是 GoTo 的本地示例项目，配合 `examples/demo-server` 演示桌面内的请求编辑、
 发送与响应查看。所有数据均为虚构，仅用于本地联调，不含真实密钥。
 
 ## 运行
@@ -10,8 +10,8 @@
 go run ./examples/demo-server -addr 127.0.0.1:4010
 
 # 终端 2：构建并打开桌面应用（唯一产品入口，无 CLI）
-go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
-./bin/gorequest-desktop -project examples/sample-project
+go build -o bin/goto-desktop ./cmd/goto-desktop
+./bin/goto-desktop -project examples/sample-project
 ```
 
 服务默认绑定回环地址，使用 Go 标准库，仅供本机调试。
@@ -23,8 +23,8 @@ go build -o bin/gorequest-desktop ./cmd/gorequest-desktop
 - 变量：`baseUrl`（默认 `http://127.0.0.1:4010`）、`username`（默认 `alice`）。
 - 密钥：`loginPassword`、`apiToken`。真实值不写入项目文件，需在桌面本地凭据或
   环境变量中绑定：
-  - `GOREQUEST_SECRET_LOGINPASSWORD`
-  - `GOREQUEST_SECRET_APITOKEN`
+  - `GOTO_SECRET_LOGINPASSWORD`
+  - `GOTO_SECRET_APITOKEN`
 
 请求示例只用 `{{baseUrl}}`、`{{username}}`、`{{secret.loginPassword}}` 等现有变量。
 `auth.login` 登录成功后返回 `data.accessToken`（服务端生成的虚构令牌），可作为
@@ -103,4 +103,4 @@ Pretty/Raw 响应正文、重复响应头保留与 `Set-Cookie` 脱敏、32 MiB 
 > 说明：请求文件中的 `assert` 字段目前仅随请求保存，执行时**不会**进行断言求值
 > （core 尚未实现断言引擎），因此新增样例未使用 `assert`，以免误导。
 
-密钥值只用 `{{secret.name}}` 引用，不写入任何项目文件。GoRequest 不提供独立命令行程序。
+密钥值只用 `{{secret.name}}` 引用，不写入任何项目文件。GoTo 不提供独立命令行程序。

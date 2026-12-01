@@ -11,8 +11,8 @@ import (
 	"time"
 	"weak"
 
-	"gorequest/internal/core"
-	"gorequest/internal/diagnostics"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/diagnostics"
 )
 
 const perfEventLimit = 256

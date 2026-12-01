@@ -11,16 +11,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/protocolrun"
+	"github.com/Ericwyn/goto/internal/runner"
 	gorilla "github.com/gorilla/websocket"
-	"gorequest/internal/core"
-	"gorequest/internal/protocolrun"
-	"gorequest/internal/runner"
 )
 
 func fixture(t *testing.T, protocol, endpoint, plan string) (*core.Project, *runner.Suite) {
 	t.Helper()
 	root := t.TempDir()
-	store := core.NewStore(filepath.Join(root, ".gorequest"))
+	store := core.NewStore(filepath.Join(root, ".goto"))
 	if err := store.WriteAtomic("project.yaml", []byte("schemaVersion: 1\nid: protocol-fixture\nname: Protocol fixture\n")); err != nil {
 		t.Fatal(err)
 	}

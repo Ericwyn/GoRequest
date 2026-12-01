@@ -3,7 +3,7 @@ package docgen
 import (
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // This file builds the docgen test fixture project. The whole test suite in
@@ -118,21 +118,21 @@ const secretTemplateRef = `{{secret.api_token}}`
 
 const apiDoc = `# API 总览
 
-先读 [用户接口](gorequest://request/users.me)，或直接看下方卡片。
+先读 [用户接口](goto://request/users.me)，或直接看下方卡片。
 
-<!-- gorequest:request id="users.me" view="parameters,responses" -->
+<!-- goto:request id="users.me" view="parameters,responses" -->
 
 ## 引用形态
 
-这里有一个单独链接 [健康检查](gorequest://request/health)，本文未给它建卡片。
+这里有一个单独链接 [健康检查](goto://request/health)，本文未给它建卡片。
 
-<!-- gorequest:request id="ghost.request" -->
+<!-- goto:request id="ghost.request" -->
 
-<!-- gorequest:request id="users.me" extra="oops" -->
+<!-- goto:request id="users.me" extra="oops" -->
 
 伪引用示例代码中不应展开：
 
-` + "```text\n<!-- gorequest:request id=\"users.me\" -->\n```" + `
+` + "```text\n<!-- goto:request id=\"users.me\" -->\n```" + `
 
 ## 图片与链接
 
@@ -152,7 +152,7 @@ const apiDoc = `# API 总览
 
 ` + "```mermaid\ngraph TD\n\tA--\u003eB\n```" + `
 
-<!-- gorequest:end -->
+<!-- goto:end -->
 `
 
 const guideDoc = `# 指南

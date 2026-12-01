@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // ExportFormat identifies the local file format for diagnostic report export.
@@ -242,7 +242,7 @@ func formatCSVFloat(v float64) string {
 
 // ExportReportFile writes the report in JSON or CSV format to a user-selected
 // local file path outside the shared project directory. It resolves parent
-// directory symlinks before checking confinement against projectRoot, .gorequest,
+// directory symlinks before checking confinement against projectRoot, .goto,
 // and .git, and rejects a symbolic link or non-regular file at the final target.
 func ExportReportFile(
 	targetPath string,
@@ -263,7 +263,7 @@ func ExportReportFile(
 		return errors.New("choose an absolute local export file path")
 	}
 	for _, seg := range strings.Split(filepath.ToSlash(cleanTarget), "/") {
-		if seg == ".gorequest" || seg == ".git" {
+		if core.IsProjectDirectoryName(seg) || seg == ".git" {
 			return fmt.Errorf("refusing to write diagnostic report inside reserved directory %q", seg)
 		}
 	}
@@ -285,7 +285,7 @@ func ExportReportFile(
 	}
 	for dir := parentDir; ; dir = filepath.Dir(dir) {
 		base := filepath.Base(dir)
-		if base == ".gorequest" || base == ".git" {
+		if core.IsProjectDirectoryName(base) || base == ".git" {
 			return fmt.Errorf("refusing to write diagnostic report inside reserved directory %q", base)
 		}
 		if filepath.Dir(dir) == dir {
@@ -330,7 +330,7 @@ func ExportReportFile(
 		return err
 	}
 
-	tmpFile, err := os.CreateTemp(parentDir, ".gorequest-diag-export-*")
+	tmpFile, err := os.CreateTemp(parentDir, ".goto-diag-export-*")
 	if err != nil {
 		return fmt.Errorf("creating temporary export file: %w", err)
 	}

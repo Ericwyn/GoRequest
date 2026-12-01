@@ -8,7 +8,7 @@
 
 MyGo v0.7.4 canonical `Buffer.Edit` 是无 owner 的公开 API；底层 transaction 有 selBefore/selAfter 但属于私有实现，Buffer.Undo 只回 bool。只读核对实际 API 后选最小可靠做法，不为本问题新增 reflection/unsafe，也不改 module cache/依赖。不用全局键盘事件劫持其他编辑器。只本地 commit，不 merge/main、push、部署或重启应用。
 
-分支 `codex/M04-undo-caret`，worktree `/private/tmp/gorequest-M04-20261109`。实际创建基线以账本为准，必须包含 M03 修复。独占 doc_live_edit 相关撤销/事务映射及必要 helper/tests；M01–M03 已认可行为不能退化。主目录用户数据/debug产物不动。
+分支 `codex/M04-undo-caret`，worktree `/private/tmp/goto-M04-20261109`。实际创建基线以账本为准，必须包含 M03 修复。独占 doc_live_edit 相关撤销/事务映射及必要 helper/tests；M01–M03 已认可行为不能退化。主目录用户数据/debug产物不动。
 
 ## 修改步骤
 

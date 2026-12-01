@@ -1,7 +1,7 @@
 # demo-server
 
 `examples/demo-server` 是一个仅用于本地调试的 HTTP 服务，配合
-`examples/sample-project` 演示 GoRequest 桌面端的请求编辑、发送与响应查看。
+`examples/sample-project` 演示 GoTo 桌面端的请求编辑、发送与响应查看。
 
 - 只使用 Go 标准库，无第三方依赖，无生产基础设施。
 - 默认监听回环地址 `127.0.0.1:4010`，可通过 `-addr` 覆盖。
@@ -15,7 +15,7 @@ go test -race ./examples/demo-server
 ## 通用约定
 
 - 成功响应为 JSON，带 `Content-Type: application/json; charset=utf-8` 与
-  `X-Demo-Server: gorequest-demo` 头。
+  `X-Demo-Server: goto-demo` 头。
 - 错误响应统一为 `{"error":"...","detail":"..."}`，使用明确的 4xx/5xx 状态码；
   其中 `detail` 为补充说明，为空时会省略。
 - 需要特定方法但用错时返回 `405`，并设置 `Allow` 头。

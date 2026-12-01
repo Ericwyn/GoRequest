@@ -17,8 +17,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/core"
-	"gorequest/internal/platform"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/platform"
 )
 
 func TestIdentityManagementMessagesCoverBothLanguages(t *testing.T) {
@@ -259,7 +259,7 @@ secrets:
 	}
 	// No secret value may appear anywhere in the shared project files.
 	var leaks []string
-	_ = filepath.WalkDir(filepath.Join(root, ".gorequest"), func(path string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(filepath.Join(root, ".goto"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
@@ -455,7 +455,7 @@ secrets:
 		t.Fatal("backend failure still wrote a credential")
 	}
 	var leaks []string
-	_ = filepath.WalkDir(filepath.Join(root, ".gorequest"), func(path string, d fs.DirEntry, err error) error {
+	_ = filepath.WalkDir(filepath.Join(root, ".goto"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}

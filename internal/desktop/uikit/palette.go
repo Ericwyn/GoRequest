@@ -1,4 +1,4 @@
-// Package uikit is GoRequest's design system: the single source of colors,
+// Package uikit is GoTo's design system: the single source of colors,
 // motion timings, icon rules and the primitive controls the workbench views
 // compose. Pages must not pick raw colors, radii, shadows or animation
 // parameters; they call these tokens and components instead.

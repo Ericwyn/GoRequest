@@ -1,6 +1,6 @@
 # F01：HTTP 自动化与鉴权/契约闭环
 
-先读 formal4-common-20261110.md。分支 `cc/F01-automation-completion`，worktree `/private/tmp/gorequest-formal4-20261110/automation`。本卡拥有runner和runner/suite UI；不要修改其他路文件。
+先读 formal4-common-20261110.md。分支 `cc/F01-automation-completion`，worktree `/private/tmp/goto-formal4-20261110/automation`。本卡拥有runner和runner/suite UI；不要修改其他路文件。
 
 ## 当前缺口和阶段目标
 

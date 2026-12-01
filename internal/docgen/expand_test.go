@@ -43,8 +43,8 @@ func TestExpandDocInsertsMarkedBlocksAndKeepsDirectives(t *testing.T) {
 	}
 	// Original directive lines still exist in the expansion.
 	for _, want := range []string{
-		`<!-- gorequest:request id="users.me" view="parameters,responses" -->`,
-		`<!-- gorequest:request id="ghost.request" -->`,
+		`<!-- goto:request id="users.me" view="parameters,responses" -->`,
+		`<!-- goto:request id="ghost.request" -->`,
 	} {
 		if !strings.Contains(exp.Markdown, want) {
 			t.Fatalf("directive lost: %s", want)
@@ -78,8 +78,8 @@ func TestExpandDocIsIdempotent(t *testing.T) {
 }
 
 func TestDiagnoseRefsStrayEndLines(t *testing.T) {
-	src := "文本\n\n<!-- gorequest:end -->\n\n" +
-		"<!-- gorequest:request id=\"x\" -->\n<!-- gorequest:begin -->\n生成\n<!-- gorequest:end -->\n"
+	src := "文本\n\n<!-- goto:end -->\n\n" +
+		"<!-- goto:request id=\"x\" -->\n<!-- goto:begin -->\n生成\n<!-- goto:end -->\n"
 	p := newDocgenProject(t)
 	exp, err := ExpandDoc(p, src, CardOptions{})
 	if err != nil {
@@ -162,7 +162,7 @@ func TestExpandDocCardSitesPointAtHeadings(t *testing.T) {
 }
 
 func TestExpandDocNilProjectStillDerivesNotes(t *testing.T) {
-	exp, err := ExpandDoc(nil, "<!-- gorequest:request id=\"users.me\" -->\n", CardOptions{})
+	exp, err := ExpandDoc(nil, "<!-- goto:request id=\"users.me\" -->\n", CardOptions{})
 	if err != nil {
 		t.Fatalf("expand: %v", err)
 	}

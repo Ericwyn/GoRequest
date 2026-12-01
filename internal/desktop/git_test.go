@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
-	"gorequest/internal/gitservice"
+	"github.com/Ericwyn/goto/internal/gitservice"
 )
 
 func TestGitMessagesCoverEveryField(t *testing.T) {
@@ -47,8 +47,8 @@ func gitc(t *testing.T, dir string, args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// gitProject opens a normal GoRequest test project and makes its folder a Git
-// repository containing the generated .gorequest files.
+// gitProject opens a normal GoTo test project and makes its folder a Git
+// repository containing the generated .goto files.
 func gitProject(t *testing.T, name string) (*App, *projectState, *gitController) {
 	t.Helper()
 	a, ps := openTestProject(t, name)
@@ -110,7 +110,7 @@ func TestGitPanelNotRepository(t *testing.T) {
 
 func TestGitPanelStatusAndSelection(t *testing.T) {
 	_, ps, g := gitProject(t, "Demo")
-	if err := os.WriteFile(filepath.Join(ps.root, ".gorequest", "git-work.txt"), []byte("x\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ps.root, ".goto", "git-work.txt"), []byte("x\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := g.refreshNow(context.Background()); err != nil {
@@ -121,7 +121,7 @@ func TestGitPanelStatusAndSelection(t *testing.T) {
 	}
 	found := false
 	for _, e := range g.status.Entries {
-		if e.Path == ".gorequest/git-work.txt" {
+		if e.Path == ".goto/git-work.txt" {
 			found = true
 			g.selection[e.Path] = true
 		}
@@ -129,11 +129,11 @@ func TestGitPanelStatusAndSelection(t *testing.T) {
 	if !found {
 		t.Fatalf("untracked file not reported: %+v", g.status.Entries)
 	}
-	if paths := g.selectedPaths(); len(paths) != 1 || paths[0] != ".gorequest/git-work.txt" {
+	if paths := g.selectedPaths(); len(paths) != 1 || paths[0] != ".goto/git-work.txt" {
 		t.Fatalf("selected paths: %v", paths)
 	}
 	tt := renderGitPanel(t, g)
-	if !tt.HasText(".gorequest/git-work.txt") {
+	if !tt.HasText(".goto/git-work.txt") {
 		t.Fatalf("file row missing: %v", tt.Texts())
 	}
 	if !tt.HasText("main") {
@@ -182,8 +182,8 @@ func TestGitCommitControllerSelectsOnlyChosenFiles(t *testing.T) {
 
 func TestGitStagedRenameCommitsBothPaths(t *testing.T) {
 	_, ps, g := gitProject(t, "Demo")
-	oldPath := ".gorequest/rename-old.txt"
-	newPath := ".gorequest/rename-new.txt"
+	oldPath := ".goto/rename-old.txt"
+	newPath := ".goto/rename-new.txt"
 	if err := os.WriteFile(filepath.Join(ps.root, oldPath), []byte("content\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -236,10 +236,10 @@ func TestGitPullBlockedByDirtyBuffers(t *testing.T) {
 
 func TestGitDiffStateBuildsNativePair(t *testing.T) {
 	_, ps, g := gitProject(t, "Demo")
-	if err := os.WriteFile(filepath.Join(ps.root, ".gorequest", "diff.txt"), []byte("new\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ps.root, ".goto", "diff.txt"), []byte("new\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	diff, err := g.svc.Diff(context.Background(), g.repo.Root, gitservice.DiffRequest{Path: ".gorequest/diff.txt"})
+	diff, err := g.svc.Diff(context.Background(), g.repo.Root, gitservice.DiffRequest{Path: ".goto/diff.txt"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,19 +260,19 @@ func TestGitDiffStateBuildsNativePair(t *testing.T) {
 
 func TestGitModalsRender(t *testing.T) {
 	_, ps, g := gitProject(t, "Demo")
-	if err := os.WriteFile(filepath.Join(ps.root, ".gorequest", "mod.txt"), []byte("x\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(ps.root, ".goto", "mod.txt"), []byte("x\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := g.refreshNow(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	g.selection[".gorequest/mod.txt"] = true
+	g.selection[".goto/mod.txt"] = true
 	g.commitMsgEditor = &editor.State{Buffer: editor.NewBuffer("draft")}
 	g.commitOpen = true
 
 	g.diffOpen = true
-	g.diffPath = ".gorequest/mod.txt"
-	g.diff = &gitservice.FileDiff{Path: ".gorequest/mod.txt", NewText: "x\n", NewExists: true}
+	g.diffPath = ".goto/mod.txt"
+	g.diff = &gitservice.FileDiff{Path: ".goto/mod.txt", NewText: "x\n", NewExists: true}
 	g.diffState = buildGitDiffState(g.diff)
 
 	g.confirmOpen = true

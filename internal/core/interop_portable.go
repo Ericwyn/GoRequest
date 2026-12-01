@@ -16,7 +16,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// PortableScope identifies the granularity of a native GoRequest portable bundle.
+// PortableScope identifies the granularity of a native GoTo portable bundle.
 type PortableScope string
 
 const (
@@ -27,12 +27,12 @@ const (
 
 const (
 	portableManifestName   = "bundle-manifest.yaml"
-	portableStorePrefix    = ".gorequest/"
+	portableStorePrefix    = ".goto/"
 	portableRootFilePrefix = "project-files/"
 	maxAssetAttachmentSize = 10 << 20 // 10 MiB
 )
 
-// PortableEntityItem describes a GoRequest entity packaged in a portable bundle.
+// PortableEntityItem describes a GoTo entity packaged in a portable bundle.
 type PortableEntityItem struct {
 	Kind    string `json:"kind" yaml:"kind"` // project | request | folder | auth | doc | environment | asset
 	ID      string `json:"id" yaml:"id"`
@@ -41,7 +41,7 @@ type PortableEntityItem struct {
 }
 
 // PortableManifest is the candidate metadata contract stored at bundle-manifest.yaml
-// inside a .gorequest-bundle.zip archive.
+// inside a .goto-bundle.zip archive.
 type PortableManifest struct {
 	SchemaVersion      int                  `json:"schemaVersion" yaml:"schemaVersion"`
 	BundleKind         PortableScope        `json:"bundleKind" yaml:"bundleKind"`
@@ -54,7 +54,7 @@ type PortableManifest struct {
 	ExcludedCategories []string             `json:"excludedCategories" yaml:"excludedCategories"`
 }
 
-// PortableExportOptions configures creating a .gorequest-bundle.zip archive.
+// PortableExportOptions configures creating a .goto-bundle.zip archive.
 type PortableExportOptions struct {
 	Scope         PortableScope
 	TargetRelPath string // required for ScopeRequest and ScopeFolder
@@ -63,7 +63,7 @@ type PortableExportOptions struct {
 var markdownAssetLinkPattern = regexp.MustCompile(`!\[[^\]]*\]\(([^)]+)\)`)
 
 // ExportPortableBundle packages a single request, folder subtree, or full
-// project into a deterministic .gorequest-bundle.zip byte slice, carrying
+// project into a deterministic .goto-bundle.zip byte slice, carrying
 // public referenced auth/docs/assets while excluding real secrets, cookies,
 // history, device configs, reports, and host file paths.
 func ExportPortableBundle(p *Project, opts PortableExportOptions) ([]byte, *PortableManifest, []LossItem, error) {
@@ -79,7 +79,7 @@ func ExportPortableBundle(p *Project, opts PortableExportOptions) ([]byte, *Port
 		losses          []LossItem
 		requiredSecrets []string
 		requiredSlots   []string
-		storeEntries    = make(map[string][]byte) // relPath under .gorequest -> bytes
+		storeEntries    = make(map[string][]byte) // relPath under .goto -> bytes
 		rootAttachments = make(map[string][]byte) // relPath under project root -> bytes
 		entities        []PortableEntityItem
 	)
@@ -229,7 +229,7 @@ func ExportPortableBundle(p *Project, opts PortableExportOptions) ([]byte, *Port
 		if cleanRel == "." || cleanRel == ".." || strings.HasPrefix(cleanRel, "../") {
 			return
 		}
-		// Check if attachment lives inside .gorequest/ store first, then project root
+		// Check if attachment lives inside .goto/ store first, then project root
 		if p.Store.Exists(cleanRel) {
 			if _, ok := storeEntries[cleanRel]; !ok {
 				if b, d, err := p.Store.Read(cleanRel); err == nil {
@@ -485,7 +485,7 @@ func ExportPortableBundle(p *Project, opts PortableExportOptions) ([]byte, *Port
 		return strings.Compare(a.RelPath, b.RelPath)
 	})
 
-	projName := "GoRequest Project"
+	projName := "GoTo Project"
 	if p.File != nil && p.File.Name != "" {
 		projName = p.File.Name
 	}
@@ -569,7 +569,7 @@ func ExportPortableBundleToFile(p *Project, targetPath string, overwrite bool, o
 	return manifest, losses, nil
 }
 
-// StagePortableBundleImport validates and extracts a .gorequest-bundle.zip
+// StagePortableBundleImport validates and extracts a .goto-bundle.zip
 // archive in memory (enforcing zip-bomb, symlink, and path traversal defenses)
 // and stages its entities into a ChangeSet on p.
 func StagePortableBundleImport(p *Project, bundleBytes []byte, opts ImportOptions) (*ImportPlan, error) {
@@ -1044,7 +1044,7 @@ func StagePortableBundleImport(p *Project, bundleBytes []byte, opts ImportOption
 }
 
 // ImportPortableProjectToDir extracts a portable bundle into a brand-new or
-// empty project directory on disk, initializing `.gorequest/` and returning the
+// empty project directory on disk, initializing `.goto/` and returning the
 // loaded *Project.
 func ImportPortableProjectToDir(targetDir string, bundleBytes []byte, limits ArchiveLimits) (*Project, *ImportReceipt, error) {
 	limits = limits.withDefaults()
@@ -1162,11 +1162,18 @@ func extractAndValidatePortableZip(bundleBytes []byte, limits ArchiveLimits) (*e
 		switch {
 		case cleanName == portableManifestName:
 			manifestBytes = data
-		case strings.HasPrefix(cleanName, portableStorePrefix):
-			rel := strings.TrimPrefix(cleanName, portableStorePrefix)
+		case strings.HasPrefix(cleanName, portableStorePrefix), strings.HasPrefix(cleanName, ".gorequest/"):
+			prefix := portableStorePrefix
+			if strings.HasPrefix(cleanName, ".gorequest/") {
+				prefix = ".gorequest/"
+			}
+			rel := strings.TrimPrefix(cleanName, prefix)
 			normRel, err := ValidateProjectRelPath(rel)
 			if err != nil {
-				return nil, fmt.Errorf("invalid .gorequest entry %q: %w", cleanName, err)
+				return nil, fmt.Errorf("invalid .goto entry %q: %w", cleanName, err)
+			}
+			if _, exists := storeFiles[normRel]; exists {
+				return nil, fmt.Errorf("duplicate project entry across store prefixes: %s", normRel)
 			}
 			storeFiles[normRel] = data
 		case strings.HasPrefix(cleanName, portableRootFilePrefix):

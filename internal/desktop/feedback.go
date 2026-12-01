@@ -5,13 +5,13 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"gorequest/internal/desktop/uikit"
+	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
 // feedbackToastID is the single toast identity shared by action confirmations.
 // AddToast replaces a toast already showing under the same ID, so repeated
 // clicks refresh the timer of the active pill instead of stacking toasts.
-const feedbackToastID = "gorequest-action-feedback"
+const feedbackToastID = "goto-action-feedback"
 
 // feedbackToastTimeout keeps a confirmation visible long enough to read
 // clearly without lingering over workspace or modal content.

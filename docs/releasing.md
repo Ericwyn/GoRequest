@@ -10,9 +10,9 @@
 
 | 平台 | 每种架构的产物 | 构建环境 |
 | --- | --- | --- |
-| macOS 12+ | `gorequest-VERSION-ARCH.dmg`、`gorequest-VERSION-darwin-ARCH.tar.gz`（含 `.app`） | macos-15-intel / macos-15 |
-| Windows | `gorequest-setup-VERSION-ARCH.exe`、`gorequest-VERSION-windows-ARCH.zip`（程序 + LICENSE） | windows-2025 / windows-11-arm |
-| Linux | `gorequest-VERSION-linux-ARCH.tar.gz`（程序 + LICENSE + 运行说明）、`gorequest_DEBVERSION_ARCH.deb` | ubuntu-24.04 / ubuntu-24.04-arm |
+| macOS 12+ | `goto-VERSION-ARCH.dmg`、`goto-VERSION-darwin-ARCH.tar.gz`（含 `.app`） | macos-15-intel / macos-15 |
+| Windows | `goto-setup-VERSION-ARCH.exe`、`goto-VERSION-windows-ARCH.zip`（程序 + LICENSE + NOTICE） | windows-2025 / windows-11-arm |
+| Linux | `goto-VERSION-linux-ARCH.tar.gz`（程序 + LICENSE + NOTICE + 运行说明）、`goto-desktop_DEBVERSION_ARCH.deb` | ubuntu-24.04 / ubuntu-24.04-arm |
 
 DEB 的预发布版本使用 `~` 排序，如 `1.2.3~beta.1`；程序中保留 `1.2.3-beta.1`。
 支持严格 SemVer 和可选 `v` 前缀，拒绝无效版本、重复参数和未知架构。
@@ -71,8 +71,10 @@ sh scripts/test-build-deb.sh
 
 ## Fork 与应用内更新
 
-Release 上传位置来自 `github.repository`，因此在 fork 上运行会上传到 **fork 自己的 Releases**。
-但应用内更新目前固定使用 `internal/update/release.go` 中的 `Flyinsky2004/GoRequest`，
-README 的下载入口也指向上游；本次工作不改变应用信任的更新源。
-若 `Ericwyn/GoRequest` 要成为独立分发源，需另行决定并同步更新源、下载链接和相关测试。
-Linux 产物可手动下载；当前应用内自动更新选择器仅支持 macOS/Windows，不因新增 Linux 包自动获得更新能力。
+本项目默认更新源为 `Ericwyn/goto`，位于 `internal/update/release.go`，README 下载入口和关于页也指向该项目。
+原版 `Flyinsky2004/GoRequest` 仅作来源署名，不用于检查或下载 GoTo 更新。
+Release 上传位置仍来自 `github.repository`；其他 fork 若独立发布，应显式调整更新源并通过测试，避免跨仓库更新。
+Linux 产物可手动下载；当前应用内更新选择器仅支持 macOS/Windows，不因 Linux 包改名而自动获得更新能力。
+
+发布前必须完成 [许可证和对应源码检查表](licensing.md)，保持同一 tag 源码完整公开且与产物一致。
+所有包包含 LICENSE 和 NOTICE，二进制内亦嵌入离线可读的完整文本。

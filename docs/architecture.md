@@ -6,14 +6,14 @@
 
 ```mermaid
 flowchart TD
-    Desktop[Desktop / MyGo Native UI] --> Core[纯 Go / GoRequest Core]
-    Core --> Files[项目文本文件 / .gorequest]
+    Desktop[Desktop / MyGo Native UI] --> Core[纯 Go / GoTo Core]
+    Core --> Files[项目文本文件 / .goto]
     Core --> Protocols[HTTP / GraphQL / WebSocket / gRPC]
     Core --> Ports[凭据 / 本地状态 / 文件 / 时钟接口]
     Ports --> OS[操作系统适配器]
 ```
 
-图表源码即为设计资料；不表示 GoRequest 已具备 Mermaid 渲染。依赖方向由外向内：Core 不得导入 MyGo、桌面窗口、原生 UI、浏览器 IPC 或 GUI 事件类型。GoRequest 只有桌面一个前端，不提供独立产品 CLI。
+图表源码即为设计资料；不表示 GoTo 已具备 Mermaid 渲染。依赖方向由外向内：Core 不得导入 MyGo、桌面窗口、原生 UI、浏览器 IPC 或 GUI 事件类型。GoTo 只有桌面一个前端，不提供独立产品 CLI。
 
 Core 为纯 Go 业务与执行层，系统凭据、文件监视、浏览器启动等通过小接口注入。协议适配器也使用 Go；Desktop 可使用 MyGo 的系统集成能力，但 Core 本身不得依赖它。
 
@@ -23,7 +23,7 @@ MyGo 官方区分 Native UI 与网页窗口；本项目仅选择 Native UI 作�
 
 | 模块 | 主要职责 |
 | --- | --- |
-| Workspace / Project | 打开目录、定位 `.gorequest/`、全局/项目切换、稳定 ID 索引 |
+| Workspace / Project | 打开目录、定位 `.goto/`、全局/项目切换、稳定 ID 索引 |
 | File Store | YAML/Markdown/JSON/Proto/SDL 读取、引用、原子保存、外部变更与迁移 |
 | Model / Validator | 统一请求/环境/套件/结果模型，结构、引用和语义校验 |
 | Variable Resolver | 变量层级、显式命名空间、模板编码、动态值、来源与敏感标记 |
@@ -72,7 +72,7 @@ MyGo 官方区分 Native UI 与网页窗口；本项目仅选择 Native UI 作�
 ## 6. 平台与工程组织草案
 
 ```text
-cmd/gorequest-desktop/  # MyGo Native UI 入口（唯一产品入口）
+cmd/goto-desktop/  # MyGo Native UI 入口（唯一产品入口）
 internal/core/         # 模型、变量、执行、测试、文档等共享能力
 internal/protocol/     # 各协议适配器
 internal/platform/     # 凭据、目录、文件监视、系统集成适配

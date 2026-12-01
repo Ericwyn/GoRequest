@@ -3,7 +3,7 @@ package desktop
 import (
 	"testing"
 
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // The canvas gets table blocks from internal/markdown, whose Table block

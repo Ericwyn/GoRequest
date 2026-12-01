@@ -178,7 +178,7 @@ func (a AuthRef) MarshalYAML() (any, error) {
 	}
 }
 
-// AuthScheme is a reusable auth definition stored under .gorequest/auth/. Secret
+// AuthScheme is a reusable auth definition stored under .goto/auth/. Secret
 // values (tokens, passwords) should use {{secret.name}} references so the value
 // itself never lands in the file.
 type AuthScheme struct {
@@ -213,7 +213,7 @@ type Request struct {
 	Extensions    map[string]any    `yaml:"extensions,omitempty"`
 }
 
-// ProjectFile is .gorequest/project.yaml.
+// ProjectFile is .goto/project.yaml.
 type ProjectFile struct {
 	SchemaVersion int               `yaml:"schemaVersion"`
 	ID            string            `yaml:"id"`
@@ -229,7 +229,7 @@ type Defaults struct {
 	Auth    string `yaml:"auth,omitempty"`
 }
 
-// Environment is .gorequest/environments/<id>.yaml. Shared files carry plain
+// Environment is .goto/environments/<id>.yaml. Shared files carry plain
 // values and secret *names* only; secret values come from the local provider.
 type Environment struct {
 	SchemaVersion int               `yaml:"schemaVersion"`

@@ -22,7 +22,7 @@
    - **SecurityScheme 增强**：新增 `deprecated`、`oauth2MetadataUrl` 以及 `flows.deviceAuthorization`（RFC 8628 设备授权流）。
    - **流式媒体类型（Streaming MediaType）**：`MediaType` 新增 `itemSchema`、`itemEncoding`、`prefixEncoding`（用于 `text/event-stream`、`application/jsonl`、`application/x-ndjson` 等逐项流式负载）。
 3. **Swagger 2.0（OpenAPI 2.0）与 OpenAPI 3.0.x 迁移基线**：
-   - Swagger 2.0 顶层 `swagger: "2.0"`：`host` + `basePath` + `schemes` 合并为 `servers` 与 `baseUrl` 变量；`consumes`/`produces` 合并为请求 `Content-Type`/`Accept` 与 `requestBody`/`responses` 媒体类型；`in: body` 与 `in: formData` 迁移为 `requestBody`；`responses[status].schema` 迁入 `content[mediaType].schema`；`securityDefinitions` 迁入 `components.securitySchemes` 与 `.gorequest/auth/*.auth.yaml`；`#/definitions/<Name>` 重写为 `#/components/schemas/<Name>`；`x-nullable: true` 迁移为 3.1 类型数组 `["<type>", "null"]`。
+   - Swagger 2.0 顶层 `swagger: "2.0"`：`host` + `basePath` + `schemes` 合并为 `servers` 与 `baseUrl` 变量；`consumes`/`produces` 合并为请求 `Content-Type`/`Accept` 与 `requestBody`/`responses` 媒体类型；`in: body` 与 `in: formData` 迁移为 `requestBody`；`responses[status].schema` 迁入 `content[mediaType].schema`；`securityDefinitions` 迁入 `components.securitySchemes` 与 `.goto/auth/*.auth.yaml`；`#/definitions/<Name>` 重写为 `#/components/schemas/<Name>`；`x-nullable: true` 迁移为 3.1 类型数组 `["<type>", "null"]`。
    - OpenAPI 3.0.x（`3.0.0`～`3.0.4`）：导入时自动将 `nullable: true` 归一化为 3.1 `type` 数组，布尔型 `exclusiveMinimum`/`exclusiveMaximum` 结合 `minimum`/`maximum` 归一化为 Draft 2020-12 数值边界，并记录迁移说明。
 
 ### 1.2 本地依赖与纯 Go 实现选型证据
@@ -43,8 +43,8 @@
 | 顶层版本标识 | `"3.1.0"`～`"3.1.2"` | `"3.2.0"`～`"3.2.1"` | 写入 `"3.1.2"` |
 | 根级 `$self` | 不支持（3.1 校验报错/告警） | **支持**（导入保留至 `ProjectOpenAPIMetadata.SelfURI`，3.2 导出还原） | **有损项**（`openapi-3.2-self-unsupported`）：严格模式拒绝导出；允许有损时剥离并写入报告 |
 | 标准 8 种 HTTP 方法 (`GET`..`TRACE`) | **完整支持**（导入/导出/往返） | **完整支持**（导入/导出/往返） | 无损 |
-| `PathItem.query` (`HTTP QUERY`) | **不支持**（3.1 严格导出拒绝） | **完整支持**（映射为 GoRequest `method: QUERY` 请求） | **有损阻塞项**（`openapi-3.1-query-method-unsupported`）：严格模式失败；允许有损时跳过该 Operation 并记入兼容性报告 |
-| `PathItem.additionalOperations`（自定义方法如 `PURGE`/`PROPFIND`） | **不支持**（3.1 严格导出拒绝） | **完整支持**（映射为 GoRequest B03 自定义方法请求；校验禁止与标准方法重名） | **有损阻塞项**（`openapi-3.1-custom-method-unsupported`）：严格模式失败；允许有损时跳过并记入兼容性报告 |
+| `PathItem.query` (`HTTP QUERY`) | **不支持**（3.1 严格导出拒绝） | **完整支持**（映射为 GoTo `method: QUERY` 请求） | **有损阻塞项**（`openapi-3.1-query-method-unsupported`）：严格模式失败；允许有损时跳过该 Operation 并记入兼容性报告 |
+| `PathItem.additionalOperations`（自定义方法如 `PURGE`/`PROPFIND`） | **不支持**（3.1 严格导出拒绝） | **完整支持**（映射为 GoTo B03 自定义方法请求；校验禁止与标准方法重名） | **有损阻塞项**（`openapi-3.1-custom-method-unsupported`）：严格模式失败；允许有损时跳过并记入兼容性报告 |
 | `Server.name` | 不支持 | **支持**（保存在 `OpenAPIServer.Name`） | **有损项**（`openapi-3.2-server-name-dropped`）：严格模式拒绝；允许有损时剥离 `name` |
 | `Tag.summary` / `Tag.parent` / `Tag.kind` | 不支持 | **支持**（保存在 `OpenAPITag` 并在 3.2 导出时还原） | **有损项**（`openapi-3.2-tag-hierarchy-dropped`）：严格模式拒绝；允许有损时仅保留 `name`/`description`/`externalDocs` |
 | `Example.dataValue` / `Example.serializedValue` | 不支持 | **支持**（保存在 `OpenAPIExampleObject`） | **有损项**（`openapi-3.2-example-fields-dropped`）：严格模式拒绝；允许有损时回退至 `value` |
@@ -65,7 +65,7 @@
 ### 3.2 存储表示（兼容当前 `core/model.go` + 增量补丁）
 - 在当前基线中，`core.Request`、`core.ProjectFile`、`core.Collection`、`core.AuthScheme` 已具备 `Extensions map[string]any`（YAML `extensions:` 映射）。
 - 本模块将请求级契约持久化于 `Request.Extensions["openapi"]`（结构体视图为 `*OperationContract`），将项目级规范元数据与外部规范同步基线持久化于 `ProjectFile.Extensions["openapi"]`（结构体视图为 `*ProjectOpenAPIMetadata`）。
-- 关联的复用 JSON Schema 独立存储于 `.gorequest/schemas/<slug>.schema.json`，遵循 `storage-format.md` §2 的目录约定。
+- 关联的复用 JSON Schema 独立存储于 `.goto/schemas/<slug>.schema.json`，遵循 `storage-format.md` §2 的目录约定。
 - 同时在 `docs/task-results/A03-integration.patch` 中提供 `core/yaml_preserve.go` 的 `extensions` 变更检测补丁，确保通过 `SaveRequestPreserving` 仅修改 `extensions.openapi` 时也能精确更新磁盘 YAML 并保留原有注释。
 
 ---
@@ -76,7 +76,7 @@
    - 任何以 `http://`、`https://`、`ftp://`、`ws://`、`wss://` 开头的远程 `$ref` 默认一律拦截，绝不发起网络请求。
    - 被拦截的远程引用汇总至 `MissingDependencies []MissingRefDependency`（记录引用所在的源文件路径、字段路径与目标 URI），并在校验/导入预览中显式展示。
 2. **多文件相对路径沙箱**：
-   - 允许解析同一规范目录或 `.gorequest/` 项目内的相对文件引用（例如 `./common.yaml#/components/schemas/Error`、`schemas/user.schema.json#/$defs/Address`）。
+   - 允许解析同一规范目录或 `.goto/` 项目内的相对文件引用（例如 `./common.yaml#/components/schemas/Error`、`schemas/user.schema.json#/$defs/Address`）。
    - 复用路径规范化与逐级 `os.Lstat` 检查：拒绝含 `..` 越界、绝对路径（`/etc/...`、`C:\...`）、反斜杠路径或符号链接（Symlink）的目标文件。
 3. **资源与递归上限**：
    - `MaxRefDepth`（默认 `32` 层引用深度）与循环引用检测栈（发现 `A -> B -> A` 立即报错 `openapi-ref-cycle`）。
@@ -107,7 +107,7 @@ type SchemaValidatorPort interface {
 ## 6. 事实来源模式与外部规范三方同步边界
 
 1. **两种显式模式（`SourceMode`）**：
-   - `native`（原生模式，默认）：`.gorequest/collections/**/*.request.yaml` 与 `.gorequest/schemas/*.schema.json` 为事实来源，OpenAPI 3.1/3.2 为派生导出物。
+   - `native`（原生模式，默认）：`.goto/collections/**/*.request.yaml` 与 `.goto/schemas/*.schema.json` 为事实来源，OpenAPI 3.1/3.2 为派生导出物。
    - `external-spec`（外部规范模式）：导入时记录外部规范相对路径、SHA-256 摘要、`operationId` 到请求 ID 的映射，以及每个 Operation 的导入基线快照（`BaselineSnapshot`）。
 2. **外部规范更新的三方差异预览（`StageOpenAPISyncPreview`）**：
    - 当外部规范更新时，对比 **Baseline（上次导入基线）**、**Upstream（新规范 Operation）** 与 **Local（本地当前请求）**：

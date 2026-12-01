@@ -1,6 +1,6 @@
 // Package docmention resolves the @ interface references of Markdown
 // documents: the project's request catalogue, the completion query, the
-// canonical gorequest:// link form, and the source spans of the references
+// canonical goto:// link form, and the source spans of the references
 // already written.
 //
 // It is read-only. Nothing here sends a request, resolves an environment or
@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/core"
-	"gorequest/internal/docgen"
+	"github.com/Ericwyn/goto/internal/core"
+	"github.com/Ericwyn/goto/internal/docgen"
 )
 
 // Request is one interface of the owner project, as the @ completion shows
@@ -29,9 +29,9 @@ type Request struct {
 	URL     string
 	Folder  string
 	RelPath string
-	// Valid reports whether the ID can be carried by a gorequest://request/
+	// Valid reports whether the ID can be carried by a goto://request/
 	// URI under docgen's grammar. An invalid ID is still a usable request in
-	// GoRequest; it is only unreachable from documents, and the completion
+	// GoTo; it is only unreachable from documents, and the completion
 	// says so instead of rewriting it.
 	Valid bool
 }
@@ -57,7 +57,7 @@ func (r Request) Detail() string {
 
 // Link builds the standard Markdown link for the request:
 //
-//	[@auth/用户登录](gorequest://request/auth.login)
+//	[@auth/用户登录](goto://request/auth.login)
 //
 // It returns false for an ID the existing URI grammar cannot carry, so the
 // caller can report the limitation rather than invent another identity.

@@ -1,6 +1,6 @@
 package mockserver
 
-import "gorequest/internal/core"
+import "github.com/Ericwyn/goto/internal/core"
 
 // rule_model.go adds deep-copy helpers for the C01 phase 2 rule editor.
 // Editing must never mutate a file snapshot loaded for serving or display: the

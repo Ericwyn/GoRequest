@@ -8,13 +8,13 @@
 
 | 形态 | 语法 | 语义 |
 | --- | --- | --- |
-| 内联链接 | `[任意文本](gorequest://request/users.me)` | 指向稳定请求 ID；应用内点击跳转请求 Tab；导出后在 HTML 中指向同页派生卡片锚点 |
-| 卡片指令 | `<!-- gorequest:request id="users.me" view="parameters,responses" -->` | 独占一行的惰性注释；渲染/导出时其后生成派生卡片块 |
-| Begin 标记 | `<!-- gorequest:begin -->` | 派生块开头，由 docgen 生成 |
-| End 标记 | `<!-- gorequest:end -->` | 派生块结尾；两者之间内容归 docgen 所有 |
+| 内联链接 | `[任意文本](goto://request/users.me)` | 指向稳定请求 ID；应用内点击跳转请求 Tab；导出后在 HTML 中指向同页派生卡片锚点 |
+| 卡片指令 | `<!-- goto:request id="users.me" view="parameters,responses" -->` | 独占一行的惰性注释；渲染/导出时其后生成派生卡片块 |
+| Begin 标记 | `<!-- goto:begin -->` | 派生块开头，由 docgen 生成 |
+| End 标记 | `<!-- goto:end -->` | 派生块结尾；两者之间内容归 docgen 所有 |
 
 - **ID 语法**：`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`，禁止 `..`。与项目工具链已生成的 ID（core `Slug`、OpenAPI 导入的 sanitize 后 operationId）一致；超出字符集的 ID 在文档内不可引用，诊断会明确指出而不是半解析。`view` 令牌白名单：`card`、`parameters`、`responses`；未知令牌按错误诊断（拼错的分节名不会静默丢失内容）。缺省 view = 全部分节。
-- **指令之外的 gorequest:// 形式**（如 `gorequest://folder/x`）一律按"格式错误引用"诊断；`IsValidRefShape` 只用前缀区分"我们的引用"与"别人的链接"。
+- **指令之外的 goto:// 形式**（如 `goto://folder/x`）一律按"格式错误引用"诊断；`IsValidRefShape` 只用前缀区分"我们的引用"与"别人的链接"。
 
 ## 2. 往返与幂等
 
@@ -47,8 +47,8 @@
 
 - 只读边界：解析引用/预览/导出全程不执行请求、不解析 `{{var}}` 到真实环境值、不访问 secret provider、不读取最近响应或运行历史；唯一数据源是项目内文件与作者写入的 contract 元数据。
 - 读取侧：文档与附件经 `core.Store` 既有约束（拒绝绝对路径/`..`/反斜杠/控制符/symlink 逃逸，附件类型白名单 + 10 MiB， 远程/data: 拒绝加载）。
-- 写侧：导出目标必须是**项目 store 之外**的绝对目录（`.gorequest` 内或文件系统根直接拒绝）；写入目录逐级 `Lstat`，存在 symlink 组件即拒绝该文件；每文件先写同目录临时文件再原子 rename，从不删除任何东西。
-- **不覆盖手工文件**：每个 docgen 生成文件首行为 `<!-- gorequest:generated -->` 标记；已存在文件仅在"允许覆盖 && 自带该标记"时可替换，手工文件无论开关一律列入冲突并跳过。冲突在预览中逐条列明（`ExportConflict.TargetPath/Reason`）。
+- 写侧：导出目标必须是**项目 store 之外**的绝对目录（`.goto` 内或文件系统根直接拒绝）；写入目录逐级 `Lstat`，存在 symlink 组件即拒绝该文件；每文件先写同目录临时文件再原子 rename，从不删除任何东西。
+- **不覆盖手工文件**：每个 docgen 生成文件首行为 `<!-- goto:generated -->` 标记；已存在文件仅在"允许覆盖 && 自带该标记"时可替换，手工文件无论开关一律列入冲突并跳过。冲突在预览中逐条列明（`ExportConflict.TargetPath/Reason`）。
 - 资源上限：文件数 200、总字节 64 MiB（可调），超限在预览中标记截断并如实列出放弃的文件/字节；单示例 4 KiB、导出摘录 2 KiB。
 - HTML 安全：全部文本/属性经 `html.EscapeString`；href/src 对中文与空格路径逐段百分号编码；危险 scheme（JavaScript/data/file 等）不产生 href，只渲染文本。
 
@@ -63,7 +63,7 @@
 
 - 文档页头新增"导出"按钮（公共接线 patch 注入，见 §8）；面板（`derived_docs_ui.go`）提供范围（当前文档/全部文档）、格式（Markdown 集/静态 HTML）、目标目录（文本框 + 系统目录选择器，后台线程 + `win.Update` 回 UI 线程）、复制附件与允许覆盖开关、预览与导出动作。
 - 预览区：计数条、可点击诊断行（跳转到原文 行:列；未展开源码的行号与编辑器一致）、冲突行、逐文档摘录。错误级诊断未清零时导出被阻止并显示具体数量。
-- 插入菜单新增"请求链接…/请求卡片指令…"两个子菜单（按 project.Order 排序，上限 60 项），在光标处插入 `[名称](gorequest://request/<id>)` 或卡片指令行。
+- 插入菜单新增"请求链接…/请求卡片指令…"两个子菜单（按 project.Order 排序，上限 60 项），在光标处插入 `[名称](goto://request/<id>)` 或卡片指令行。
 - 预览正文渲染 docgen 展开后的文本（patch 传入 `docgenPreviewSource(root, tab, src)`），无引用的文档渲染结果与原文一致；编辑器缓冲与 Problems 面板继续基于未展开源文。
 - 面板状态保存在 docView 根元素的 `ui.Local`（独立 key），按 Tab 隔离并随 Tab 关闭清理——与 B09 的 docViewState 同一生命周期模式，不引入全局 UI map。
 
@@ -73,9 +73,9 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `internal/core/doclinks.go` | 新 `LinkDocRef` 类型与 `LinkProblemMissingRequest`；`ResolveDocLink` 增加 `gorequest` scheme 分支（`resolveRequestRef` 校验 `request/<id>` 是否在项目内）；`DiagnoseDoc` 将 missing-request 映射为新诊断 `DiagMissingRequest` |
+| `internal/core/doclinks.go` | 新 `LinkDocRef` 类型与 `LinkProblemMissingRequest`；`ResolveDocLink` 增加 `goto` scheme 分支（`resolveRequestRef` 校验 `request/<id>` 是否在项目内）；`DiagnoseDoc` 将 missing-request 映射为新诊断 `DiagMissingRequest` |
 | `internal/desktop/documentation.go` | `docMessages` 增 `Export`/`MissingRequestRef` 两字段（中英）；`diagText` 增对应 case；`docWorkspaceView` 剪枝派生面板状态、渲染面板；`docHeader` 签名加 `root` 并挂导出按钮；插入菜单尾部接两个子菜单；`docBody` 调用点传入展开后预览文本 |
-| `internal/desktop/documentation_actions.go` | `handleDocLink` 顶部拦截 `gorequest://` 目的地（跳转请求 Tab）；switch 增 `LinkDocRef` case |
+| `internal/desktop/documentation_actions.go` | `handleDocLink` 顶部拦截 `goto://` 目的地（跳转请求 Tab）；switch 增 `LinkDocRef` case |
 
 静态核对（在未提交公共文件的约束下完成）：生成前先以基线内容为 a/ 侧生成 diff；`git apply --check` 通过后**临时**应用到本 worktree，`gofmt -e` 语法与跨包符号核对全部通过（含 `resolveRequestRef`、`LinkDocRef`、`docgenExportButton/Panel/InsertMenuEntries/OpenRequestLink/PreviewSource` 的引用一致性），随后仅将这 3 个文件恢复到基线（`git checkout --`），提交内容不含公共文件改动。集成时预计唯一冲突点：`documentation.go` 的 `docHeader` 签名行。
 
@@ -85,7 +85,7 @@
 
 - `gofmt -l`（internal/docgen、派生的 3 个 desktop 文件、patch 后的 3 个公共文件）均为空；`gofmt -e` 语法解析全部通过。
 - 跨包符号静态核对（脚本比对每个 `core./markdown./docgen./uikit./ui./mygo.` 引用与被引用包导出声明）：全部解析，包含 `core.GetRequestOpenAPI/SetRequestOpenAPI/Redactor/DocDiagnostic/Diag*/ResolveDocAsset/EncodeRequest/Digest/GitHubHeadingSlug/LinkAsset` 等 58 个符号；mygo UI 链式 API（`MaxHeight/MaxWidth/Key/Label/SingleLine/TrackScroll/ActionCursor/SimpleSegmented/NativeSegmented/MethodColor` 等）逐一在 mygo@v0.7.4 源码中确认存在。
-- 依赖无新增：`internal/docgen` 与派生桌面文件只引用 stdlib + 既有依赖（`gorequest/internal/*`、`github.com/egoist/mygo(/ui)`、`gopkg.in/yaml.v3`）；`go.mod/go.sum` 未改动（符合"仅 P01 可改依赖"）。
+- 依赖无新增：`internal/docgen` 与派生桌面文件只引用 stdlib + 既有依赖（`github.com/Ericwyn/goto/internal/*`、`github.com/egoist/mygo(/ui)`、`gopkg.in/yaml.v3`）；`go.mod/go.sum` 未改动（符合"仅 P01 可改依赖"）。
 - `strings.Lines`（定向行扫描依赖）在 GOROOT 源中确认为共享内存子切片迭代，`segmentOffset` 的行偏移推导成立。
 
 **未做**（本阶段禁令）：`go build` / `go vet` / `go test` 均未执行；不把静态检查表述为编译通过。
@@ -96,13 +96,13 @@
 
 | 用例 | 期望（一句话） |
 | --- | --- |
-| `TestParseDirectiveLineRoundTrip` | FormatDirective/ParseDirectiveLine 往返一致；end 标记与未知 gorequest 注释不是指令 |
+| `TestParseDirectiveLineRoundTrip` | FormatDirective/ParseDirectiveLine 往返一致；end 标记与未知 goto 注释不是指令 |
 | `TestParseDirectiveLineRejectsBadGrammar` | 7 类非法指令行全部报错 |
 | `TestValidRequestIDCharset` | ID 字符集与长度上限 |
-| `TestParseRefLink` | 合法/非法 `gorequest://request/<id>`；他 scheme 非我们的引用 |
+| `TestParseRefLink` | 合法/非法 `goto://request/<id>`；他 scheme 非我们的引用 |
 | `TestScanDocumentPositionsAndFences` | 链接/指令行号列号准确；围栏内伪引用不算数；最多 1 个有效 users.me 指令 |
 | `TestDiagnoseRefsReportsMissingAndGrammar` | 缺失请求/坏引用/无卡片引用三类诊断携带 id、行号、级别；nil project 不 panic |
-| `TestMergeDocDiagnosticsDropsGorequestBaseFindings` | B09 对 gorequest 目的地的诊断被 docgen 诊断替代，其余保留 |
+| `TestMergeDocDiagnosticsDropsGorequestBaseFindings` | B09 对 goto 目的地的诊断被 docgen 诊断替代，其余保留 |
 | `TestExpandDocInsertsMarkedBlocksAndKeepsDirectives` | 卡片/缺失注释按 begin/end 块插入；指令保留；围栏内不展开 |
 | `TestExpandDocIsIdempotent` | 二次展开逐字节相同且 Changed=false；孤立 End 数量一致 |
 | `TestExpandDocUpdatesAfterRequestChange` | 修改存储请求 URL 后重派生生效；对已展开文本再派生收敛 |
@@ -120,7 +120,7 @@
 | `TestURLCredentialsAreMasked` | URL 内 user:pass 打码 |
 | `TestNamedValuesMaskWholeValue` | 敏感名整值打码 |
 | `TestRenderHTMLHeadingAnchorsAndCards` | 标题 slug 锚点 + 派生卡片锚点 |
-| `TestRenderHTMLLinkClasses` | gorequest 链接→同页锚点；坏引用无 href；外链保留；危险 scheme 不产 href；相对 .md→.html 且锚点百分号编码 |
+| `TestRenderHTMLLinkClasses` | goto 链接→同页锚点；坏引用无 href；外链保留；危险 scheme 不产 href；相对 .md→.html 且锚点百分号编码 |
 | `TestRenderHTMLImages` | 本地图 <img>；远程/缺失图只给替代文本 + 可见说明；从不出现 `src="http` |
 | `TestRenderHTMLTablesAndLists` | 表头/对齐/单元格；嵌套列表包含关系渲染；任务字形 |
 | `TestRenderHTMLMermaidAndHTMLBlockStaysInert` | 无 `<script>` 输出；HTML 块转义为源码；Mermaid 源码保留 + 警示框 |

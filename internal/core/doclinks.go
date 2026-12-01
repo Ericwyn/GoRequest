@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"gorequest/internal/diagram"
-	"gorequest/internal/markdown"
+	"github.com/Ericwyn/goto/internal/diagram"
+	"github.com/Ericwyn/goto/internal/markdown"
 )
 
 // This file resolves the destinations of document links and images and turns
@@ -31,7 +31,7 @@ const (
 	// LinkExternal is an http, https or mailto address that opens only when
 	// the user clicks it.
 	LinkExternal
-	// LinkDocRef is a gorequest://request/<id> reference to a request of the
+	// LinkDocRef is a goto://request/<id> reference to a request of the
 	// project (C03). The desktop layer owns what opening it does; core only
 	// validates that the referenced request exists.
 	LinkDocRef
@@ -85,7 +85,7 @@ const (
 	LinkProblemMissingAnchor     = "missing-anchor"
 	LinkProblemUnsupportedAsset  = "unsupported-asset"
 	LinkProblemNotFile           = "not-file"
-	// LinkProblemMissingRequest marks a gorequest://request/<id> reference
+	// LinkProblemMissingRequest marks a goto://request/<id> reference
 	// whose request ID is not in the project (C03).
 	LinkProblemMissingRequest = "missing-request"
 )
@@ -132,8 +132,8 @@ func (p *Project) ResolveDocLink(docRel, dest string) (LinkTarget, error) {
 		case "http", "https", "mailto":
 			t.Kind, t.URL = LinkExternal, raw
 			return t, nil
-		case "gorequest":
-			// C03: gorequest://request/<id> references resolve against the
+		case "goto", "gorequest":
+			// C03: goto://request/<id> references resolve against the
 			// project's request map; the desktop owns the open action.
 			return p.resolveRequestRef(raw)
 		case "javascript", "data", "file", "vbscript", "blob":
@@ -202,19 +202,22 @@ func (p *Project) ResolveDocLink(docRel, dest string) (LinkTarget, error) {
 	}
 }
 
-// resolveRequestRef validates a gorequest:// destination. Only
-// gorequest://request/<id> is a reference; a valid shape whose request ID is
-// not in the project is a missing-request problem; any other gorequest path
+// resolveRequestRef validates a goto:// destination. Only
+// goto://request/<id> is a reference; a valid shape whose request ID is
+// not in the project is a missing-request problem; any other goto path
 // stays unsupported.
 func (p *Project) resolveRequestRef(dest string) (LinkTarget, error) {
 	t := LinkTarget{Dest: dest}
-	rest, ok := strings.CutPrefix(dest, "gorequest://request/")
+	rest, ok := strings.CutPrefix(dest, "goto://request/")
 	if !ok {
-		return t, &LinkProblem{Kind: LinkProblemUnsupportedScheme, Dest: dest, Detail: "only request/<id> references exist under gorequest:"}
+		rest, ok = strings.CutPrefix(dest, "gorequest://request/")
+	}
+	if !ok {
+		return t, &LinkProblem{Kind: LinkProblemUnsupportedScheme, Dest: dest, Detail: "only request/<id> references exist under goto:"}
 	}
 	id := strings.TrimSpace(rest)
 	if id == "" || strings.ContainsAny(id, " \t\r\n/?#%\\") {
-		return t, &LinkProblem{Kind: LinkProblemMissingRequest, Dest: dest, Detail: "reference is not gorequest://request/<id>"}
+		return t, &LinkProblem{Kind: LinkProblemMissingRequest, Dest: dest, Detail: "reference is not goto://request/<id>"}
 	}
 	if p == nil || p.Requests == nil {
 		return t, &LinkProblem{Kind: LinkProblemMissingRequest, Dest: dest, Detail: id}
@@ -331,7 +334,7 @@ const (
 	DiagHTMLNotExecuted = "html-not-executed"
 	DiagMermaid         = "mermaid-unsupported"
 	DiagBadLink         = "bad-link"
-	// DiagMissingRequest marks a gorequest reference to a request that is
+	// DiagMissingRequest marks a goto reference to a request that is
 	// not in the project (C03).
 	DiagMissingRequest = "missing-request"
 )

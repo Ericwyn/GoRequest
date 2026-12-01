@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // segment is one resolvable piece of a field value.
@@ -113,7 +113,7 @@ const (
 // or the machine-local slot.
 type fileRefSnap struct {
 	IsLocal   bool
-	Path      string // .gorequest-relative path (project refs)
+	Path      string // .goto-relative path (project refs)
 	Slot      string // machine-local binding slot name (local refs)
 	Suggested string // review hint (e.g. files/data.bin / local:avatar)
 }
@@ -239,7 +239,7 @@ func (b *builder) secretEnvNote(env, secretName, where string) {
 	}
 	b.seenSecret[env] = true
 	b.note("snippet-secret-placeholder", SeverityScrubbed,
-		fmt.Sprintf("%s: secret %q stays as environment variable %s (GoRequest never reads its value for snippets); bind it before running", where, secretName, env))
+		fmt.Sprintf("%s: secret %q stays as environment variable %s (GoTo never reads its value for snippets); bind it before running", where, secretName, env))
 }
 
 // resolveSegments expands {{name}} templates into composable segments.
@@ -635,7 +635,7 @@ func (b *builder) applyAuth(p *core.Project, entry *core.RequestEntry, req *core
 		env := envNameForKey("oauth-access-token")
 		b.requireEnv(env, "OAuth access token for this request")
 		b.note("snippet-oauth-placeholder", SeverityWarning,
-			fmt.Sprintf("GoRequest injects the live OAuth/OIDC token at send time and the snippet never reads it; bind a valid access token to environment variable %s before running", env))
+			fmt.Sprintf("GoTo injects the live OAuth/OIDC token at send time and the snippet never reads it; bind a valid access token to environment variable %s before running", env))
 		snap.Auth.Carrier = authOAuth
 		snap.Auth.Token = []segment{{kind: segSecret, text: env}}
 		return nil
@@ -715,7 +715,7 @@ func bodyContentType(body *bodySnapshot) (string, bool) {
 // multipartBoundary is the fixed, deterministic boundary used by generated
 // code. The core runner draws a random boundary per request; both are
 // protocol-legal, so the difference is documented as an info note.
-const multipartBoundary = "----GoRequestSnippetBoundary21890504ykT"
+const multipartBoundary = "----GoToSnippetBoundary21890504ykT"
 
 func (b *builder) buildBody(body *core.Body) error {
 	snap := b.snap
@@ -908,7 +908,7 @@ func (b *builder) buildBody(body *core.Body) error {
 			snap.Body.Parts = append(snap.Body.Parts, np)
 		}
 		b.note("snippet-multipart-boundary", SeverityInfo,
-			"generated code builds multipart with a fixed boundary; the GoRequest runner uses a random boundary per request (both are protocol-legal)")
+			"generated code builds multipart with a fixed boundary; the GoTo runner uses a random boundary per request (both are protocol-legal)")
 		return nil
 
 	case core.BodyBinary:
@@ -967,7 +967,7 @@ func (b *builder) fileNote(ref fileRefSnap, where string) {
 		return
 	}
 	b.note("snippet-project-file", SeverityInfo,
-		fmt.Sprintf("%s is the .gorequest-relative file %s; the snippet emits an explicit path constant — point it at the local copy before running", where, ref.Suggested))
+		fmt.Sprintf("%s is the .goto-relative file %s; the snippet emits an explicit path constant — point it at the local copy before running", where, ref.Suggested))
 }
 
 // ---------------------------------------------------------------- JSON ----

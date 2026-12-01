@@ -1,4 +1,4 @@
-// Command gorequest-desktop runs the GoRequest desktop app using MyGo's native
+// Command goto-desktop runs the GoTo desktop app using MyGo's native
 // UI (GPU-drawn Go widgets, no web page and no webview). All request and file
 // logic lives in the shared pure Go core.
 package main
@@ -9,17 +9,17 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/desktop"
+	"github.com/Ericwyn/goto/internal/desktop"
 )
 
 func main() {
-	project := flag.String("project", "", "path to a project folder containing .gorequest/")
+	project := flag.String("project", "", "path to a project folder containing .goto/")
 	flag.Parse()
 
 	// The desktop manager owns the startup decision: an explicit -project path
 	// wins, then the recorded last project (when restore is on), otherwise the
 	// small welcome/project-chooser window. The working directory is never
-	// probed implicitly, so a .gorequest folder here cannot override the last
+	// probed implicitly, so a .goto folder here cannot override the last
 	// project the user opened.
 	mgr := desktop.NewManager(*project)
 

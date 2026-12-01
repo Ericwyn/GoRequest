@@ -13,15 +13,19 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"gorequest/internal/update"
+	"github.com/Ericwyn/goto/internal/update"
 )
 
 // buildVersion can be injected at build time with
-// -ldflags "-X gorequest/internal/desktop.buildVersion=1.2.3". The release
+// -ldflags "-X github.com/Ericwyn/goto/internal/desktop.buildVersion=1.2.3". The release
 // workflow instead writes mygo.json's version, which mygo.App.Version reports
 // for a packaged app. An unpackaged development run reports no comparable
 // version and is never offered an update.
 var buildVersion string
+
+// buildSourceRevision identifies the source used before packaging tools add
+// temporary platform resources to the checkout.
+var buildSourceRevision string
 
 const (
 	updateCheckTimeout    = 20 * time.Second

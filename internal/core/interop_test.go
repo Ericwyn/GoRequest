@@ -508,7 +508,7 @@ func TestPortableBundleExportImportDependenciesConflictsAndRollback(t *testing.T
 	if err := os.WriteFile(filepath.Join(srcDir, "testdata", "payload.json"), samplePayload, 0o644); err != nil {
 		t.Fatalf("write payload.json: %v", err)
 	}
-	// Also write a private local-files.json inside .gorequest to verify it is NEVER exported
+	// Also write a private local-files.json inside .goto to verify it is NEVER exported
 	if err := os.WriteFile(filepath.Join(srcProj.Dir, "local-files.json"), []byte(`{"slots":{"private_cert":"/Users/host/.ssh/id_rsa"}}`), 0o600); err != nil {
 		t.Fatalf("write local-files.json: %v", err)
 	}
@@ -716,9 +716,9 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 	// 1. Path traversal entries (`..`, leading `/`, backslash, Windows drive)
 	traversalNames := []string{
 		"../../etc/passwd",
-		".gorequest/../../evil.yaml",
+		".goto/../../evil.yaml",
 		"/etc/passwd",
-		`.gorequest\collections\req.request.yaml`,
+		`.goto\collections\req.request.yaml`,
 		"C:/Windows/win.ini",
 	}
 	for _, badName := range traversalNames {
@@ -733,10 +733,10 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 
 	// 2. Symlink entry inside zip archive
 	symlinkZip := buildCustomZip(map[string][]byte{
-		portableManifestName:              validManifest,
-		".gorequest/docs/ evil_link.md": []byte("/etc/passwd"),
+		portableManifestName:       validManifest,
+		".goto/docs/ evil_link.md": []byte("/etc/passwd"),
 	}, map[string]os.FileMode{
-		".gorequest/docs/ evil_link.md": os.ModeSymlink | 0o777,
+		".goto/docs/ evil_link.md": os.ModeSymlink | 0o777,
 	})
 	if _, err := StagePortableBundleImport(p, symlinkZip, ImportOptions{}); err == nil || !strings.Contains(err.Error(), "symlink") {
 		t.Fatalf("expected symlink entry to be rejected, got %v", err)
@@ -744,8 +744,8 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 
 	// 3. Forbidden private state file (`local-files.json`, `cookies.json`)
 	forbiddenZip := buildCustomZip(map[string][]byte{
-		portableManifestName:          validManifest,
-		".gorequest/local-files.json": []byte("{}"),
+		portableManifestName:     validManifest,
+		".goto/local-files.json": []byte("{}"),
 	}, nil)
 	if _, err := StagePortableBundleImport(p, forbiddenZip, ImportOptions{}); err == nil || !strings.Contains(err.Error(), "forbidden") {
 		t.Fatalf("expected local-files.json in archive to be rejected, got %v", err)
@@ -753,8 +753,8 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 
 	// 4. Unresolved Git conflict markers inside archived YAML
 	conflictZip := buildCustomZip(map[string][]byte{
-		portableManifestName: validManifest,
-		".gorequest/collections/req-bad.request.yaml": []byte("schemaVersion: 1\n<<<<<<< HEAD\nid: a\n=======\nid: b\n>>>>>>> branch\n"),
+		portableManifestName:                     validManifest,
+		".goto/collections/req-bad.request.yaml": []byte("schemaVersion: 1\n<<<<<<< HEAD\nid: a\n=======\nid: b\n>>>>>>> branch\n"),
 	}, nil)
 	if _, err := StagePortableBundleImport(p, conflictZip, ImportOptions{}); err == nil || !strings.Contains(err.Error(), "conflict markers") {
 		t.Fatalf("expected Git conflict markers to be rejected, got %v", err)
@@ -763,8 +763,8 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 	// 5. Zip bomb: high compression ratio / entry byte limit / entry count limit
 	bigZeros := bytes.Repeat([]byte{'A'}, 256*1024) // 256 KiB of 'A' compresses to a few hundred bytes (>100:1 ratio)
 	bombZip := buildCustomZip(map[string][]byte{
-		portableManifestName:                  validManifest,
-		".gorequest/docs/giant-bomb-doc.md": bigZeros,
+		portableManifestName:           validManifest,
+		".goto/docs/giant-bomb-doc.md": bigZeros,
 	}, nil)
 	if _, err := StagePortableBundleImport(p, bombZip, ImportOptions{
 		ArchiveLimits: ArchiveLimits{
@@ -776,9 +776,9 @@ func TestPortableArchiveSecurityHardening(t *testing.T) {
 
 	// 6. Entry count limit
 	if _, err := StagePortableBundleImport(p, buildCustomZip(map[string][]byte{
-		portableManifestName:       validManifest,
-		".gorequest/docs/doc1.md": []byte("# 1\n"),
-		".gorequest/docs/doc2.md": []byte("# 2\n"),
+		portableManifestName: validManifest,
+		".goto/docs/doc1.md": []byte("# 1\n"),
+		".goto/docs/doc2.md": []byte("# 2\n"),
 	}, nil), ImportOptions{
 		ArchiveLimits: ArchiveLimits{MaxEntryCount: 2},
 	}); err == nil || !strings.Contains(err.Error(), "entry count") {

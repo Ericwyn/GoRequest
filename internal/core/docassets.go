@@ -14,7 +14,7 @@ import (
 
 // This file owns local document assets: validated reads for the preview and
 // attachments imported into the project. Every path is confined to the
-// .gorequest directory, symlinks are refused, sizes are bounded and only a
+// .goto directory, symlinks are refused, sizes are bounded and only a
 // documented extension whitelist is accepted. Remote images are never
 // downloaded.
 

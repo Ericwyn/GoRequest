@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // C01 phase 2: the rule editor drafts against deep clones, so these tests

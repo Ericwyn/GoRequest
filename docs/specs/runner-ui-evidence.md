@@ -1,6 +1,6 @@
 # A02 phase 1：Runner / Schema / 原生桌面联合证据
 
-此为第一阶段工作契约与验证证据，不是 A02 整卡、完整自动化产品或三平台人工验收。共同基线 `3d51b99c29d9f583fcec8339e3ab77dc7f121643`；负责人 Codex；分支 `codex/A02-runner-first-loop`；worktree `/Users/flyinsky/Documents/Coding/GoLang/GoRequest-A02`。
+此为第一阶段工作契约与验证证据，不是 A02 整卡、完整自动化产品或三平台人工验收。共同基线 `3d51b99c29d9f583fcec8339e3ab77dc7f121643`；负责人 Codex；分支 `codex/A02-runner-first-loop`；worktree `/Users/flyinsky/Documents/Coding/GoLang/GoTo-A02`。
 
 ## 可达路径与集成
 
@@ -31,7 +31,7 @@ patch 只在 `app.go` 的现有 Modal 列表添加 `RunnerModals`，以及 `work
 
 [交付记录](../task-results/A02-phase1.md) 列出完整支持子集。A02 adapter 实现 Runner `ValidateSchema` / `PreflightSchema`，通过 A03 `SchemaValidatorPort.ValidateInstance` 校验实际 JSON 实例。配置检查独立于实例：扫描所有支持分支、严格 YAML/重复键/多文档检查、限定字段类型、解析并冻结离线 `$ref`；不使用虚拟实例探测配置，不复制实例校验器，不形成 core→runner 依赖。
 
-文件 ref 相对 `.gorequest/`，嵌套 ref 相对所在文件；支持 RFC6901 fragment，无远程、anchor、动态引用、循环。项目 Store 拒绝越界和符号链接逃逸；资源界限为 128 文件、合计 8 MiB、48 层、10000 Schema 节点，另有严格 YAML AST 节点/展开限额；文件/节点预算在本次 adapter 内累计，展开 JSON 还有保守估算 8 MiB 总预算（字符串按最坏转义估算），防止大常量重复引用放大。Operation 通过唯一已保存 operationId 明确选择，响应按精确状态→nXX→default；目前仅支持单一 application/json body、没有响应 Header contract。所有响应须有 Schema，缺失、不支持或坏 ref 在发网前失败；运行时未匹配状态/媒体或非 JSON 是断言失败。
+文件 ref 相对 `.goto/`，嵌套 ref 相对所在文件；支持 RFC6901 fragment，无远程、anchor、动态引用、循环。项目 Store 拒绝越界和符号链接逃逸；资源界限为 128 文件、合计 8 MiB、48 层、10000 Schema 节点，另有严格 YAML AST 节点/展开限额；文件/节点预算在本次 adapter 内累计，展开 JSON 还有保守估算 8 MiB 总预算（字符串按最坏转义估算），防止大常量重复引用放大。Operation 通过唯一已保存 operationId 明确选择，响应按精确状态→nXX→default；目前仅支持单一 application/json body、没有响应 Header contract。所有响应须有 Schema，缺失、不支持或坏 ref 在发网前失败；运行时未匹配状态/媒体或非 JSON 是断言失败。
 
 兼容增量仅 `SchemaRef.Headers [][2]string`（实际响应头）和可选 `SchemaSnapshotDigest()`；原有 validator 不必实现新方法。Schema 断言结果使用通用 target，不输出原始引用、Schema 常量/示例或实例值；失配输出实例路径与 keyword，再经过 Runner taint 脱敏。Schema 与 UI 契约仍是初始版本，未宣称冻结全部 Q-06/07/17。
 

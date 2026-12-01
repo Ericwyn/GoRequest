@@ -57,7 +57,7 @@ func RenderSVG(scene *Scene, theme SVGTheme, limits Limits) (string, *Diagnostic
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="0 0 %s %s" role="img" aria-label="%s">`+"\n",
 		num(scene.Width), num(scene.Height), num(scene.Width), num(scene.Height), esc(scene.Title))
 	fmt.Fprintf(&b, "<title>%s</title>\n", esc(scene.Title))
-	fmt.Fprintf(&b, "<desc>%s</desc>\n", esc("Offline Mermaid subset rendered by GoRequest: "+scene.Title))
+	fmt.Fprintf(&b, "<desc>%s</desc>\n", esc("Offline Mermaid subset rendered by GoTo: "+scene.Title))
 	fmt.Fprintf(&b, "<g font-family=\"%s\" font-size=\"%s\" fill=\"%s\">\n", svgFontFamily, num(scene.FontSize), theme.Text)
 	if theme.Background != "" {
 		fmt.Fprintf(&b, `<rect x="0" y="0" width="%s" height="%s" fill="%s"/>`+"\n", num(scene.Width), num(scene.Height), theme.Background)

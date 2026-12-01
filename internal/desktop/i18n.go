@@ -492,14 +492,14 @@ var messagesZh = messages{
 	RecentProjects:  "最近项目",
 	WelcomeEmpty:    "还没有项目。打开一个以开始。",
 	OpenProject:     "打开项目…",
-	ChooseFolderTip: "选择包含 .gorequest/ 的文件夹",
+	ChooseFolderTip: "选择包含 .goto/ 的文件夹",
 	Projects:        "项目",
 	ProjectsTip:     "显示项目选择窗口",
 
 	NewProject:               "新建项目…",
-	NewProjectTip:            "在所选位置创建一个新的 .gorequest 项目",
+	NewProjectTip:            "在所选位置创建一个新的 .goto 项目",
 	NewProjectTitle:          "新建项目",
-	NewProjectHint:           "在选定位置创建一个新的 GoRequest 项目；不会写入现有文件。",
+	NewProjectHint:           "在选定位置创建一个新的 GoTo 项目；不会写入现有文件。",
 	ProjectNamePlaceholder:   "例如 订单 API",
 	ProjectLocationLabel:     "位置",
 	Browse:                   "浏览…",
@@ -813,7 +813,7 @@ var messagesZh = messages{
 	GoLabel:                "Go",
 	ConfigFileLabel:        "配置文件",
 	RecentProjectsLabel:    "最近项目",
-	SecretNote:             "密钥值来自名为 GOREQUEST_SECRET_<NAME> 的环境变量；项目文件只保留 {{secret.name}} 引用。",
+	SecretNote:             "密钥值来自名为 GOTO_SECRET_<NAME> 的环境变量；项目文件只保留 {{secret.name}} 引用。",
 	InMemoryConfig:         "内存中（无配置目录）",
 
 	EditorSection:         "编辑器",
@@ -856,8 +856,8 @@ var messagesZh = messages{
 	HistoryRetentionForever: "不按期限删除",
 	HistorySettingsNote:     "历史保存在本机配置目录，不进入项目或 Git；数量与总字节上限始终生效。",
 
-	OpenDialogTitle:   "打开 GoRequest 项目",
-	OpenDialogMessage: "选择包含 .gorequest/ 目录的文件夹。",
+	OpenDialogTitle:   "打开 GoTo 项目",
+	OpenDialogMessage: "选择包含 .goto/ 目录的文件夹。",
 }
 
 // messagesEn is the English catalog.
@@ -878,14 +878,14 @@ var messagesEn = messages{
 	RecentProjects:  "Recent Projects",
 	WelcomeEmpty:    "No projects yet. Open one to get started.",
 	OpenProject:     "Open Project…",
-	ChooseFolderTip: "Choose a folder containing .gorequest/",
+	ChooseFolderTip: "Choose a folder containing .goto/",
 	Projects:        "Projects",
 	ProjectsTip:     "Show the project chooser",
 
 	NewProject:               "New Project…",
-	NewProjectTip:            "Create a new .gorequest project at a chosen location",
+	NewProjectTip:            "Create a new .goto project at a chosen location",
 	NewProjectTitle:          "New Project",
-	NewProjectHint:           "Create a new GoRequest project at a chosen location; nothing existing is overwritten.",
+	NewProjectHint:           "Create a new GoTo project at a chosen location; nothing existing is overwritten.",
 	ProjectNamePlaceholder:   "e.g. Orders API",
 	ProjectLocationLabel:     "Location",
 	Browse:                   "Browse…",
@@ -1199,7 +1199,7 @@ var messagesEn = messages{
 	GoLabel:                "Go",
 	ConfigFileLabel:        "Config file",
 	RecentProjectsLabel:    "Recent projects",
-	SecretNote:             "Secret values come from environment variables named GOREQUEST_SECRET_<NAME>; project files keep only {{secret.name}} references.",
+	SecretNote:             "Secret values come from environment variables named GOTO_SECRET_<NAME>; project files keep only {{secret.name}} references.",
 	InMemoryConfig:         "in-memory (no config directory)",
 
 	EditorSection:         "Editor",
@@ -1242,8 +1242,8 @@ var messagesEn = messages{
 	HistoryRetentionForever: "Until the record/byte limit removes it",
 	HistorySettingsNote:     "History is stored in the local config directory, never in the project or Git. Record and byte caps always apply.",
 
-	OpenDialogTitle:   "Open GoRequest Project",
-	OpenDialogMessage: "Choose a folder that contains a .gorequest/ directory.",
+	OpenDialogTitle:   "Open GoTo Project",
+	OpenDialogMessage: "Choose a folder that contains a .goto/ directory.",
 }
 
 // messagesFor returns the catalog for a language, falling back to the default

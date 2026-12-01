@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"gorequest/internal/core"
+	"github.com/Ericwyn/goto/internal/core"
 )
 
 // FileSecrets is the default local-file secret backend. It stores plaintext
