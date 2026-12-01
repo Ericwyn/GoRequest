@@ -105,9 +105,8 @@ func TestBrandChromeSidebarControls(t *testing.T) {
 	}
 }
 
-// The rail header holds the logo, wordmark and Settings button on one row;
-// the footer shows the version and opens the project page.
-func TestBrandChromeHeaderSettingsAndVersionFooter(t *testing.T) {
+// The rail header holds the logo, wordmark and Settings button on one row.
+func TestBrandChromeHeaderSettings(t *testing.T) {
 	for _, width := range []float32{220, 380} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
 			m, _ := newTestManager(t)
@@ -131,22 +130,11 @@ func TestBrandChromeHeaderSettingsAndVersionFooter(t *testing.T) {
 			if gear.X+gear.W > width || width-(gear.X+gear.W) > 12 {
 				t.Fatalf("settings button not at the right edge: %+v width=%g", gear, width)
 			}
-			footer, ok := tt.Find("sidebar-version")
-			if !ok || footer.Y+footer.H < 640-1 {
-				t.Fatalf("version footer missing or not at bottom: %+v %v", footer, ok)
-			}
-			if _, ok := tt.Find("GoTo API Client, dev"); !ok {
-				t.Fatal("version text missing")
+			if _, ok := tt.Find("sidebar-version"); ok {
+				t.Fatal("version footer should live in the status bar, not the sidebar")
 			}
 			if err := tt.Click(a.msg().Settings); err != nil || !a.showSettings {
 				t.Fatalf("settings click: err=%v shown=%v", err, a.showSettings)
-			}
-			a.showSettings = false
-			if err := tt.Click("sidebar-version"); err != nil {
-				t.Fatal(err)
-			}
-			if got := tt.OpenedURLs(); len(got) != 1 || got[0] != aboutProjectURL {
-				t.Fatalf("opened %v, want %s", got, aboutProjectURL)
 			}
 			if dir := os.Getenv("GOTO_BRAND_SNAPSHOT"); dir != "" {
 				f, err := os.Create(fmt.Sprintf("%s/nav-%g.png", dir, width))
@@ -166,6 +154,40 @@ func TestNavVersionLabel(t *testing.T) {
 	for in, want := range map[string]string{"": "dev", "0.1.0": "v0.1.0", "v1.2.3": "v1.2.3", " dev ": "dev"} {
 		if got := navVersionLabel(in); got != want {
 			t.Errorf("navVersionLabel(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// The window's bottom status bar keeps the status message on the left and the
+// clickable product version at its right end, even with no status message.
+func TestStatusBarShowsVersionAtRightEnd(t *testing.T) {
+	for _, status := range []string{"", "Opened Demo (0 requests)"} {
+		a, _ := openTestProject(t, "StatusVersion")
+		a.status = status
+		tt := ui.NewTester(a.View, 1200, 700)
+		tt.Frame()
+		bar, okBar := tt.Find("status-bar")
+		ver, okVer := tt.Find("status-version")
+		if !okBar || !okVer {
+			t.Fatalf("status bar or version missing (status=%q): %v %v", status, okBar, okVer)
+		}
+		if bar.Y+bar.H < 700-1 || 1200-(ver.X+ver.W) > 12 || ver.Y < bar.Y {
+			t.Fatalf("version not at the status bar's right end: bar=%+v ver=%+v", bar, ver)
+		}
+		if !tt.HasText("GoTo API Client, dev") {
+			t.Fatal("version text missing")
+		}
+		if status != "" {
+			msg, ok := tt.Find(status)
+			if !ok || msg.X > 20 {
+				t.Fatalf("status message not at the left: %+v %v", msg, ok)
+			}
+		}
+		if err := tt.Click("status-version"); err != nil {
+			t.Fatal(err)
+		}
+		if got := tt.OpenedURLs(); len(got) != 1 || got[0] != aboutProjectURL {
+			t.Fatalf("opened %v, want %s", got, aboutProjectURL)
 		}
 	}
 }

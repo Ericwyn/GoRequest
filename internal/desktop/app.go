@@ -218,11 +218,7 @@ func (a *App) View(c *ui.Context) {
 		} else {
 			ui.Split(c, &a.navWidth, func() { a.nav(c, t) }, func() { a.workspace(c, t) }).Grow(1).FillWidth()
 		}
-		if a.status != "" {
-			ui.Row(c).Padding(5, 12).Clip().BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-				ui.Text(c, a.status).FontSize(12).TextColor(t.TextMuted).SingleLine()
-			})
-		}
+		a.statusBar(c, t)
 	})
 	a.expireUndo()
 	a.envEditorModal(c, t)

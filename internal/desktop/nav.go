@@ -14,7 +14,7 @@ import (
 
 // nav draws the project work window's left rail. It shows the GoTo logo,
 // wordmark and Settings button below the traffic-light safe area, a filter box,
-// the current project's Requests and Documents trees, and a version footer. Project switching lives in
+// and the current project's Requests and Documents trees. Project switching lives in
 // the top bar's project menu, so the rail stays about this project's contents.
 func (a *App) nav(c *ui.Context, t *ui.Theme) {
 	m := a.msg()
@@ -65,19 +65,26 @@ func (a *App) nav(c *ui.Context, t *ui.Theme) {
 				uikit.ScrollEdges(c, p, &a.navScroll)
 			})
 		}
-
-		// Fixed footer: product name and version, linking to the project page.
-		ui.Box(c).Height(1).Background(p.Hairline)
-		a.navFooter(c, p)
 	})
 }
 
-// navFooter shows "GoTo API Client, <version>" at the bottom of the rail.
-// Clicking it opens the GitHub project page in the system browser.
-func (a *App) navFooter(c *ui.Context, p uikit.Palette) {
+// statusBar is the window's bottom line: the latest status message on the
+// left and "GoTo API Client, <version>" on the right. The version opens the
+// GitHub project page in the system browser.
+func (a *App) statusBar(c *ui.Context, t *ui.Theme) {
+	p := uikit.PaletteFor(t)
+	ui.Row(c).Padding(0, 6, 0, 12).Height(26).Shrink(0).AlignItems(ui.Center).Gap(12).Clip().
+		BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Label("status-bar").Children(func() {
+		ui.Text(c, a.status).FontSize(12).TextColor(t.TextMuted).SingleLine().Grow(1).MinWidth(0)
+		a.versionLink(c, p)
+	})
+}
+
+// versionLink is the clickable product name and version in the status bar.
+func (a *App) versionLink(c *ui.Context, p uikit.Palette) {
 	label := "GoTo API Client, " + navVersionLabel(installedVersion())
-	b := uikit.ActionCursor(ui.ButtonBase(c)).FillWidth().Padding(8, 14).BorderWidth(0).
-		Background(ui.Transparent).Label("sidebar-version").Tooltip(aboutProjectURL)
+	b := uikit.ActionCursor(ui.ButtonBase(c)).Shrink(0).Padding(2, 6).Radius(4).BorderWidth(0).
+		Background(ui.Transparent).Label("status-version").Tooltip(aboutProjectURL)
 	color := p.Faint
 	if b.Hovered() {
 		color = p.Muted
