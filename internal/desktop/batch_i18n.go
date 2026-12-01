@@ -2,7 +2,7 @@ package desktop
 
 // batchMessages is the batch send panel's wording (batch_ui.go).
 type batchMessages struct {
-	Title, EntryTip, MenuItem                                      string
+	Title, EntryTip, MenuItem, SendOptions                         string
 	ModeRepeat, ModeTable, Count, TableLabel, TableHint            string
 	Concurrency, Interval, StopOnFail, Run, StartFmt, Stop, Close  string
 	RunningFmt, SummaryFmt, LatencyFmt, Empty, NoHistory           string
@@ -20,6 +20,7 @@ var batchMessagesZh = batchMessages{
 	Title:             "批量发送",
 	EntryTip:          "批量发送… ⌘⇧↩",
 	MenuItem:          "批量发送…",
+	SendOptions:       "更多发送方式",
 	ModeRepeat:        "重复 N 次",
 	ModeTable:         "按变量表",
 	Count:             "次数",
@@ -75,6 +76,7 @@ var batchMessagesEn = batchMessages{
 	Title:             "Batch Send",
 	EntryTip:          "Batch send… ⌘⇧↩",
 	MenuItem:          "Batch Send…",
+	SendOptions:       "More ways to send",
 	ModeRepeat:        "Repeat N times",
 	ModeTable:         "Variable table",
 	Count:             "Runs",

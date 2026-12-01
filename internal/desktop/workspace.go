@@ -366,20 +366,25 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 				ui.Text(c, translate(m.UndefinedVars, n)).FontSize(uikit.UIFontSize(c, 12)).
 					TextColor(uikit.MethodColor("DELETE", p)).SingleLine()
 			}
-			// Batch send sits next to Send: it repeats the request or runs it
-			// once per row of a temporary variable table.
+			// Send is a split button: the main part sends (or cancels), the
+			// chevron opens other ways to send, such as batch send.
 			bm := a.batchMsg()
-			if uikit.IconButton(c, p, uikit.IconLayers, bm.EntryTip).Label(bm.MenuItem).Shrink(0).Clicked() {
-				a.openBatch(tab)
-			}
+			label := m.Send
 			if tab.Sending {
-				if _, clicked := uikit.SendButton(c, p, true, m.CancelRequest); clicked {
+				label = m.CancelRequest
+			}
+			if _, clicked := uikit.SendSplitButton(c, p, tab.Sending, label, bm.SendOptions, bm.EntryTip, func(mm *ui.Menu) {
+				if mm.Item(bm.MenuItem).Shortcut(ui.Cmd|ui.Shift, ui.KeyEnter).Disabled(isWebSocketTab(tab)).Chosen() {
+					a.openBatch(tab)
+				}
+			}); clicked {
+				if tab.Sending {
 					if tab.cancel != nil {
 						tab.cancel()
 					}
+				} else {
+					a.trySend(tab)
 				}
-			} else if _, clicked := uikit.SendButton(c, p, false, m.Send); clicked {
-				a.trySend(tab)
 			}
 		})
 		a.b03URLPreview(c, t, tab)

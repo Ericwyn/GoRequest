@@ -63,6 +63,10 @@ func SkeletonLines(c *ui.Context, p Palette, n int) {
 const (
 	SendButtonWidth  = 84
 	SendButtonHeight = 36
+	// SendSplitMainWidth and SendSplitMenuWidth split SendSplitButton into
+	// its Send part and its chevron part.
+	SendSplitMainWidth = 72
+	SendSplitMenuWidth = 26
 )
 
 func sendButtonColors(p Palette) (rest, hover, pressed ui.Color) {
@@ -88,9 +92,48 @@ func sendButtonColors(p Palette) (rest, hover, pressed ui.Color) {
 // over the shared 120ms hover beat and settle: no frame is requested once they
 // reach their target, so an idle button costs no redraws.
 func SendButton(c *ui.Context, p Palette, sending bool, label string) (ui.Element, bool) {
+	return sendFace(c, p, sending, label, SendButtonWidth, 8, 8, 8, 8)
+}
+
+// SendSplitButton is Send as a split button: the main part sends (or cancels
+// while sending) exactly as SendButton does, and the chevron part opens a
+// menu of other ways to send, built by build. menuLabel names the chevron
+// for assistive technology and tooltip shows on hover.
+func SendSplitButton(c *ui.Context, p Palette, sending bool, label, menuLabel, tooltip string, build func(*ui.Menu)) (ui.Element, bool) {
+	var main ui.Element
+	var clicked bool
+	group := ui.Row(c).Height(SendButtonHeight).Shrink(0).AlignItems(ui.Center).Label("send-split")
+	group.Children(func() {
+		main, clicked = sendFace(c, p, sending, label, SendSplitMainWidth, 8, 0, 0, 8)
+		rest, hover, pressed := sendButtonColors(p)
+		ch := ActionCursor(ui.ButtonBase(c)).Width(SendSplitMenuWidth).Height(SendButtonHeight).
+			Radius(0, 8, 8, 0).Center().BorderWidth(0, 0, 0, 1).BorderColor(p.OnAccent.Alpha(0.35)).Label(menuLabel)
+		bg := rest
+		switch {
+		case ch.IsDisabled():
+		case ch.Pressed():
+			bg = pressed
+		case ch.Hovered():
+			bg = hover
+		}
+		ch.Background(ch.AnimateColor("send-menu-bg", bg, AnimHover))
+		if tooltip != "" {
+			ch.Tooltip(tooltip)
+		}
+		ch.Children(func() {
+			ui.Icon(c, IconChevron).FontSize(12).TextColor(p.OnAccent)
+		})
+		ch.PopoverMenuButton(build)
+	})
+	return main, clicked
+}
+
+// sendFace draws the Send/Cancel face with the given width and corner radii
+// (top-left, top-right, bottom-right, bottom-left).
+func sendFace(c *ui.Context, p Palette, sending bool, label string, width float32, radii ...float32) (ui.Element, bool) {
 	rest, hover, pressed := sendButtonColors(p)
 
-	e := ActionCursor(ui.Row(c).Height(SendButtonHeight).Width(SendButtonWidth).Radius(8).Center().Gap(5))
+	e := ActionCursor(ui.Row(c).Height(SendButtonHeight).Width(width).Radius(radii...).Center().Gap(5))
 
 	// A disabled control (itself or under a disabled ancestor) must never show
 	// a clickable state color or press feedback. Hovered/Pressed already report

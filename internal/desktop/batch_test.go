@@ -237,8 +237,19 @@ func TestBatchEntryPointsOpenPanel(t *testing.T) {
 	tt := ui.NewTester(a.View, 1200, 820)
 	tt.Frame()
 	bm := a.batchMsg()
+	if tt.HasText(bm.MenuItem) {
+		t.Fatal("batch entry should live in the Send menu, not as a separate button")
+	}
+	if err := tt.Click(bm.SendOptions); err != nil {
+		t.Fatalf("send menu chevron: %v", err)
+	}
+	tt.Frame()
+	// The menu is drawn in the window, so its item is clicked by its text.
+	if got := tt.Menu(); got != nil {
+		t.Fatalf("the system showed a native menu: %v", got)
+	}
 	if err := tt.Click(bm.MenuItem); err != nil {
-		t.Fatalf("batch button: %v", err)
+		t.Fatalf("choose batch send: %v; texts=%v", err, tt.Texts())
 	}
 	tt.Frame()
 	if a.batch == nil || !a.batch.open || !tt.HasText("batch-config") || !tt.HasText("batch-results") {
@@ -292,4 +303,11 @@ func TestSendButtonIsSmaller(t *testing.T) {
 	if r.H > 36.5 {
 		t.Fatalf("send text box height %v", r.H)
 	}
+	split, ok := tt.Find("send-split")
+	if !ok || split.H != 36 || split.W != 98 {
+		t.Fatalf("split button = %+v ok=%v, want 98x36", split, ok)
+	}
+	// The main part still sends.
+	tt.Click(a.msg().Send)
+	tt.Frame()
 }
