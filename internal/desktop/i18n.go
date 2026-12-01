@@ -196,10 +196,8 @@ type messages struct {
 	AuthTab        string
 	ScriptsTab     string
 	TestsTab       string
-	BuildSettings  string
 	NoScriptsHint  string
 	NoTestsHint    string
-	NoSettingsHint string
 	BodyType       string
 	TimeoutLabel   string
 	TokenHint      string
@@ -594,10 +592,8 @@ var messagesZh = messages{
 	AuthTab:        "鉴权",
 	ScriptsTab:     "脚本",
 	TestsTab:       "测试",
-	BuildSettings:  "设置",
 	NoScriptsHint:  "暂无脚本。",
 	NoTestsHint:    "暂无测试。",
-	NoSettingsHint: "当前没有可配置项。",
 	BodyType:       "正文类型",
 	TimeoutLabel:   "超时",
 	TokenHint:      "令牌（使用 {{secret.name}} 将值保留在文件之外）",
@@ -980,10 +976,8 @@ var messagesEn = messages{
 	AuthTab:        "Auth",
 	ScriptsTab:     "Scripts",
 	TestsTab:       "Tests",
-	BuildSettings:  "Settings",
 	NoScriptsHint:  "No scripts.",
 	NoTestsHint:    "No tests.",
-	NoSettingsHint: "Nothing to configure here.",
 	BodyType:       "Body type",
 	TimeoutLabel:   "Timeout",
 	TokenHint:      "Token (use {{secret.name}} to keep the value out of the file)",

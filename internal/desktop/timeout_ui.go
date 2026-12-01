@@ -11,13 +11,6 @@ import (
 	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
-// requestSettingsSection is the index of the "Settings" tab in the request
-// editor's underline tabs (Params/Auth/Headers/Body/Scripts/Tests/Settings;
-// see workspace.go). FIX08 keeps the quick-entry controller in its own file so
-// the shared shell only needs the one-line call site supplied in
-// docs/task-results/FIX08-integration.patch.
-const requestSettingsSection = 6
-
 // timeoutOrigin identifies which layer supplies the overall request deadline
 // at execution time. The order mirrors core.ExecuteWithOptions: a positive
 // device-local StageTimeouts.TotalTimeout wins, otherwise Plan.Timeout (built
@@ -138,8 +131,8 @@ func (st *projectNetworkState) applyNetworkDraftsFromUI(nm *networkMessages) err
 	return nil
 }
 
-// renderRequestTimeoutCard is the first card in the request editor's Settings
-// tab and in the Network & TLS modal. It answers "where do I set the request
+// renderRequestTimeoutCard is the first card in the Network & TLS modal, for
+// the active request. It answers "where do I set the request
 // timeout?" with a clearly named entry, its unit/examples, the effective value
 // with its source, and inline feedback for a bad value. It renders no network
 // request and writes nothing until the user saves the request.
@@ -218,38 +211,15 @@ func (a *App) renderStageTimeoutCard(c *ui.Context, t *ui.Theme, st *projectNetw
 	})
 }
 
-// renderTimeoutBadge is the compact timeout affordance in the URL row. It
-// shows the value that actually takes effect, resolved by the same
-// resolveRequestTimeout rules the plan builder mirrors, so the label is never
-// a hard-coded default. Clicking it opens the request editor's Settings tab,
-// where the effective value, its source and the edit field already live; the
-// badge itself stays a single line and does not add a settings surface.
-func (a *App) renderTimeoutBadge(c *ui.Context, t *ui.Theme, tab *Tab) {
-	if tab == nil || tab.Kind != "request" {
-		return
+// networkModalTab is the request whose overall timeout the Network & TLS
+// dialog edits: the active tab when it is a request, otherwise nil (the
+// dialog then explains where the per-request timeout is set).
+func (a *App) networkModalTab() *Tab {
+	if a == nil || a.ps == nil {
+		return nil
 	}
-	nm := a.networkMsg()
-	p := uikit.PaletteFor(t)
-
-	var devTotal time.Duration
-	if st := projectNetStateFor(tab.Owner, a); st != nil && st.netStore != nil {
-		devTotal = st.netStore.DeviceSettings().Timeouts.TotalTimeout
+	if tab := a.ps.activeTab(); tab != nil && tab.Kind == "request" {
+		return tab
 	}
-	res := resolveRequestTimeout(tab.Timeout, devTotal)
-
-	label := fmt.Sprintf(nm.TimeoutBadgeFmt, res.Effective.String())
-	color := p.Muted
-	if !res.Valid() {
-		label = nm.TimeoutBadgeInvalid
-		color = t.Danger
-	}
-	badge := uikit.ActionCursor(ui.Row(c).Height(24).Radius(6).Padding(0, 8).Gap(4).
-		AlignItems(ui.Center).BorderWidth(1).BorderColor(p.Hairline).Background(p.Hover))
-	badge.Children(func() {
-		ui.Text(c, label).FontSize(11).FontWeight(600).TextColor(color).SingleLine()
-	})
-	badge.Label(label).Tooltip(nm.TimeoutQuickEntryTip)
-	if badge.Clicked() {
-		tab.Section = requestSettingsSection
-	}
+	return nil
 }

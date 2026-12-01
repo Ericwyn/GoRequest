@@ -257,8 +257,6 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 				// request: show the events as they arrive instead of dimming a
 				// previous response under a progress bar.
 				a.responseBodyArea(c, t, tab, m, p)
-				a.cookieJarModal(c, t, tab)
-				a.networkSettingsModal(c, t, tab)
 				return
 			}
 			uikit.SendProgress(c, p)
@@ -271,15 +269,11 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 					uikit.SkeletonLines(c, p, 12)
 				})
 			}
-			a.cookieJarModal(c, t, tab)
-			a.networkSettingsModal(c, t, tab)
 			return
 		}
 
 		if tab.RespErr != "" {
 			a.responseError(c, t, tab, m, p)
-			a.cookieJarModal(c, t, tab)
-			a.networkSettingsModal(c, t, tab)
 			return
 		}
 		if tab.Resp == nil {
@@ -289,8 +283,6 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 				ui.Text(c, m.NoResponseHint).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted)
 				ui.Text(c, m.SendShortcutHint).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Faint)
 			})
-			a.cookieJarModal(c, t, tab)
-			a.networkSettingsModal(c, t, tab)
 			return
 		}
 		switch tab.RespSection {
@@ -305,8 +297,6 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 			a.responseStreamNotice(c, tab, p)
 			a.responseBodyArea(c, t, tab, m, p)
 		}
-		a.cookieJarModal(c, t, tab)
-		a.networkSettingsModal(c, t, tab)
 	})
 }
 

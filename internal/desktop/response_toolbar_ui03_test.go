@@ -249,8 +249,13 @@ func TestUI03ViewSwitchStaysAnchored(t *testing.T) {
 func TestUI03CookieAndNetworkEntriesLiveInViews(t *testing.T) {
 	_, a, tab := ui03Fixture(t)
 	// Wide enough for the 680-DIP Cookie Jar modal to keep its Close button
-	// inside the test window.
-	tt := ui.NewTester(func(c *ui.Context) { a.responseView(c, c.Theme(), tab) }, 900, 600)
+	// inside the test window. The dialogs are project-level and mounted by
+	// App.View, so mount them beside the response view here.
+	tt := ui.NewTester(func(c *ui.Context) {
+		a.responseView(c, c.Theme(), tab)
+		a.cookieJarModal(c, c.Theme(), tab)
+		a.networkSettingsModal(c, c.Theme(), tab)
+	}, 900, 600)
 	msg, nm := a.msg(), a.networkMsg()
 
 	if err := tt.Click(nm.CookiesSection); err != nil {

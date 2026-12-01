@@ -98,8 +98,6 @@ func (a *App) gqlTabView(c *ui.Context, t *ui.Theme, tab *Tab) {
 			ps.layoutPct = defaultBuildPct
 			a.mgr.cfg.setBuildPct(defaultBuildPct)
 		}
-		a.cookieJarModal(c, t, tab)
-		a.networkSettingsModal(c, t, tab)
 	})
 }
 
@@ -138,7 +136,6 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 					}, p.Muted, 12, ring)
 				}
 			})
-			a.renderTimeoutBadge(c, t, tab)
 			if gqlBusy(tab) {
 				if _, clicked := uikit.SendButton(c, p, true, a.msg().CancelRequest); clicked {
 					a.gqlCancel(tab)

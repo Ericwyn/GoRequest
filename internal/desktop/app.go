@@ -227,6 +227,11 @@ func (a *App) View(c *ui.Context) {
 	a.expireUndo()
 	a.envEditorModal(c, t)
 	a.settingsModal(c, t)
+	// The cookie jar and Network & TLS dialogs are project-level: they open
+	// from the project menu or the response Network view and must also show
+	// while a document (or no tab) is active.
+	a.cookieJarModal(c, t, a.networkModalTab())
+	a.networkSettingsModal(c, t, a.networkModalTab())
 	// The manager-level update dialog sits above the Settings sheet it can be
 	// opened from, but below the close/send guards so a critical confirmation
 	// is never hidden by an update prompt.

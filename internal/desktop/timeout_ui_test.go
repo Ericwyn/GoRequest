@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -124,9 +123,7 @@ func TestTimeoutMessagesCoverBothLanguages(t *testing.T) {
 	// FIX08 field must be a real, distinct translation in BOTH catalogs.
 	fields := []string{
 		"RequestTimeoutHeader", "RequestTimeoutScopeHint", "RequestTimeoutPlaceholder",
-		"RequestTimeoutUnitHint", "TimeoutEntryHint", "TimeoutQuickEntry",
-		"TimeoutQuickEntryTip", "TimeoutQuickEntryInvalid", "TimeoutBadgeFmt",
-		"TimeoutBadgeInvalid", "TimeoutEffectiveFmt",
+		"RequestTimeoutUnitHint", "TimeoutEntryHint", "TimeoutEffectiveFmt",
 		"TimeoutSourceRequest", "TimeoutSourceDefault", "TimeoutSourceDeviceTotal",
 		"TimeoutNoTabHint", "TimeoutInvalidFmt", "TimeoutNonPositiveFmt",
 		"StageTimeoutsNote", "NetworkDraftsInvalidFmt",
@@ -168,16 +165,6 @@ func timeoutMessageField(m *networkMessages, name string) (string, bool) {
 		return m.RequestTimeoutUnitHint, true
 	case "TimeoutEntryHint":
 		return m.TimeoutEntryHint, true
-	case "TimeoutQuickEntry":
-		return m.TimeoutQuickEntry, true
-	case "TimeoutQuickEntryTip":
-		return m.TimeoutQuickEntryTip, true
-	case "TimeoutQuickEntryInvalid":
-		return m.TimeoutQuickEntryInvalid, true
-	case "TimeoutBadgeFmt":
-		return m.TimeoutBadgeFmt, true
-	case "TimeoutBadgeInvalid":
-		return m.TimeoutBadgeInvalid, true
 	case "TimeoutEffectiveFmt":
 		return m.TimeoutEffectiveFmt, true
 	case "TimeoutSourceRequest":
@@ -454,44 +441,6 @@ func TestNetworkModalCancelPreservesDraftAndSettings(t *testing.T) {
 	a.openNetworkSettingsModal(ps)
 	if st.timeoutErr != "" {
 		t.Fatalf("valid preserved draft flagged as invalid on reopen: %q", st.timeoutErr)
-	}
-}
-
-// --- Inline badge: shows the effective value and switches to Settings ---
-
-func TestTimeoutBadgeNavigatesToSettingsTab(t *testing.T) {
-	a, ps := openTestProject(t, "TimeoutBadge")
-	tab := openRequestTabs(t, ps, "Req")[0]
-	tab.Section = 0
-	tab.Timeout = "2s"
-
-	tt := ui.NewTester(func(c *ui.Context) {
-		a.renderTimeoutBadge(c, c.Theme(), tab)
-	}, 1000, 700)
-	tt.Frame()
-	want := fmt.Sprintf(networkMessagesEn.TimeoutBadgeFmt, "2s")
-	if !tt.HasText(want) {
-		t.Fatalf("timeout badge missing its effective value; texts=%v", tt.Texts())
-	}
-	if err := tt.Click(want); err != nil {
-		t.Fatalf("click timeout badge: %v; texts=%v", err, tt.Texts())
-	}
-	if tab.Section != requestSettingsSection {
-		t.Fatalf("timeout badge navigated to section %d, want %d", tab.Section, requestSettingsSection)
-	}
-}
-
-func TestTimeoutBadgeInvalidFlag(t *testing.T) {
-	a, ps := openTestProject(t, "TimeoutBadgeBad")
-	tab := openRequestTabs(t, ps, "Req")[0]
-	tab.Timeout = "nope"
-
-	tt := ui.NewTester(func(c *ui.Context) {
-		a.renderTimeoutBadge(c, c.Theme(), tab)
-	}, 1000, 700)
-	tt.Frame()
-	if !tt.HasText(networkMessagesEn.TimeoutBadgeInvalid) {
-		t.Errorf("invalid timeout badge flag missing; texts=%v", tt.Texts())
 	}
 }
 

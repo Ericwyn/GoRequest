@@ -83,6 +83,11 @@ func (a *App) buildProjectMenu(c *ui.Context, mm *ui.Menu, ps *projectState) {
 	if mm.Item(m.MoveEllipsis).Disabled(!canMove).Chosen() {
 		a.openMove(tab)
 	}
+	// Project-wide transport settings: timeouts, redirects, proxy, TLS/mTLS
+	// and target policy. They apply to every request in this project.
+	if mm.Item(a.networkMsg().NetworkBtn).Chosen() {
+		a.openNetworkSettingsModal(ps)
+	}
 	a.BuildInteropProjectMenuItems(c, mm)
 	a.BuildSnippetProjectMenuItems(mm)
 	a.BuildSDKProjectMenuItems(mm)
@@ -247,8 +252,9 @@ func (a *App) requestView(c *ui.Context, t *ui.Theme, tab *Tab) {
 		a.urlGroup(c, t, tab)
 
 		// Build underline tabs (§3): Params / Auth / Headers / Body / Scripts /
-		// Tests / Settings, with counts on Params and Headers.
-		labels := []string{m.ParamsTab, m.AuthTab, m.HeadersTab, m.BodyTab, m.ScriptsTab, m.TestsTab, m.BuildSettings}
+		// Tests, with counts on Params and Headers. Timeout and network options
+		// live in the project menu's Network & TLS dialog, not in a tab here.
+		labels := []string{m.ParamsTab, m.AuthTab, m.HeadersTab, m.BodyTab, m.ScriptsTab, m.TestsTab}
 		badges := make([]string, len(labels))
 		if n := kvCount(tab.QueryRows); n > 0 {
 			badges[0] = badgeCount(n)
@@ -281,8 +287,6 @@ func (a *App) requestView(c *ui.Context, t *ui.Theme, tab *Tab) {
 						a.emptyTabHint(c, p, m.NoScriptsHint)
 					case 5:
 						a.emptyTabHint(c, p, m.NoTestsHint)
-					case 6:
-						a.buildSettings(c, t, tab, m)
 					}
 				})
 			}).Grow(1)
@@ -363,10 +367,6 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 					}, p.Muted, 12, ring)
 				}
 			})
-			// R2: the timeout entry is a compact badge in the URL row; the old
-			// standalone row is gone, so at most the variable chips and the
-			// resolved preview sit between the URL and the section tabs.
-			a.renderTimeoutBadge(c, t, tab)
 			if n := len(a.undefinedFor(tab)); n > 0 && !tab.Sending {
 				ui.Text(c, translate(m.UndefinedVars, n)).FontSize(uikit.UIFontSize(c, 12)).
 					TextColor(uikit.MethodColor("DELETE", p)).SingleLine()
@@ -417,13 +417,6 @@ func (a *App) saveControl(c *ui.Context, p uikit.Palette, tab *Tab) {
 func (a *App) emptyTabHint(c *ui.Context, p uikit.Palette, msg string) {
 	ui.Column(c).Grow(1).FillWidth().Center().Children(func() {
 		ui.Text(c, msg).FontSize(uikit.UIFontSize(c, 13)).TextColor(p.Muted)
-	})
-}
-
-// buildSettings holds per-request build options and B04 network/transport settings.
-func (a *App) buildSettings(c *ui.Context, t *ui.Theme, tab *Tab, m *messages) {
-	ui.Scroll(c).Grow(1).FillWidth().Children(func() {
-		a.renderRequestNetworkSettings(c, t, tab)
 	})
 }
 

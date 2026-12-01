@@ -79,11 +79,6 @@ type networkMessages struct {
 	RequestTimeoutPlaceholder string
 	RequestTimeoutUnitHint    string
 	TimeoutEntryHint          string
-	TimeoutQuickEntry         string
-	TimeoutQuickEntryTip      string
-	TimeoutQuickEntryInvalid  string
-	TimeoutBadgeFmt           string // %s (effective duration)
-	TimeoutBadgeInvalid       string
 	TimeoutEffectiveFmt       string // %s (effective duration), %s (source)
 	TimeoutSourceRequest      string
 	TimeoutSourceDefault      string
@@ -199,16 +194,11 @@ var networkMessagesZh = networkMessages{
 	RequestTimeoutPlaceholder: "例如 10s、2.5s、500ms、1m30s",
 	RequestTimeoutUnitHint:    "单位用 Go 时长写法：ns、us（µs）、ms、s、m、h，可组合，例如 1m30s；不能用纯数字或 10 秒。留空 = 继承默认 10s。",
 	TimeoutEntryHint:          "保存请求后此项写入项目里的该请求文件；下方“阶段超时”只保存在本机设备，不随项目共享。",
-	TimeoutQuickEntry:         "请求超时…",
-	TimeoutQuickEntryTip:      "跳到请求编辑区的「设置」标签页修改请求总超时（⌘S 保存）",
-	TimeoutQuickEntryInvalid:  "请求超时值无效，点此修正",
-	TimeoutBadgeFmt:           "超时 %s",
-	TimeoutBadgeInvalid:       "超时值无效",
 	TimeoutEffectiveFmt:       "当前生效：%s（来源：%s）",
 	TimeoutSourceRequest:      "本请求设置",
 	TimeoutSourceDefault:      "内置默认（请求未设置）",
 	TimeoutSourceDeviceTotal:  "本机网络设置的总超时（优先于请求设置）",
-	TimeoutNoTabHint:          "从请求编辑区打开此面板即可设置该请求的总超时。",
+	TimeoutNoTabHint:          "先打开一个请求标签页，再从项目菜单打开此面板，即可设置该请求的总超时。",
 	TimeoutInvalidFmt:         "输入无效：%s；请改成如 10s、500ms。修正并保存前不会按新值发送。",
 	TimeoutNonPositiveFmt:     "超时必须为正数；0 或负数会被忽略并回退到内置默认 10s。",
 	StageTimeoutsNote:         "以下拨号 / TLS / 首字节阶段时限只保存在本机设备配置（network.json），作用于这台机器上的全部请求，不写入项目请求文件；与上方的“请求总超时”互不相同。",
@@ -318,16 +308,11 @@ var networkMessagesEn = networkMessages{
 	RequestTimeoutPlaceholder: "e.g. 10s, 2.5s, 500ms, 1m30s",
 	RequestTimeoutUnitHint:    "Use Go duration units: ns, us, ms, s, m, h; combine them, e.g. 1m30s. Bare numbers or '10 seconds' are not valid. Blank = inherit the 10s default.",
 	TimeoutEntryHint:          "Saving the request writes this value to that request's project file; the Stage Timeouts below stay machine-local and are never shared in the project.",
-	TimeoutQuickEntry:         "Request Timeout…",
-	TimeoutQuickEntryTip:      "Open the request editor's Settings tab to edit the overall timeout (save with Cmd+S)",
-	TimeoutQuickEntryInvalid:  "Request timeout value is invalid — click to fix",
-	TimeoutBadgeFmt:           "Timeout %s",
-	TimeoutBadgeInvalid:       "Invalid timeout",
 	TimeoutEffectiveFmt:       "In effect now: %s (source: %s)",
 	TimeoutSourceRequest:      "this request",
 	TimeoutSourceDefault:      "built-in default (request has none)",
 	TimeoutSourceDeviceTotal:  "device network overall timeout (overrides the request)",
-	TimeoutNoTabHint:          "Open this panel from a request editor to set that request's overall timeout.",
+	TimeoutNoTabHint:          "Open a request tab, then this dialog from the project menu, to set that request's overall timeout.",
 	TimeoutInvalidFmt:         "Invalid value: %s; use e.g. 10s or 500ms. The new value is not used until you fix and save it.",
 	TimeoutNonPositiveFmt:     "Timeout must be positive; 0 or a negative value is ignored and falls back to the 10s default.",
 	StageTimeoutsNote:         "These Dial / TLS / first-byte phase limits are stored only in this machine's device config (network.json). They apply to every request on this device and are never written into project request files; they are separate from the Request Timeout above.",
@@ -924,8 +909,7 @@ func (a *App) networkSettingsModal(c *ui.Context, t *ui.Theme, tab *Tab) {
 
 // renderRequestNetworkSettings renders the stage timeouts, redirect policy,
 // HTTP/SOCKS5 proxy, custom CA / mTLS slot bindings, and target policy controls.
-// It can be embedded in the request Settings tab (buildSettings) as well as the
-// Network Settings modal.
+// It is the body of the project-level Network & TLS dialog.
 func (a *App) renderRequestNetworkSettings(c *ui.Context, t *ui.Theme, tab *Tab) {
 	ps := a.ps
 	if tab != nil && tab.Owner != nil {
