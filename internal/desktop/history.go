@@ -154,6 +154,12 @@ func (a *App) historyLimits() localstate.Limits {
 		if a.mgr.cfg.historyFullCapture() {
 			l = localstate.FullLimits()
 		}
+		l.MaxRecords = a.mgr.cfg.historyMaxRecords()
+		// Grow the byte budget with a larger count so 1000 redacted records
+		// are not cut short by the 500-record default's 2 MiB file cap.
+		if !a.mgr.cfg.historyFullCapture() && l.MaxRecords > localstate.DefaultMaxRecords {
+			l.MaxBytes = localstate.DefaultMaxBytes * int64(l.MaxRecords) / localstate.DefaultMaxRecords
+		}
 		days := a.mgr.cfg.historyRetentionDays()
 		if days < 0 {
 			l.Retention = -1 // keep until the record/byte cap removes it

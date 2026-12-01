@@ -471,6 +471,13 @@ type messages struct {
 	HistoryRetention365     string
 	HistoryRetentionForever string
 	HistorySettingsNote     string
+	HistoryMaxRecordsLabel  string
+	HistoryMaxRecordsFmt    string // %d
+	RestoreTabs             string
+	RestoreTabsNote         string
+	SessionRestored         string // %d tabs, %d drafts
+	SessionMissing          string // %d
+	SessionSaveFailed       string // %s
 
 	// Native dialog titles/messages.
 	OpenDialogTitle   string
@@ -860,6 +867,13 @@ var messagesZh = messages{
 	HistoryRetention365:     "365 天",
 	HistoryRetentionForever: "不按期限删除",
 	HistorySettingsNote:     "历史保存在本机配置目录，不进入项目或 Git；数量与总字节上限始终生效。",
+	HistoryMaxRecordsLabel:  "每个项目最多保存",
+	HistoryMaxRecordsFmt:    "%d 条",
+	RestoreTabs:             "重新打开项目时恢复标签页和未保存的修改",
+	RestoreTabsNote:         "开启后，关闭窗口或退出时不再询问保存：未保存的请求和文档会保存在本机，下次打开项目时原样恢复，可以继续修改或保存。手动关闭单个标签时仍会询问。",
+	SessionRestored:         "已恢复 %d 个标签（%d 个有未保存修改）",
+	SessionMissing:          "，%d 个已不存在",
+	SessionSaveFailed:       "保存标签会话失败：%s",
 
 	OpenDialogTitle:   "打开 GoTo 项目",
 	OpenDialogMessage: "选择包含 .goto/ 目录的文件夹。",
@@ -1248,6 +1262,13 @@ var messagesEn = messages{
 	HistoryRetention365:     "365 days",
 	HistoryRetentionForever: "Until the record/byte limit removes it",
 	HistorySettingsNote:     "History is stored in the local config directory, never in the project or Git. Record and byte caps always apply.",
+	HistoryMaxRecordsLabel:  "Keep per project",
+	HistoryMaxRecordsFmt:    "%d requests",
+	RestoreTabs:             "Restore tabs and unsaved edits when a project reopens",
+	RestoreTabsNote:         "When on, closing the window or quitting no longer asks to save: unsaved requests and documents are kept on this machine and come back as they were the next time the project opens, ready to edit or save. Closing a single tab still asks.",
+	SessionRestored:         "restored %d tabs (%d with unsaved edits)",
+	SessionMissing:          ", %d no longer exist",
+	SessionSaveFailed:       "could not save the tab session: %s",
 
 	OpenDialogTitle:   "Open GoTo Project",
 	OpenDialogMessage: "Choose a folder that contains a .goto/ directory.",

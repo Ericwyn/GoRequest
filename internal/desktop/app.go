@@ -133,6 +133,12 @@ type App struct {
 	// inView suppresses redundant win.Update wakeups while View is running.
 	feedbackPending *feedbackToast
 	inView          bool
+
+	// sessionLast is the session file content last written or read, so an
+	// unchanged session is not rewritten; sessionLastAt throttles the
+	// background write (session.go).
+	sessionLast   []byte
+	sessionLastAt time.Time
 }
 
 // wire connects the project window's lifecycle to the manager and the close
@@ -144,13 +150,16 @@ func (a *App) wire() {
 			return
 		}
 		flushAppDocEdits(a)
-		if a.ps.hasDirty() {
+		// Drafts the session keeps do not need a decision; anything else
+		// unsaved still asks to save, discard or cancel.
+		if a.needsCloseGuard() {
 			e.PreventDefault()
 			a.openCloseGuard(false)
 		}
 	})
 	a.win.OnClosed(func() {
 		a.stopAutoSaveTicker()
+		a.saveSession()
 		a.mgr.onWorkspaceClosed(a)
 	})
 	// Only a real native window owns a UI queue that can drive the timer; the
@@ -562,7 +571,7 @@ func (a *App) resolveCloseGuard(discard bool) {
 		return
 	}
 	if discard {
-		a.clearDirty()
+		a.discardForClose()
 	} else if err := a.saveAllDirty(); err != nil {
 		a.closeGuard.errMsg = err.Error()
 		return
@@ -608,8 +617,11 @@ func (a *App) closeGuardModal(c *ui.Context, t *ui.Theme) {
 					if e := a.ps.envUI; e != nil && e.open && e.dirty() {
 						ui.Text(c, translate(m.GuardEnvironment, e.idText)).FontSize(12).SingleLine()
 					}
+					// An update install lists every unsaved tab; a normal close or
+					// quit lists only what the session will not keep.
+					strict := a.closeGuard.quit && a.mgr != nil && a.mgr.handoff != nil
 					for _, tab := range a.ps.tabs {
-						if tab.Dirty {
+						if (strict && tab.Dirty) || (!strict && a.tabNeedsCloseGuard(tab)) {
 							ui.Text(c, "• "+tab.Title).FontSize(12).SingleLine()
 						}
 					}

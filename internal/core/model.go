@@ -250,6 +250,16 @@ type Collection struct {
 	Auth          *AuthRef          `yaml:"auth,omitempty"`
 }
 
+// DecodeRequestYAML decodes one request document with the same strict rules
+// the project loader applies to *.request.yaml files.
+func DecodeRequestYAML(data []byte) (*Request, error) {
+	var r Request
+	if err := decodeStrict(data, &r); err != nil {
+		return nil, err
+	}
+	return &r, nil
+}
+
 // decodeStrict decodes exactly one YAML document into out with unknown-field
 // rejection and duplicate-key rejection (provided by yaml.v3). A second
 // document is an error.

@@ -529,6 +529,7 @@ func (m *Manager) finishHandoff() {
 		}
 	}
 	h.launched()
+	m.saveAllSessions()
 	m.quitting = true
 	m.quit()
 }

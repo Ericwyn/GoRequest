@@ -356,6 +356,11 @@ func settingsCategoryContentWithExtras(c *ui.Context, p uikit.Palette, m *messag
 					}
 				}
 			}
+			tabs := cfg.restoreTabsEnabled()
+			if uikit.ActionCursor(ui.Checkbox(c, &tabs, m.RestoreTabs)).Changed() {
+				cfg.setRestoreTabs(tabs)
+			}
+			ui.Text(c, m.RestoreTabsNote).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted)
 			quit := cfg.quitOnProjectCloseEnabled()
 			if uikit.ActionCursor(ui.Checkbox(c, &quit, m.QuitOnProjectClose)).Changed() {
 				cfg.setQuitOnProjectClose(quit)
@@ -416,6 +421,25 @@ func settingsCategoryContentWithExtras(c *ui.Context, p uikit.Palette, m *messag
 						}
 					}
 				}
+				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+					ui.Text(c, m.HistoryMaxRecordsLabel).Grow(1).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
+					counts := historyMaxRecordChoices()
+					labels := make([]string, len(counts))
+					choice := ""
+					for i, n := range counts {
+						labels[i] = translate(m.HistoryMaxRecordsFmt, n)
+						if n == cfg.historyMaxRecords() {
+							choice = labels[i]
+						}
+					}
+					if uikit.ActionCursor(uikit.Select(c, &choice, labels, uikit.SameIcon(uikit.IconClock))).Width(150).Label("history-max-records").Changed() {
+						for i, l := range labels {
+							if l == choice {
+								cfg.setHistoryMaxRecords(counts[i])
+							}
+						}
+					}
+				})
 				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, m.HistoryRetentionLabel).Grow(1).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine()
 					choices := historyRetentionChoices(m)
@@ -541,6 +565,9 @@ func configLocation(m *messages, cfg *configStore) string {
 func historyRetentionChoices(m *messages) []string {
 	return []string{m.HistoryRetention30, m.HistoryRetention90, m.HistoryRetention365, m.HistoryRetentionForever}
 }
+
+// historyMaxRecordChoices are the per-project history caps, in display order.
+func historyMaxRecordChoices() []int { return []int{100, 500, 1000} }
 
 func historyRetentionValues() []int { return []int{30, 90, 365, -1} }
 

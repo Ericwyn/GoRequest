@@ -59,8 +59,11 @@ type appConfig struct {
 	RestoreLast *bool `json:"restoreLastProject,omitempty"`
 	// QuitOnProjectClose quits the app when the last project window closes
 	// instead of showing the project chooser. Off by default.
-	QuitOnProjectClose bool            `json:"quitOnProjectClose,omitempty"`
-	RecentProjects     []recentProject `json:"recentProjects,omitempty"`
+	QuitOnProjectClose bool `json:"quitOnProjectClose,omitempty"`
+	// RestoreTabs reopens a project's tabs, including unsaved request and
+	// document edits, the next time it opens. Nil (unset) means on.
+	RestoreTabs    *bool           `json:"restoreTabs,omitempty"`
+	RecentProjects []recentProject `json:"recentProjects,omitempty"`
 
 	// Window geometry and the sidebar width last used, restored per launch so the
 	// workbench reopens where the user left it. Zero means "use the default".
@@ -89,6 +92,9 @@ type historyPrefs struct {
 	// RetentionDays is 30, 90 or 365, or -1 for "keep until the record/byte
 	// cap removes it". An absent or invalid value means 90 days.
 	RetentionDays int `json:"retentionDays,omitempty"`
+	// MaxRecords caps one project's history file: 100, 500 or 1000. An
+	// absent or invalid value means 500.
+	MaxRecords int `json:"maxRecords,omitempty"`
 }
 
 // configStore reads and writes appConfig atomically. A store with an empty path
@@ -340,6 +346,41 @@ func (s *configStore) restoreLastEnabled() bool {
 func (s *configStore) setRestoreLast(v bool) {
 	b := v
 	s.cfg.RestoreLast = &b
+	_ = s.save()
+}
+
+// restoreTabsEnabled reports whether project tabs and their unsaved edits
+// are kept on close and restored on the next open. Unset means on.
+func (s *configStore) restoreTabsEnabled() bool {
+	return s == nil || s.cfg.RestoreTabs == nil || *s.cfg.RestoreTabs
+}
+
+func (s *configStore) setRestoreTabs(v bool) {
+	b := v
+	s.cfg.RestoreTabs = &b
+	_ = s.save()
+}
+
+// historyMaxRecords returns the per-project history cap (100, 500 or 1000).
+func (s *configStore) historyMaxRecords() int {
+	switch s.cfg.History.MaxRecords {
+	case 100, 500, 1000:
+		return s.cfg.History.MaxRecords
+	default:
+		return 500
+	}
+}
+
+func (s *configStore) setHistoryMaxRecords(n int) {
+	switch n {
+	case 100, 500, 1000:
+	default:
+		n = 500
+	}
+	if s.cfg.History.MaxRecords == n {
+		return
+	}
+	s.cfg.History.MaxRecords = n
 	_ = s.save()
 }
 

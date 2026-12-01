@@ -438,7 +438,9 @@ func (a *App) startAutoSaveTicker() {
 					if a.closed {
 						return
 					}
-					a.autoSaveStep(time.Now())
+					now := time.Now()
+					a.autoSaveStep(now)
+					a.sessionTick(now)
 				})
 			}
 		}

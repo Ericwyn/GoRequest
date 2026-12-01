@@ -162,7 +162,8 @@ func (m *Manager) WireApp() {
 		// A user quit during an update handoff is an ordinary quit: it keeps
 		// its own guard and the installer is never opened behind it.
 		m.abandonHandoff()
-		if !m.anyDirty() {
+		if !m.anyNeedsCloseGuard() {
+			m.saveAllSessions()
 			m.quitting = true
 			return
 		}
@@ -247,6 +248,7 @@ func (m *Manager) openProject(path string) error {
 		View:             app.View,
 	})
 	app.wire()
+	restored, drafts, missing := app.restoreSession()
 	var syncErr error
 	if m.watchFiles {
 		syncErr = app.StartFileSync()
@@ -270,6 +272,12 @@ func (m *Manager) openProject(path string) error {
 		app.status = translate(m.msg().OpenedWithErrors, ps.name(), n)
 	} else {
 		app.status = translate(m.msg().OpenedRequests, ps.name(), len(p.Requests))
+	}
+	if restored > 0 || missing > 0 {
+		app.status += " · " + translate(m.msg().SessionRestored, restored, drafts)
+		if missing > 0 {
+			app.status += translate(m.msg().SessionMissing, missing)
+		}
 	}
 	if syncErr != nil {
 		app.status += " · " + syncErr.Error()
@@ -474,6 +482,18 @@ func (m *Manager) onWorkspaceClosed(app *App) {
 	}
 }
 
+// anyNeedsCloseGuard reports whether quitting must ask about any project:
+// it has unsaved edits that its session will not keep.
+func (m *Manager) anyNeedsCloseGuard() bool {
+	m.flushAllDocEdits()
+	for _, app := range m.workspaces {
+		if !app.closed && app.needsCloseGuard() {
+			return true
+		}
+	}
+	return false
+}
+
 // anyDirty reports whether any open project has unsaved edits.
 func (m *Manager) anyDirty() bool {
 	m.flushAllDocEdits()
@@ -497,7 +517,13 @@ func (m *Manager) promptQuitGuard() {
 		m.abandonHandoff()
 	}
 	for _, app := range m.workspaces {
-		if app.closed || !app.ps.hasDirty() {
+		// An update install needs every edit saved or discarded; a quit only
+		// needs a decision for what the session will not keep.
+		needs := app.needsCloseGuard()
+		if m.handoff != nil {
+			needs = app.ps.hasDirty()
+		}
+		if app.closed || !needs {
 			if m.handoff != nil {
 				delete(m.handoff.approved, app)
 			}
@@ -518,6 +544,7 @@ func (m *Manager) promptQuitGuard() {
 		m.finishHandoff()
 		return
 	}
+	m.saveAllSessions()
 	m.quitting = true
 	m.pendingQuit = false
 	m.quit()

@@ -105,6 +105,11 @@ func newTestManagerAt(t *testing.T, cfgPath string) (*Manager, *fakeFactory) {
 	// real product default is Simplified Chinese (see i18n tests); tests opt into
 	// English in memory so they keep testing behaviour, not translation strings.
 	m.cfg.cfg.Language = string(langEnglish)
+	// The product restores tabs and keeps unsaved drafts across a window close
+	// (session.go); older tests cover the close guard, so they opt out here in
+	// memory. Session tests turn it back on explicitly.
+	off := false
+	m.cfg.cfg.RestoreTabs = &off
 	return m, ff
 }
 
