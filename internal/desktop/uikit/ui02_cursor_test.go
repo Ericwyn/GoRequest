@@ -46,7 +46,7 @@ func TestUI02SendCursorAndHitTarget(t *testing.T) {
 				})
 			}, 180, 100)
 			r := ui02Rect(t, tt, "send-target")
-			if r.W != 104 || r.H != 40 {
+			if r.W != SendButtonWidth || r.H != SendButtonHeight {
 				t.Fatalf("send geometry changed: %+v", r)
 			}
 			// Grid crosses both icon layers, text, and padding within the radius.

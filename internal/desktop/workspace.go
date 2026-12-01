@@ -366,6 +366,12 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 				ui.Text(c, translate(m.UndefinedVars, n)).FontSize(uikit.UIFontSize(c, 12)).
 					TextColor(uikit.MethodColor("DELETE", p)).SingleLine()
 			}
+			// Batch send sits next to Send: it repeats the request or runs it
+			// once per row of a temporary variable table.
+			bm := a.batchMsg()
+			if uikit.IconButton(c, p, uikit.IconLayers, bm.EntryTip).Label(bm.MenuItem).Shrink(0).Clicked() {
+				a.openBatch(tab)
+			}
 			if tab.Sending {
 				if _, clicked := uikit.SendButton(c, p, true, m.CancelRequest); clicked {
 					if tab.cancel != nil {

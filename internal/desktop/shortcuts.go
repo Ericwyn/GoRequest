@@ -29,6 +29,8 @@ func (a *App) registerShortcuts(c *ui.Context) {
 			c.OnShortcut(ui.Cmd, k, func() { a.selectTabIndex(n) })
 		}
 	}
+	// ⌘⇧↩ opens batch send for the active request, wherever focus is.
+	c.OnShortcut(ui.Cmd|ui.Shift, ui.KeyEnter, func() { a.openBatchForActive() })
 	// Focus the URL input and select it.
 	if on(shortcutFocusURL) {
 		c.OnShortcut(ui.Cmd, ui.KeyL, func() { a.focusActiveURL() })

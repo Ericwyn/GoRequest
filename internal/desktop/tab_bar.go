@@ -103,6 +103,12 @@ func (a *App) tabContextMenu(m *ui.Menu, ps *projectState, tab *Tab) {
 	ps.activateTab(tab)
 	msgs := a.msg()
 	i := ps.indexOfTab(tab)
+	if tab.Kind == "request" && !isWebSocketTab(tab) {
+		if m.Item(a.batchMsg().MenuItem).Chosen() {
+			a.openBatch(tab)
+		}
+		m.Separator()
+	}
 	if m.Item(msgs.CloseTabMenu).Chosen() {
 		a.startClose(ps, []*Tab{tab})
 	}

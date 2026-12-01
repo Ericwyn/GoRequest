@@ -220,6 +220,18 @@ func (a *App) buildTabPlan(ctx context.Context, tab *Tab) (*core.Request, *core.
 }
 
 func (a *App) buildTrackedTabPlan(ctx context.Context, tab *Tab) (*core.Request, *core.Plan, *core.Redactor, error) {
+	req, plan, red, err := a.buildTabPlanWith(ctx, tab, nil)
+	if err == nil && tab != nil {
+		// Keep the newest plan's redactor for result-side masking (GraphQL
+		// errors/extensions); it does not alter the raw response body.
+		tab.respRedactor = red
+	}
+	return req, plan, red, err
+}
+
+// buildTabPlanWith builds the tab's plan with extra variable layers, such as
+// a batch run's per-row overrides (batch.go). It leaves the tab untouched.
+func (a *App) buildTabPlanWith(ctx context.Context, tab *Tab, opts *core.ResolveOptions) (*core.Request, *core.Plan, *core.Redactor, error) {
 	ps := a.ps
 	if tab != nil && tab.Owner != nil {
 		ps = tab.Owner
@@ -248,7 +260,7 @@ func (a *App) buildTrackedTabPlan(ctx context.Context, tab *Tab) (*core.Request,
 		}
 		projectRoot = ps.project.Dir
 	}
-	plan, red, err := core.BuildTrackedPlanWithOptions(ctx, req, vars, a.mgrSecrets(), auth, nil, core.PlanOptions{
+	plan, red, err := core.BuildTrackedPlanWithOptions(ctx, req, vars, a.mgrSecrets(), auth, opts, core.PlanOptions{
 		ProjectRoot:    projectRoot,
 		LocalFiles:     a.localFilesFor(ps),
 		MaxUploadBytes: core.DefaultMaxUploadBytes,
@@ -256,11 +268,6 @@ func (a *App) buildTrackedTabPlan(ctx context.Context, tab *Tab) (*core.Request,
 	})
 	if err != nil {
 		return req, nil, red, err
-	}
-	if tab != nil {
-		// Keep the newest plan's redactor for result-side masking (GraphQL
-		// errors/extensions); it does not alter the raw response body.
-		tab.respRedactor = red
 	}
 	if auth != nil {
 		if t := strings.ToLower(strings.TrimSpace(auth.Type)); t == "oauth2" || t == "oidc" {

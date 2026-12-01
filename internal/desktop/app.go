@@ -139,6 +139,9 @@ type App struct {
 	// background write (session.go).
 	sessionLast   []byte
 	sessionLastAt time.Time
+
+	// batch is the batch send panel (batch_ui.go); nil until first opened.
+	batch *batchState
 }
 
 // wire connects the project window's lifecycle to the manager and the close
@@ -258,6 +261,7 @@ func (a *App) View(c *ui.Context) {
 	a.RunnerModals(c, t)
 	a.MockModals(c, t)
 	a.PerformanceModals(c, t)
+	a.batchModal(c, t)
 	a.IdentityManagementModals(c, t)
 	if a.git != nil {
 		a.git.modals(c, t)
@@ -530,6 +534,7 @@ func (a *App) cancelAllRequests() {
 	if a == nil || a.ps == nil {
 		return
 	}
+	a.closeBatch()
 	for _, tab := range a.ps.tabs {
 		if tab.cancel != nil {
 			tab.cancel()

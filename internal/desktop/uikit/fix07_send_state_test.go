@@ -208,7 +208,7 @@ func TestFIX07PointerStates(t *testing.T) {
 				}
 
 				// Geometry, cursor and action semantics are unchanged.
-				if r.W != 104 || r.H != 40 {
+				if r.W != SendButtonWidth || r.H != SendButtonHeight {
 					t.Fatalf("geometry changed: %+v", r)
 				}
 				if got := s.rect(t); got != r {

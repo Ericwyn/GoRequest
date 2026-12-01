@@ -58,6 +58,13 @@ func SkeletonLines(c *ui.Context, p Palette, n int) {
 // both themes: light 12%/25% toward black, dark 15%/32% (dark starts lighter,
 // so it needs a slightly deeper mix for the same perceived step). Rest is the
 // unmodified p.Accent token.
+// SendButtonWidth and SendButtonHeight size the Send control; the URL group
+// beside it stays 40 high and the row centers both.
+const (
+	SendButtonWidth  = 84
+	SendButtonHeight = 36
+)
+
 func sendButtonColors(p Palette) (rest, hover, pressed ui.Color) {
 	black := ui.RGB(0, 0, 0)
 	if p.Dark {
@@ -66,7 +73,7 @@ func sendButtonColors(p Palette) (rest, hover, pressed ui.Color) {
 	return p.Accent, p.Accent.Mix(black, 0.12), p.Accent.Mix(black, 0.25)
 }
 
-// SendButton is the Send control (§3, morphing per §6.2): a 40×104 accent pill
+// SendButton is the Send control (§3, morphing per §6.2): a 36×84 accent pill
 // whose icon morphs between a paper plane (Send) and an × (Cancel) with the
 // 340ms/0.30 icon spring — the two icons cross-scale and cross-fade rather than
 // hard-cutting — with the label switching between send and cancel.
@@ -83,7 +90,7 @@ func sendButtonColors(p Palette) (rest, hover, pressed ui.Color) {
 func SendButton(c *ui.Context, p Palette, sending bool, label string) (ui.Element, bool) {
 	rest, hover, pressed := sendButtonColors(p)
 
-	e := ActionCursor(ui.Row(c).Height(40).Width(104).Radius(10).Center())
+	e := ActionCursor(ui.Row(c).Height(SendButtonHeight).Width(SendButtonWidth).Radius(8).Center().Gap(5))
 
 	// A disabled control (itself or under a disabled ancestor) must never show
 	// a clickable state color or press feedback. Hovered/Pressed already report
@@ -111,18 +118,18 @@ func SendButton(c *ui.Context, p Palette, sending bool, label string) (ui.Elemen
 
 	var clicked bool
 	e.Children(func() {
-		icon := ui.Box(c).Size(16, 16)
+		icon := ui.Box(c).Size(14, 14)
 		icon.Children(func() {
 			so := icon.AnimateTo("send-op", boolF(!sending), SpringIconMorph)
 			co := icon.AnimateTo("cancel-op", boolF(sending), SpringIconMorph)
 			ss := icon.AnimateTo("send-sc", tern(sending, 0.4, 1), SpringIconMorph)
 			cs := icon.AnimateTo("cancel-sc", tern(sending, 1, 0.4), SpringIconMorph)
-			ui.Icon(c, IconSend).FontSize(14).TextColor(p.OnAccent).
+			ui.Icon(c, IconSend).FontSize(13).TextColor(p.OnAccent).
 				Opacity(so).AnimatePose(ui.Pose{Scale: ss}, SpringIconMorph)
-			ui.Icon(c, IconClose).FontSize(14).TextColor(p.OnAccent).Absolute().
+			ui.Icon(c, IconClose).FontSize(13).TextColor(p.OnAccent).Absolute().
 				Opacity(co).AnimatePose(ui.Pose{Scale: cs}, SpringIconMorph)
 		})
-		ui.Text(c, label).FontSize(14).FontWeight(600).TextColor(p.OnAccent).SingleLine()
+		ui.Text(c, label).FontSize(13).FontWeight(600).TextColor(p.OnAccent).SingleLine()
 	})
 	if e.Clicked() {
 		clicked = true
