@@ -784,14 +784,10 @@ func TestExecuteTransferSizeVsDecompressedBodyAndDownloadCap(t *testing.T) {
 		}
 	}
 
-	// 3. Corrupt gzip returns a RunError.
-	_, err = ExecuteWithOptions(context.Background(), &Plan{
-		Method:  http.MethodGet,
-		URL:     srv.URL + "/corrupt-gzip",
-		Timeout: 5 * time.Second,
-	}, ExecuteOptions{})
-	if err == nil || !IsRun(err) || !strings.Contains(err.Error(), "decompressing") {
-		t.Fatalf("expected decompression error on corrupt gzip, got: %v", err)
+	// 3. Corrupt gzip remains downloadable with an explicit decode warning.
+	corrupt, err := ExecuteWithOptions(context.Background(), &Plan{Method: http.MethodGet, URL: srv.URL + "/corrupt-gzip"}, ExecuteOptions{})
+	if err != nil || corrupt == nil || corrupt.DecodeError == "" || !corrupt.IsBinary || string(corrupt.OriginalBody) != "not-a-valid-gzip-stream" {
+		t.Fatalf("corrupt gzip fallback: %+v %v", corrupt, err)
 	}
 
 	// 4. MaxResponseBytes caps decompressed output and sets Truncated=true.

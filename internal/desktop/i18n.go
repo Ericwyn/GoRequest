@@ -245,28 +245,32 @@ type messages struct {
 	SaveDoc     string
 
 	// Response panel.
-	SendingLabel      string
-	CanceledLabel     string
-	ErrorLabel        string
-	NoResponseYet     string
-	NoResponseHint    string
-	SendShortcutHint  string
-	CopyResponse      string
-	SaveResponse      string
-	FindPlaceholder   string
-	FindCount         string // %d, %d
-	FindNone          string
-	SavedResponse     string // %s
-	BodySection       string
-	HeadersSection    string
-	Pretty            string
-	Raw               string
-	BodyEmpty         string
-	NoResponseHeaders string
-	TruncatedNotice   string
-	Retry             string
-	LargeResponseNote string
-	Copied            string
+	SendingLabel            string
+	CanceledLabel           string
+	ErrorLabel              string
+	NoResponseYet           string
+	NoResponseHint          string
+	SendShortcutHint        string
+	CopyResponse            string
+	SaveResponse            string
+	SaveOriginalResponse    string
+	SaveDecodedResponse     string
+	ResponseDecodeFailed    string
+	ResponseOriginalPartial string
+	FindPlaceholder         string
+	FindCount               string // %d, %d
+	FindNone                string
+	SavedResponse           string // %s
+	BodySection             string
+	HeadersSection          string
+	Pretty                  string
+	Raw                     string
+	BodyEmpty               string
+	NoResponseHeaders       string
+	TruncatedNotice         string
+	Retry                   string
+	LargeResponseNote       string
+	Copied                  string
 
 	// Environment editor.
 	NewEnvTitle           string
@@ -652,28 +656,32 @@ var messagesZh = messages{
 	PreviewView: "预览",
 	SaveDoc:     "保存文档",
 
-	SendingLabel:      "发送中…",
-	CanceledLabel:     "已取消",
-	ErrorLabel:        "错误",
-	NoResponseYet:     "尚无响应",
-	NoResponseHint:    "发送请求以在此查看响应。",
-	SendShortcutHint:  "⌘↩ 发送 · ⌘L 聚焦地址栏",
-	CopyResponse:      "复制响应",
-	SaveResponse:      "保存响应到文件",
-	FindPlaceholder:   "查找响应…",
-	FindCount:         "%d / %d",
-	FindNone:          "无匹配",
-	SavedResponse:     "已保存响应：%s",
-	BodySection:       "正文",
-	HeadersSection:    "头部",
-	Pretty:            "美化",
-	Raw:               "原始",
-	BodyEmpty:         "响应正文为空。",
-	NoResponseHeaders: "无响应头。",
-	TruncatedNotice:   "[已在 32 MB 处截断]",
-	Retry:             "重试",
-	LargeResponseNote: "响应较大，已降级为纯文本显示。",
-	Copied:            "已复制",
+	SendingLabel:            "发送中…",
+	CanceledLabel:           "已取消",
+	ErrorLabel:              "错误",
+	NoResponseYet:           "尚无响应",
+	NoResponseHint:          "发送请求以在此查看响应。",
+	SendShortcutHint:        "⌘↩ 发送 · ⌘L 聚焦地址栏",
+	CopyResponse:            "复制响应",
+	SaveResponse:            "保存响应到文件",
+	SaveOriginalResponse:    "保存原始压缩文件…",
+	SaveDecodedResponse:     "保存解压后内容…",
+	ResponseDecodeFailed:    "响应无法解压，已保留原始数据",
+	ResponseOriginalPartial: "原始数据已截断，只能保存已接收部分",
+	FindPlaceholder:         "查找响应…",
+	FindCount:               "%d / %d",
+	FindNone:                "无匹配",
+	SavedResponse:           "已保存响应：%s",
+	BodySection:             "正文",
+	HeadersSection:          "头部",
+	Pretty:                  "美化",
+	Raw:                     "原始",
+	BodyEmpty:               "响应正文为空。",
+	NoResponseHeaders:       "无响应头。",
+	TruncatedNotice:         "[已在 32 MB 处截断]",
+	Retry:                   "重试",
+	LargeResponseNote:       "响应较大，已降级为纯文本显示。",
+	Copied:                  "已复制",
 
 	NewEnvTitle:           "新建环境",
 	EditEnvTitle:          "编辑环境：%s",
@@ -1049,28 +1057,32 @@ var messagesEn = messages{
 	PreviewView: "Preview",
 	SaveDoc:     "Save Doc",
 
-	SendingLabel:      "Sending…",
-	CanceledLabel:     "Canceled",
-	ErrorLabel:        "Error",
-	NoResponseYet:     "No response yet",
-	NoResponseHint:    "Send a request to see its response here.",
-	SendShortcutHint:  "⌘↩ send · ⌘L focus address",
-	CopyResponse:      "Copy response",
-	SaveResponse:      "Save Response to File",
-	FindPlaceholder:   "Find in response…",
-	FindCount:         "%d / %d",
-	FindNone:          "No matches",
-	SavedResponse:     "Saved response: %s",
-	BodySection:       "Body",
-	HeadersSection:    "Headers",
-	Pretty:            "Pretty",
-	Raw:               "Raw",
-	BodyEmpty:         "Response body is empty.",
-	NoResponseHeaders: "No response headers.",
-	TruncatedNotice:   "[truncated at 32 MB]",
-	Retry:             "Retry",
-	LargeResponseNote: "Large response shown as plain text.",
-	Copied:            "Copied",
+	SendingLabel:            "Sending…",
+	CanceledLabel:           "Canceled",
+	ErrorLabel:              "Error",
+	NoResponseYet:           "No response yet",
+	NoResponseHint:          "Send a request to see its response here.",
+	SendShortcutHint:        "⌘↩ send · ⌘L focus address",
+	CopyResponse:            "Copy response",
+	SaveResponse:            "Save Response to File",
+	SaveOriginalResponse:    "Save Original Compressed File…",
+	SaveDecodedResponse:     "Save Decoded Content…",
+	ResponseDecodeFailed:    "Could not decode response; original data retained",
+	ResponseOriginalPartial: "Original data truncated; only captured bytes can be saved",
+	FindPlaceholder:         "Find in response…",
+	FindCount:               "%d / %d",
+	FindNone:                "No matches",
+	SavedResponse:           "Saved response: %s",
+	BodySection:             "Body",
+	HeadersSection:          "Headers",
+	Pretty:                  "Pretty",
+	Raw:                     "Raw",
+	BodyEmpty:               "Response body is empty.",
+	NoResponseHeaders:       "No response headers.",
+	TruncatedNotice:         "[truncated at 32 MB]",
+	Retry:                   "Retry",
+	LargeResponseNote:       "Large response shown as plain text.",
+	Copied:                  "Copied",
 
 	NewEnvTitle:           "New Environment",
 	EditEnvTitle:          "Edit Environment: %s",

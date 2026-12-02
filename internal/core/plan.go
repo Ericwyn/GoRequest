@@ -112,6 +112,12 @@ func ensureContentType(headers [][2]string, ct string) [][2]string {
 // ExecResult is the outcome of one request: transport facts, not a pass/fail
 // judgement (that belongs to assertions in later phases).
 type ExecResult struct {
+	// OriginalBody is local response data, never serialized into reports/history.
+	OriginalBody      []byte `json:"-" yaml:"-"`
+	OriginalTruncated bool   `json:"-" yaml:"-"`
+	OriginalFilename  string `json:"-" yaml:"-"`
+	DecodeError       string
+
 	Status            int
 	Proto             string
 	Duration          time.Duration
@@ -283,6 +289,9 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 
 	if opts.Client != nil {
 		execClient = *opts.Client
+		// Explicit automatic encoding already prevents net/http from decoding.
+		// Clone only for suppressed encoding; cloning every request destroys
+		// the caller's shared connection pool.
 		if AutoHeaderDisabled(plan.DisabledAutoHeaders, "Accept-Encoding") {
 			transport := execClient.Transport
 			if transport == nil {
@@ -574,8 +583,29 @@ func ExecuteWithOptions(ctx context.Context, plan *Plan, opts ExecuteOptions) (*
 	}
 
 	contentType, isBinary, suggestedName := InspectPayload(finalURL, flatHeaders, payload.body)
+	_, _, originalName := InspectPayload(finalURL, flatHeaders, payload.rawBody)
+	if payload.decompressed && (payload.decodedFile || contentType == "application/gzip" || contentType == "application/x-gzip") {
+		decodedHeaders := make([][2]string, 0, len(flatHeaders))
+		for _, h := range flatHeaders {
+			if !strings.EqualFold(h[0], "Content-Type") && !strings.EqualFold(h[0], "Content-Disposition") {
+				decodedHeaders = append(decodedHeaders, h)
+			}
+		}
+		decodedHeaders = append(decodedHeaders, [2]string{"Content-Type", http.DetectContentType(payload.body)})
+		contentType, isBinary, suggestedName = InspectPayload(strings.TrimSuffix(finalURL, ".gz"), decodedHeaders, payload.body)
+	}
+	if payload.decodeError != "" {
+		isBinary = true
+	}
+	if len(payload.rawBody) > 0 && !strings.HasSuffix(strings.ToLower(originalName), ".gz") && (payload.contentEncoding == "gzip" || payload.contentEncoding == "x-gzip") {
+		originalName += ".gz"
+	}
 
 	res := &ExecResult{
+		OriginalBody:      payload.rawBody,
+		OriginalTruncated: payload.rawTruncated,
+		OriginalFilename:  originalName,
+		DecodeError:       payload.decodeError,
 		Status:            resp.StatusCode,
 		Proto:             resp.Proto,
 		Duration:          time.Since(start),

@@ -1,7 +1,6 @@
 package core
 
 import (
-	"bufio"
 	"bytes"
 	"compress/flate"
 	"compress/gzip"
@@ -690,6 +689,10 @@ type responseBodyPayload struct {
 	truncated       bool
 	contentEncoding string
 	decompressed    bool
+	rawBody         []byte
+	rawTruncated    bool
+	decodeError     string
+	decodedFile     bool
 }
 
 func readAndDecodeResponseBody(
@@ -702,104 +705,103 @@ func readAndDecodeResponseBody(
 	if maxBody <= 0 {
 		maxBody = DefaultMaxBody
 	}
-	// Allow wire stream up to maxBody*2 + 64 KiB so poorly compressible streams
-	// can still fill maxBody while preventing unbounded zip-bomb wire reads.
+	// Bound both wire capture and every decoded layer. Keep the compressed
+	// bytes independently; decoding errors must not discard a downloadable body.
 	wireLimit := maxBody*2 + (64 << 10)
 	if wireLimit < maxBody {
 		wireLimit = maxBody
 	}
-
-	wire := &wireCountingReader{
-		ctx:       ctx,
-		r:         resp.Body,
-		wireLimit: wireLimit,
-	}
-
-	rawCE := strings.ToLower(strings.TrimSpace(resp.Header.Get("Content-Encoding")))
-	if strings.Contains(rawCE, ",") {
-		// Take outer/primary encoding token.
-		rawCE = strings.TrimSpace(strings.Split(rawCE, ",")[0])
-	}
-
-	shouldDecompress := !disableAutoDecompress &&
-		!resp.Uncompressed &&
-		!strings.EqualFold(reqMethod, http.MethodHead) &&
-		resp.StatusCode != http.StatusNoContent &&
-		resp.StatusCode != http.StatusNotModified &&
-		(rawCE == "gzip" || rawCE == "x-gzip" || rawCE == "deflate")
-
-	if !shouldDecompress {
-		data, truncated, err := readBoundedChunks(ctx, wire, maxBody)
-		if err != nil {
-			return nil, err
-		}
-		transferSize := wire.Total()
-		if resp.Uncompressed && resp.ContentLength > 0 {
-			transferSize = resp.ContentLength
-		}
-		return &responseBodyPayload{
-			body:            data,
-			transferSize:    transferSize,
-			bodySize:        int64(len(data)),
-			truncated:       truncated,
-			contentEncoding: rawCE,
-			decompressed:    resp.Uncompressed,
-		}, nil
-	}
-
-	br := bufio.NewReaderSize(wire, 32<<10)
-	if _, err := br.Peek(1); err != nil {
-		if err == io.EOF {
-			return &responseBodyPayload{
-				body:            nil,
-				transferSize:    wire.Total(),
-				bodySize:        0,
-				contentEncoding: rawCE,
-			}, nil
-		}
+	wire, wireTruncated, err := readBoundedChunks(ctx, resp.Body, wireLimit)
+	if err != nil {
 		return nil, err
 	}
-
-	var decomp io.ReadCloser
-	switch rawCE {
-	case "gzip", "x-gzip":
-		gr, err := gzip.NewReader(br)
-		if err != nil {
-			return nil, fmt.Errorf("decompressing gzip response body: %w", err)
+	rawCE := strings.ToLower(strings.TrimSpace(strings.Join(resp.Header.Values("Content-Encoding"), ",")))
+	payload := &responseBodyPayload{body: wire, bodySize: int64(len(wire)), transferSize: int64(len(wire)), contentEncoding: rawCE, decompressed: resp.Uncompressed}
+	noBody := len(wire) == 0 || strings.EqualFold(reqMethod, http.MethodHead) || resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusNotModified
+	if disableAutoDecompress || resp.Uncompressed || noBody {
+		if int64(len(wire)) > maxBody {
+			payload.body = wire[:maxBody]
+			payload.bodySize = maxBody
+			payload.truncated = true
 		}
-		decomp = gr
-	case "deflate":
-		hdr, _ := br.Peek(2)
-		if isValidZlibHeader(hdr) {
-			zr, err := zlib.NewReader(br)
-			if err != nil {
-				return nil, fmt.Errorf("decompressing deflate (zlib) response body: %w", err)
+		payload.truncated = payload.truncated || wireTruncated
+		return payload, nil
+	}
+	encodings := []string{}
+	for _, token := range strings.Split(rawCE, ",") {
+		if token = strings.TrimSpace(token); token != "" && token != "identity" {
+			encodings = append(encodings, token)
+		}
+	}
+	mediaType, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+	fileGzip := len(encodings) == 0 && ((len(wire) >= 2 && wire[0] == 0x1f && wire[1] == 0x8b) || strings.EqualFold(mediaType, "application/gzip") || strings.EqualFold(mediaType, "application/x-gzip"))
+	if fileGzip {
+		encodings = []string{"gzip"}
+		payload.contentEncoding = "gzip"
+		payload.decodedFile = true
+	}
+	if len(encodings) == 0 {
+		if int64(len(wire)) > maxBody {
+			payload.body = wire[:maxBody]
+			payload.bodySize = maxBody
+			payload.truncated = true
+		}
+		payload.truncated = payload.truncated || wireTruncated
+		return payload, nil
+	}
+	payload.rawBody, payload.rawTruncated = wire, wireTruncated
+	fail := func(err error) (*responseBodyPayload, error) {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		payload.body = wire
+		if int64(len(wire)) > maxBody {
+			payload.body = wire[:maxBody]
+		}
+		payload.bodySize = int64(len(payload.body))
+		payload.truncated = wireTruncated || int64(len(wire)) > maxBody
+		payload.decompressed = false
+		payload.decodeError = err.Error()
+		return payload, nil
+	}
+	if wireTruncated {
+		return fail(fmt.Errorf("compressed response exceeds wire capture limit"))
+	}
+	if len(encodings) > 4 {
+		return fail(fmt.Errorf("too many content-encoding layers"))
+	}
+	data := wire
+	for i := len(encodings) - 1; i >= 0; i-- {
+		var decoder io.ReadCloser
+		var err error
+		switch encodings[i] {
+		case "gzip", "x-gzip":
+			decoder, err = gzip.NewReader(bytes.NewReader(data))
+		case "deflate":
+			if isValidZlibHeader(data) {
+				decoder, err = zlib.NewReader(bytes.NewReader(data))
+			} else {
+				decoder = flate.NewReader(bytes.NewReader(data))
 			}
-			decomp = zr
-		} else {
-			decomp = flate.NewReader(br)
+		default:
+			return fail(fmt.Errorf("unsupported content encoding: %s", encodings[i]))
 		}
+		if err != nil {
+			return fail(fmt.Errorf("decompressing %s response body: %w", encodings[i], err))
+		}
+		decoded, truncated, err := readBoundedChunks(ctx, decoder, maxBody)
+		decoder.Close()
+		if err != nil {
+			return fail(fmt.Errorf("decompressing %s response body: %w", encodings[i], err))
+		}
+		if truncated && i > 0 {
+			return fail(fmt.Errorf("intermediate decompression exceeds size limit"))
+		}
+		data = decoded
+		payload.truncated = truncated
 	}
-	defer decomp.Close()
-
-	data, truncated, err := readBoundedChunks(ctx, decomp, maxBody)
-	if err != nil {
-		return nil, fmt.Errorf("decompressing %s response body: %w", rawCE, err)
-	}
-	if !truncated {
-		// Drain any remaining framing trailer bytes (e.g. gzip 8-byte trailer)
-		// from br so wire.Total() reflects the complete compressed transfer size.
-		_, _ = io.CopyN(io.Discard, br, 64)
-	}
-
-	return &responseBodyPayload{
-		body:            data,
-		transferSize:    wire.Total(),
-		bodySize:        int64(len(data)),
-		truncated:       truncated,
-		contentEncoding: rawCE,
-		decompressed:    true,
-	}, nil
+	payload.body, payload.bodySize, payload.decompressed = data, int64(len(data)), true
+	return payload, nil
 }
 
 func isValidZlibHeader(hdr []byte) bool {

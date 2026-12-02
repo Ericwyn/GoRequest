@@ -230,7 +230,16 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 					if b := uikit.IconButton(c, p, uikit.IconCopy, m.CopyResponse).Label(m.CopyResponse).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
 						a.copyToClipboard(c, responseBodyText(tab.Resp, tab.RespRawIdx == 1))
 					}
-					if b := uikit.IconButton(c, p, uikit.IconFile, m.SaveResponse).Label(m.SaveResponse).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
+					if len(tab.Resp.OriginalBody) > 0 {
+						uikit.MenuButton(c, m.SaveResponse, func(mm *ui.Menu) {
+							if mm.Item(m.SaveDecodedResponse).Disabled(!tab.Resp.Decompressed).Chosen() {
+								a.saveResponseData(tab.Resp, true)
+							}
+							if mm.Item(m.SaveOriginalResponse).Chosen() {
+								a.saveOriginalResponse(tab)
+							}
+						})
+					} else if b := uikit.IconButton(c, p, uikit.IconFile, m.SaveResponse).Label(m.SaveResponse).Size(28, 28).Cursor(ui.CursorPointer); b.Clicked() {
 						a.saveResponse(tab)
 					}
 				})
@@ -248,6 +257,15 @@ func (a *App) responseView(c *ui.Context, t *ui.Theme, tab *Tab) {
 				}
 			}
 		})
+
+		if tab.Resp != nil && !tab.Sending {
+			if tab.Resp.DecodeError != "" {
+				ui.Text(c, m.ResponseDecodeFailed).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Danger).Tooltip(tab.Resp.DecodeError).Padding(4, 12)
+			}
+			if tab.Resp.OriginalTruncated {
+				ui.Text(c, m.ResponseOriginalPartial).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).Padding(4, 12)
+			}
+		}
 
 		// In flight: progress line over the previous response at 40%, or a
 		// skeleton when there is nothing yet.
@@ -439,12 +457,44 @@ func (a *App) responseFindBar(c *ui.Context, t *ui.Theme, tab *Tab) {
 // save dialog runs off the UI thread; the result is posted back through the
 // owning window's Update, so no UI state is touched from a goroutine.
 // Binary responses and Raw mode always write exact raw bytes without corruption.
+// originalResponseForSave creates a view over exact captured bytes, never a
+// recompressed copy of the decoded/pretty representation.
+func originalResponseForSave(res *core.ExecResult) *core.ExecResult {
+	if res == nil || len(res.OriginalBody) == 0 {
+		return nil
+	}
+	copy := *res
+	copy.Body = res.OriginalBody
+	copy.BodySize = int64(len(copy.Body))
+	copy.ContentType = "application/octet-stream"
+	copy.Decompressed = false
+	copy.Pretty = ""
+	copy.IsBinary = true
+	copy.SuggestedFilename = res.OriginalFilename
+	copy.OriginalBody = nil
+	return &copy
+}
+
+func (a *App) saveOriginalResponse(tab *Tab) {
+	if tab == nil {
+		return
+	}
+	a.saveResponseData(originalResponseForSave(tab.Resp), true)
+}
+
 func (a *App) saveResponse(tab *Tab) {
 	if tab == nil || tab.Resp == nil {
 		return
 	}
 	res := tab.Resp
 	raw := tab.RespRawIdx == 1 || res.IsBinary
+	a.saveResponseData(res, raw)
+}
+
+func (a *App) saveResponseData(res *core.ExecResult, raw bool) {
+	if res == nil {
+		return
+	}
 	defaultFile := defaultSaveFilename(res)
 	m := a.msg()
 	win := a.win

@@ -196,6 +196,11 @@ func (a *App) recordHistory(tab *Tab, plan *core.Plan, red *core.Redactor, res *
 	in.SizeBytes = res.BodySize
 	in.ResponseHeaders = res.Headers
 	in.ResponseBody = res.Body
+	if len(res.OriginalBody) > 0 && !res.Decompressed && !a.historyPolicyForPlan(plan).Unredacted {
+		// Compressed bytes cannot be safely string-redacted. Default history must
+		// omit failed/unsupported compressed payloads rather than leak encoded secrets.
+		in.ResponseBody = nil
+	}
 	in.ResponseTruncated = res.Truncated
 	rec := localstate.BuildRecord(in, a.historyPolicyForPlan(plan))
 	ares, err := s.appendRecord(historyKey(a.ps), rec)

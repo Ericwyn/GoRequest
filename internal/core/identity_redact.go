@@ -261,6 +261,13 @@ func (r *Redactor) SanitizeExecResult(res *ExecResult) *ExecResult {
 		red = NewRedactor()
 	}
 	cp := *res
+	// Compressed bytes cannot be safely string-redacted. Never leak them into
+	// sanitized copies, diagnostics or shared reports.
+	cp.OriginalBody = nil
+	cp.OriginalFilename = ""
+	cp.OriginalTruncated = false
+	cp.DecodeError = red.RedactString(res.DecodeError)
+
 	cp.FinalURL = red.sanitizeURL(res.FinalURL)
 	cp.SuggestedFilename = red.RedactString(res.SuggestedFilename)
 	cp.Redirects = append([]RedirectHop(nil), res.Redirects...)
@@ -283,7 +290,11 @@ func (r *Redactor) SanitizeExecResult(res *ExecResult) *ExecResult {
 			cp.Headers[i] = [2]string{red.RedactString(kv[0]), red.sanitizeHeaderValue(kv[0], kv[1])}
 		}
 	}
-	if len(res.Body) > 0 {
+	if len(res.OriginalBody) > 0 && !res.Decompressed {
+		// Failed/unsupported compressed bodies cannot be safely redacted either.
+		cp.Body = nil
+		cp.BodySize = 0
+	} else if len(res.Body) > 0 {
 		redBody := red.RedactString(string(res.Body))
 		cp.Body = []byte(redBody)
 		cp.BodySize = int64(len(cp.Body))
