@@ -3,6 +3,7 @@ package desktop
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -247,6 +248,13 @@ func (a *App) requestView(c *ui.Context, t *ui.Theme, tab *Tab) {
 	})
 	c.OnShortcut(ui.Cmd, ui.KeyS, func() { a.saveActiveWithFeedback() })
 	ui.Column(c).Grow(1).FillHeight().Padding(12, 16).Gap(10).Children(func() {
+		if len(tab.ImportNotes) > 0 {
+			notes := make([]string, 0, len(tab.ImportNotes))
+			for _, note := range tab.ImportNotes {
+				notes = append(notes, a.displayLossLine(note))
+			}
+			ui.Text(c, a.interopMsg().CURLDraftNotes).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Muted).SingleLine().Tooltip(strings.Join(notes, "\n"))
+		}
 		a.urlGroup(c, t, tab)
 
 		// Build underline tabs (§3): Params / Auth / Headers / Body / Scripts /

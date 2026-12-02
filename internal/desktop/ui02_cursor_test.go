@@ -58,7 +58,7 @@ func TestUI02WorkspaceCursorTargetsAndRename(t *testing.T) {
 
 func TestUI02ImportDisabledActionCursor(t *testing.T) {
 	a, _ := openTestProject(t, "Cursor import")
-	a.OpenImportCURLModal()
+	a.OpenImportModal(ImportSourcePostman)
 	tt := ui.NewTester(a.View, 1100, 820)
 	ui02DesktopHover(t, tt, a.interopMsg().PreviewButton, ui.CursorPointer)
 	ui02DesktopHover(t, tt, a.interopMsg().ConfirmApplyButton, ui.CursorDefault)

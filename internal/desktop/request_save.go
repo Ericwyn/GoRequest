@@ -49,8 +49,14 @@ func (a *App) openRequestSaveAs(tab *Tab) {
 	if tab == nil || tab.Kind != "request" || tab.Entry == nil || a.ps == nil {
 		return
 	}
+	name := tab.Entry.Request.Name + " copy"
+	folder := collectionRelOf(filepath.ToSlash(filepath.Dir(tab.Entry.RelPath)))
+	if tab.Unsaved {
+		name = tab.Title
+		folder = tab.DraftFolder
+	}
 	a.saveAs = &requestSaveAs{project: a.ps, tab: tab, open: true,
-		name: tab.Entry.Request.Name + " copy", folder: collectionRelOf(filepath.ToSlash(filepath.Dir(tab.Entry.RelPath)))}
+		name: name, folder: folder}
 }
 
 func (a *App) submitRequestSaveAs() {
@@ -60,6 +66,17 @@ func (a *App) submitRequestSaveAs() {
 	}
 	if strings.TrimSpace(st.name) == "" {
 		st.err = a.msg().ErrEnterRequestName
+		return
+	}
+	if st.tab.Unsaved {
+		if err := st.project.persistDraft(st.tab, st.folder, st.name); err != nil {
+			st.err = err.Error()
+			return
+		}
+		st.open = false
+		a.status = translate(a.msg().Saved, st.tab.Entry.RelPath)
+		a.notifySuccess(a.feedbackMsg().SaveSuccess)
+		a.requestTreeRepaint()
 		return
 	}
 	request, err := requestFromTab(st.tab)
@@ -74,6 +91,7 @@ func (a *App) submitRequestSaveAs() {
 	}
 	st.project.expandChain(filepath.ToSlash(filepath.Dir(entry.RelPath)))
 	st.project.openRequest(entry)
+	st.project.activeTab().ImportedSecrets = st.tab.ImportedSecrets
 	st.project.sel = "req:" + entry.Request.ID
 	st.open = false
 	a.status = translate(a.msg().Created, entry.RelPath)

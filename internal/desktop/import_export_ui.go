@@ -77,6 +77,10 @@ func (a *App) InteropView(c *ui.Context) {
 }
 
 func (a *App) importModal(c *ui.Context, t *ui.Theme, st *InteropState) {
+	if st.ImportSourceKind == ImportSourceCURL {
+		a.curlDraftImportModal(c, t, st)
+		return
+	}
 	im := a.interopMsg()
 	p := uikit.PaletteFor(t)
 

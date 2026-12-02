@@ -310,7 +310,7 @@ func (c *fileSyncController) pruneClosedTabs() {
 }
 
 func (c *fileSyncController) openBufferForTab(tab *Tab) (core.OpenBuffer, bool) {
-	if c == nil || c.ps == nil || tab == nil {
+	if c == nil || c.ps == nil || tab == nil || tab.Unsaved {
 		return core.OpenBuffer{}, false
 	}
 	bufID := c.bufferIDForTab(tab)
@@ -656,6 +656,9 @@ func (a *App) saveTabSynced(tab *Tab) error {
 	if a == nil || a.ps == nil || tab == nil {
 		return fmt.Errorf("no tab to save")
 	}
+	if tab.Unsaved {
+		return a.ps.persistDraft(tab, tab.DraftFolder, tab.Title)
+	}
 	if tab.flushDocEdit != nil {
 		tab.flushDocEdit()
 	}
@@ -773,7 +776,7 @@ func (a *App) AutoSaveTick() (saved int, skipped int) {
 		return 0, 0
 	}
 	for _, tab := range a.ps.tabs {
-		if tab == nil || !tab.Dirty {
+		if tab == nil || !tab.Dirty || tab.Unsaved {
 			continue
 		}
 		bufID := ctrl.bufferIDForTab(tab)

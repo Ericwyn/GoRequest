@@ -371,6 +371,9 @@ func (ps *projectState) newDoc() (*core.DocEntry, error) {
 // saveTab writes the tab back to disk with conflict checking, clearing its
 // dirty flag on success.
 func (ps *projectState) saveTab(tab *Tab) error {
+	if tab.Unsaved {
+		return ps.persistDraft(tab, tab.DraftFolder, tab.Title)
+	}
 	if tab.Kind == "request" {
 		req, err := requestFromTab(tab)
 		if err != nil {

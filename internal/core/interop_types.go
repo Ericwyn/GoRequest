@@ -169,6 +169,9 @@ type ImportOptions struct {
 	// and scrubs their values through Redactor. Defaults to true when ScrubSecretsSet is false.
 	ScrubSecretsToRefs bool
 	ScrubSecretsSet    bool
+	// CaptureSecret optionally keeps scrubbed credentials in a caller-owned local
+	// store. It must never write them into shared request/environment files.
+	CaptureSecret func(name, value string)
 	// ArchiveLimits overrides default zip safety thresholds when importing bundles.
 	ArchiveLimits ArchiveLimits
 	// Redactor is an optional pre-configured Redactor; if nil, a fresh Redactor is created.

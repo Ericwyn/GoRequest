@@ -260,7 +260,7 @@ func (a *App) buildTabPlanWith(ctx context.Context, tab *Tab, opts *core.Resolve
 		}
 		projectRoot = ps.project.Dir
 	}
-	plan, red, err := core.BuildTrackedPlanWithOptions(ctx, req, vars, a.mgrSecrets(), auth, opts, core.PlanOptions{
+	plan, red, err := core.BuildTrackedPlanWithOptions(ctx, req, vars, a.secretsForTab(tab), auth, opts, core.PlanOptions{
 		ProjectRoot:    projectRoot,
 		LocalFiles:     a.localFilesFor(ps),
 		MaxUploadBytes: core.DefaultMaxUploadBytes,

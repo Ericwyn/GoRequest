@@ -9,63 +9,27 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func TestDesktopImportModalCURLPreviewApplyAndUndo(t *testing.T) {
-	a, ps := openTestProject(t, "Desktop Interop CURL")
-	_ = a.InitFileSync()
-
+func TestDesktopImportModalCURLOpensUnsavedTab(t *testing.T) {
+	a, ps := openTestProject(t, "Desktop cURL draft")
 	a.OpenImportCURLModal()
-	st := a.Interop()
-	st.ImportTargetFolder = "payments"
-	st.CURLInput = `curl -X POST https://api.example.com/v1/charges -H "Authorization: Bearer super_secret_ui_tok_123" -d '{"amount":99}' -k`
-
-	tt := ui.NewTester(a.InteropView, 1280, 860)
+	a.Interop().CURLInput = `curl -X POST https://api.example.com/v1/charges -H "Authorization: Bearer draft-token" -d '{"amount":99}' -k`
+	tt := ui.NewTester(a.View, 1280, 860)
 	tt.Frame()
-
-	if !tt.HasText("Import & Interoperability Preview") {
-		t.Fatalf("import modal title not rendered; texts=%v", tt.Texts())
-	}
-
-	if err := tt.Click("Generate Preview"); err != nil {
-		t.Fatalf("click Generate Preview: %v", err)
+	if err := tt.Click(a.interopMsg().CURLDraftOpen); err != nil {
+		t.Fatal(err)
 	}
 	tt.Frame()
-
-	if !tt.HasText("[READY TO APPLY]") {
-		t.Fatalf("expected [READY TO APPLY] badge; texts=%v", tt.Texts())
+	tab := ps.activeTab()
+	if tab == nil || !tab.Unsaved || !tab.Dirty || tab.Method != "POST" || tab.URL != "https://api.example.com/v1/charges" {
+		t.Fatalf("missing draft: %+v", tab)
 	}
-	// Ensure raw secret never appears anywhere in rendered UI texts
-	for _, txt := range tt.Texts() {
-		if strings.Contains(txt, "super_secret_ui_tok_123") {
-			t.Fatalf("raw secret leaked in UI text: %q", txt)
+	if len(ps.project.Requests) != 0 || a.Interop().LastReceipt != nil || a.Interop().ImportOpen {
+		t.Fatal("opening a debug tab must not apply a file import")
+	}
+	for _, text := range tt.Texts() {
+		if strings.Contains(text, "draft-token") {
+			t.Fatal("credential leaked outside source input")
 		}
-	}
-
-	// Apply the import
-	if err := tt.Click("Confirm & Apply Import"); err != nil {
-		t.Fatalf("click Confirm & Apply Import: %v", err)
-	}
-	tt.Frame()
-
-	reqEntry := ps.project.Requests["req-post-v1-charges"]
-	if reqEntry == nil {
-		t.Fatalf("expected req-post-v1-charges in project after Apply, got %v", ps.project.Order)
-	}
-	active := ps.activeTab()
-	if active == nil || active.Kind != "request" || active.Entry == nil || active.Entry.Request.ID != "req-post-v1-charges" {
-		t.Fatalf("expected imported request opened as active tab, got %+v", active)
-	}
-
-	// Undo last import via button in modal
-	if err := tt.Click("Undo Last Import"); err != nil {
-		t.Fatalf("click Undo Last Import: %v", err)
-	}
-	tt.Frame()
-
-	if _, exists := ps.project.Requests["req-post-v1-charges"]; exists {
-		t.Fatalf("expected req-post-v1-charges removed after Undo Last Import")
-	}
-	if ps.project.Store.Exists("collections/payments/req-post-v1-charges.request.yaml") {
-		t.Fatalf("expected request file removed from disk after Undo Last Import")
 	}
 }
 

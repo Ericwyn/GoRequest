@@ -60,43 +60,24 @@ func TestInteropMessagesCoverEveryField(t *testing.T) {
 	}
 }
 
-// TestInteropChineseCURLPreviewFromRealParse drives a real cURL parse through
-// the rendered import modal and checks the summary, changes, variables and loss
-// diagnostics are Chinese while technical codes/paths remain verbatim.
-func TestInteropChineseCURLPreviewFromRealParse(t *testing.T) {
-	a, _ := openTestProject(t, "Interop ZH cURL")
+func TestInteropChineseCURLDraftFromRealParse(t *testing.T) {
+	a, ps := openTestProject(t, "Interop ZH cURL")
 	setInteropTestLanguage(t, a, langSimplifiedChinese)
-	_ = a.InitFileSync()
-
 	a.OpenImportCURLModal()
-	a.Interop().CURLInput = `curl -X POST https://api.example.com/v1/charges -H "Authorization: Bearer super_secret_zh_tok_123" -H "Cookie: sid=abc" -d '{"amount":99}' -k`
-
-	tt := ui.NewTester(a.InteropView, 1280, 860)
+	a.Interop().CURLInput = `curl https://api.example.com/v1/charges -H "Cookie: sid=abc" -k`
+	tt := ui.NewTester(a.View, 1280, 860)
 	tt.Frame()
-	assertHasText(t, tt, "导入与变更预览")
-
-	if err := tt.Click(a.interopMsg().PreviewButton); err != nil {
-		t.Fatalf("click preview: %v", err)
+	assertHasText(t, tt, "打开调试标签")
+	assertNoText(t, tt, "确认并应用导入")
+	if err := tt.Click("打开调试标签"); err != nil {
+		t.Fatal(err)
 	}
 	tt.Frame()
-
-	assertHasText(t, tt, "可应用")
-	assertHasText(t, tt, "cURL 导入：POST https://api.example.com/v1/charges")
-	assertHasText(t, tt, "待写入文件变更")
-	assertHasText(t, tt, "[新建]")
-	assertHasText(t, tt, "转换损失")
-	assertHasText(t, tt, "不支持")                   // severity label
-	assertHasText(t, tt, "curl-flag-unsupported") // stable machine code
-	assertHasText(t, tt, "curl 选项 -k 未导入")
-	assertHasText(t, tt, "安全脱敏")
-	assertHasText(t, tt, "curl-cookie-scrubbed")
-	assertHasText(t, tt, "Cookie 值已脱敏为 Secret 引用")
-
-	// English core wording and raw secrets must not leak into the Chinese UI.
-	assertNoText(t, tt, "cURL import:")
-	assertNoText(t, tt, "is not stored in shared Request YAML")
-	assertNoText(t, tt, "super_secret_zh_tok_123")
 	assertNoText(t, tt, "sid=abc")
+	if tab := ps.activeTab(); tab == nil || !tab.Unsaved || len(tab.ImportNotes) == 0 {
+		t.Fatal("missing draft/import diagnostics")
+	}
+	assertHasText(t, tt, a.interopMsg().CURLDraftNotes)
 }
 
 // TestInteropChinesePostmanPreviewConflictAndHotSwitch imports a real Postman

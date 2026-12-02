@@ -39,7 +39,7 @@ func (a *App) undefinedFor(tab *Tab) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, s := range parts {
-		for _, name := range core.UndefinedTemplates(s, vars, a.secretsProvider()) {
+		for _, name := range core.UndefinedTemplates(s, vars, a.secretsForTab(tab)) {
 			if !seen[name] {
 				seen[name] = true
 				out = append(out, name)

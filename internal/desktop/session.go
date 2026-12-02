@@ -25,9 +25,13 @@ import (
 const sessionFormatVersion = 1
 
 type sessionTab struct {
-	Kind      string `json:"kind"`
-	RequestID string `json:"requestId,omitempty"`
-	DocRel    string `json:"docRel,omitempty"`
+	ImportedSecrets map[string]string `json:"importedSecrets,omitempty"`
+	ImportNotes     []core.LossItem   `json:"importNotes,omitempty"`
+	Unsaved         bool              `json:"unsaved,omitempty"`
+	DraftFolder     string            `json:"draftFolder,omitempty"`
+	Kind            string            `json:"kind"`
+	RequestID       string            `json:"requestId,omitempty"`
+	DocRel          string            `json:"docRel,omitempty"`
 	// Draft is the unsaved content: request YAML or document text. Empty for
 	// a tab without unsaved edits.
 	Draft    string `json:"draft,omitempty"`
@@ -159,7 +163,7 @@ func (a *App) buildSession() sessionFile {
 	sf := sessionFile{Version: sessionFormatVersion, Root: a.ps.root, Active: a.ps.active}
 	for i, tab := range a.ps.tabs {
 		draft, ok := tabSessionDraft(a.ps, tab)
-		st := sessionTab{Kind: tab.Kind, Baseline: tab.Baseline}
+		st := sessionTab{Kind: tab.Kind, Baseline: tab.Baseline, Unsaved: tab.Unsaved, DraftFolder: tab.DraftFolder, ImportedSecrets: tab.ImportedSecrets, ImportNotes: tab.ImportNotes}
 		switch tab.Kind {
 		case "request":
 			if tab.Entry == nil || tab.Entry.Request == nil {
@@ -260,6 +264,18 @@ func (a *App) restoreSession() (restored, drafts, missing int) {
 		var tab *Tab
 		switch st.Kind {
 		case "request":
+			if st.Unsaved {
+				req, err := core.DecodeRequestYAML([]byte(st.Draft))
+				if err != nil {
+					missing++
+					continue
+				}
+				ps.openRequest(&core.RequestEntry{Request: req})
+				tab = ps.activeTab()
+				tab.Unsaved, tab.Dirty, tab.DraftFolder = true, true, st.DraftFolder
+				drafts++
+				break
+			}
 			entry := ps.project.Requests[st.RequestID]
 			if entry == nil || entry.Request == nil {
 				missing++
@@ -288,6 +304,10 @@ func (a *App) restoreSession() (restored, drafts, missing int) {
 			}
 		default:
 			continue
+		}
+		if tab != nil {
+			tab.ImportedSecrets = st.ImportedSecrets
+			tab.ImportNotes = st.ImportNotes
 		}
 		restored++
 		if i == sf.Active {

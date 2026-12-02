@@ -246,6 +246,10 @@ func (a *App) saveActiveWithFeedback() {
 		return
 	}
 	tab := a.ps.activeTab()
+	if tab != nil && tab.Unsaved {
+		a.openRequestSaveAs(tab)
+		return
+	}
 	if tab == nil {
 		a.saveActiveSynced()
 		return

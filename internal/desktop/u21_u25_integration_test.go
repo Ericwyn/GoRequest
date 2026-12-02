@@ -19,7 +19,7 @@ import (
 // TestU21U22U23ProjectMenuGenericImportSourceSwitchAndRepeatedCURLChinese verifies
 // the integrated flow across U21 (Chinese project menu), U22 (Chinese import
 // diagnostics + hot language switch) and U23 (generic import modal source-switch
-// default policy + 3x repeated cURL copies + undo + stale-plan replanning).
+// default policy + repeated unsaved cURL tabs).
 func TestU21U22U23ProjectMenuGenericImportSourceSwitchAndRepeatedCURLChinese(t *testing.T) {
 	a, ps := openChineseTestProject(t, "集成中文导入")
 	_ = a.InitFileSync()
@@ -99,126 +99,39 @@ func TestU21U22U23ProjectMenuGenericImportSourceSwitchAndRepeatedCURLChinese(t *
 		t.Fatalf("switching modal source back to cURL must default policy to Copy(1), got %d", st.ConflictPolicyIdx)
 	}
 
-	// 3. Import the same cURL 3 times through the UI in Chinese mode.
-	st.CURLInput = `curl -X POST https://api.example.com/v1/orders -H "Authorization: Bearer tok_secret_u21_25" -d '{"sku":"A1"}' -k`
-	st.ImportRequestName = "创建订单"
-	st.ImportTargetFolder = "orders"
-
+	// 3. Repeated imports now open independent drafts instead of writing files.
 	var ids []string
-	var firstDigest string
 	for i := 0; i < 3; i++ {
-		if err := tt.Click(a.interopMsg().PreviewButton); err != nil {
-			t.Fatalf("import %d click preview: %v", i, err)
+		a.OpenImportCURLModal()
+		st.CURLInput = `curl https://api.example.com/v1/orders -H "Authorization: Bearer tok_secret_u21_25" -k`
+		tt.Frame()
+		if err := tt.Click(a.interopMsg().CURLDraftOpen); err != nil {
+			t.Fatal(err)
 		}
 		tt.Frame()
-		assertHasText(t, tt, "可应用")
-		assertHasText(t, tt, "cURL 导入：POST https://api.example.com/v1/orders")
-		assertHasText(t, tt, "curl-flag-unsupported")
-		assertNoText(t, tt, "tok_secret_u21_25")
-		if i > 0 {
-			assertHasText(t, tt, "[已重命名]")
+		tab := ps.activeTab()
+		if tab == nil || !tab.Unsaved {
+			t.Fatal("missing unsaved import")
 		}
-
-		id := st.StagedPlan.ImportedRequestIDs()[0]
+		id := tab.Entry.Request.ID
 		if slices.Contains(ids, id) {
-			t.Fatalf("import %d reused request ID %q (existing=%v)", i, id, ids)
+			t.Fatal("reused draft identity")
 		}
 		ids = append(ids, id)
-
-		if err := tt.Click(a.interopMsg().ConfirmApplyButton); err != nil {
-			t.Fatalf("import %d click apply: %v", i, err)
-		}
-		tt.Frame()
-		assertHasText(t, tt, "项文件变更")
-
-		entry := ps.project.Requests[id]
-		if entry == nil {
-			t.Fatalf("import %d missing request %q", i, id)
-		}
-		rawBytes, _, err := ps.project.Store.Read(entry.RelPath)
-		if err != nil {
-			t.Fatalf("read %q: %v", entry.RelPath, err)
-		}
-		if i == 0 {
-			firstDigest = core.Digest(rawBytes)
-		} else {
-			firstBytes, _, err := ps.project.Store.Read(ps.project.Requests[ids[0]].RelPath)
-			if err != nil {
-				t.Fatalf("read first copy: %v", err)
-			}
-			if core.Digest(firstBytes) != firstDigest {
-				t.Fatalf("first copy mutated on import %d", i)
-			}
-		}
+		assertNoText(t, tt, "tok_secret_u21_25")
 	}
-
-	// Hot-switch language while the applied notice is visible in the import modal.
-	a.status = ""
+	if len(ps.project.Requests) != 0 || len(ps.tabs) != 3 {
+		t.Fatal("imports must remain independent tabs until saved")
+	}
+	a.OpenImportCURLModal()
 	a.mgr.cfg.cfg.Language = string(langEnglish)
 	tt.Frame()
-	assertHasText(t, tt, "Imported 1 file change(s)")
-	assertNoText(t, tt, "已导入")
-
+	assertHasText(t, tt, "Open Debug Tab")
 	a.mgr.cfg.cfg.Language = string(langSimplifiedChinese)
 	tt.Frame()
-	assertHasText(t, tt, "已导入 1 项文件变更")
-
-	// Undo the 3rd import: copies 0 and 1 remain intact.
-	if err := tt.Click(a.interopMsg().UndoLastImportButton); err != nil {
-		t.Fatalf("click undo last import: %v", err)
-	}
-	tt.Frame()
-	assertHasText(t, tt, "已回滚上次导入")
-	if ps.project.Requests[ids[2]] != nil {
-		t.Fatalf("third copy %q still present after undo", ids[2])
-	}
-	if ps.project.Requests[ids[0]] == nil || ps.project.Requests[ids[1]] == nil {
-		t.Fatalf("first two copies lost after undoing third: %v", ps.project.Order)
-	}
-
-	// 4. Stale preview replanning + hot language switch of replan notice.
-	if err := tt.Click(a.interopMsg().PreviewButton); err != nil {
-		t.Fatalf("preview before stale test: %v", err)
-	}
-	tt.Frame()
-	plannedRel := st.StagedPlan.Preview().IDMappings[0].TargetPath
-	intruder := &core.Request{
-		SchemaVersion: core.SupportedSchemaVersion,
-		ID:            "req-external-intruder",
-		Name:          "External Intruder",
-		Protocol:      "http",
-		HTTP:          &core.HTTPDef{Method: "GET", URL: "https://example.com/intruder"},
-	}
-	intruderBytes, err := ps.project.EncodeRequest(intruder)
-	if err != nil {
-		t.Fatalf("encode intruder: %v", err)
-	}
-	if err := ps.project.Store.WriteAtomic(plannedRel, intruderBytes); err != nil {
-		t.Fatalf("write intruder: %v", err)
-	}
-
-	if err := tt.Click(a.interopMsg().ConfirmApplyButton); err != nil {
-		t.Fatalf("click apply on stale plan: %v", err)
-	}
-	tt.Frame()
-	assertHasText(t, tt, "目标在预览后发生变化，已重新生成预览；请检查后再次确认。")
-	if st.StagedPlan == nil || st.StagedPlan.Preview().IDMappings[0].TargetPath == plannedRel {
-		t.Fatalf("stale confirm did not re-plan to a new path (occupied=%q)", plannedRel)
-	}
-
-	// Hot-switch to English: the replan notice and re-staged preview both switch to English.
-	a.mgr.cfg.cfg.Language = string(langEnglish)
-	tt.Frame()
-	assertHasText(t, tt, "The target changed after the preview; a fresh preview was generated. Review it and confirm again.")
-	assertHasText(t, tt, "[RENAMED]")
-	assertNoText(t, tt, "目标在预览后发生变化")
+	assertHasText(t, tt, "打开调试标签")
 }
 
-// TestU24U25SSEAndUpdateModalCoexistWithCrossChunkRedactionAndHostTransfer
-// verifies that U24 (live SSE streaming, cross-chunk secret redaction + UTF-8/CRLF
-// reassembly, multi-tab isolation, cancel retention) and U25 (Manager update
-// check/dialog/host transfer) coexist in App without clobbering callbacks,
-// cancellation or language switching.
 func TestU24U25SSEAndUpdateModalCoexistWithCrossChunkRedactionAndHostTransfer(t *testing.T) {
 	const secret = "super-secret-chunk-token-999"
 	releaseA := make(chan struct{})

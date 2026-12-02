@@ -348,6 +348,9 @@ func (a *App) OpenExportModal(kind int) {
 
 	if tab := a.ps.activeTab(); tab != nil && tab.Kind == "request" && tab.Entry != nil {
 		st.ExportTargetReqRel = tab.Entry.RelPath
+		if tab.Unsaved {
+			st.ExportTargetReqRel = tab.Entry.Request.ID
+		}
 	} else if strings.HasPrefix(a.ps.sel, "req:") {
 		reqID := strings.TrimPrefix(a.ps.sel, "req:")
 		if e := a.ps.project.Requests[reqID]; e != nil {
@@ -431,7 +434,7 @@ func (a *App) RefreshExportPreview() {
 		// Export the editor snapshot without saving or mutating the project.
 		// A selected request may also have a dirty, currently inactive tab.
 		for _, tab := range a.ps.tabs {
-			if tab.Kind == "request" && tab.Entry != nil && tab.Entry.RelPath == entry.RelPath {
+			if tab.Kind == "request" && tab.Entry != nil && tab.Entry.Request.ID == entry.Request.ID {
 				request, err := requestFromTab(tab)
 				if err != nil {
 					st.ExportErr = err.Error()
@@ -528,6 +531,11 @@ func (a *App) resolveExportRequestEntry(relOrID string) *core.RequestEntry {
 		return nil
 	}
 	p := a.ps.project
+	for _, tab := range a.ps.tabs {
+		if tab.Unsaved && tab.Entry != nil && (relOrID == tab.Entry.Request.ID || (relOrID == "" && a.ps.activeTab() == tab)) {
+			return tab.Entry
+		}
+	}
 	norm := filepath.ToSlash(strings.TrimSpace(relOrID))
 	if norm != "" {
 		if e, ok := p.Requests[norm]; ok && e != nil {

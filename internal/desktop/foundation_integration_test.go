@@ -31,7 +31,7 @@ func TestFoundationCombinedSettingsAndInteropEntry(t *testing.T) {
 	a.showSettings = false
 	a.OpenImportCURLModal()
 	tt.Frame()
-	if !tt.HasText(a.interopMsg().ImportModalTitle) {
+	if !tt.HasText(a.interopMsg().CURLDraftOpen) {
 		t.Fatal("import modal not wired to application view")
 	}
 	a.Interop().ImportOpen = false

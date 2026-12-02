@@ -278,6 +278,13 @@ func (ps *projectState) commitTabRename(tab *Tab) error {
 	if ps == nil || ps.project == nil || tab.Entry == nil || tab.Entry.Request == nil {
 		return fmt.Errorf("no request to rename")
 	}
+	if tab.Unsaved {
+		tab.Title = title
+		tab.Entry.Request.Name = title
+		tab.Dirty = true
+		cancelTabRename(tab)
+		return nil
+	}
 	ctrl := peekFileSync(ps)
 	if ctrl != nil && ctrl.engine != nil {
 		if conflict := ctrl.engine.ConflictFor(ctrl.bufferIDForTab(tab)); conflict != nil {

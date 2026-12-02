@@ -111,7 +111,7 @@ func TestUIAuditLongToolBodyCanScrollWithoutMovingClose(t *testing.T) {
 			case "snippet":
 				a.OpenSnippetModal()
 			case "import":
-				a.OpenImportCURLModal()
+				a.OpenImportModal(ImportSourcePostman)
 			case "mock":
 				a.OpenMockServer()
 			case "assertions":

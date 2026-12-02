@@ -21,6 +21,12 @@ type Tab struct {
 	Title string
 	Owner *projectState
 
+	// Unsaved requests exist only as tabs until an explicit save.
+	Unsaved         bool
+	DraftFolder     string
+	ImportedSecrets map[string]string
+	ImportNotes     []core.LossItem
+
 	// request editing state
 	Entry               *core.RequestEntry
 	Method              string

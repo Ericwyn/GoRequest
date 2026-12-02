@@ -2,47 +2,48 @@ package desktop
 
 // interopMessages holds localized strings for the B08 Import / Export modals.
 type interopMessages struct {
-	ImportBufferBusy     string // %s path
-	ImportMenuLabel      string
-	ImportCURLMenuLabel  string
-	ExportMenuLabel      string
-	ExportCURLMenuLabel  string
-	ExportHeaderButton   string
-	ExportBundleMenu     string
-	UndoLastImportMenu   string
-	ImportModalTitle     string
-	ExportModalTitle     string
-	SourceLabel          string
-	SourceCURL           string
-	SourcePostman        string
-	SourcePortableBundle string
-	TargetFolderLabel    string
-	TargetEnvLabel       string
-	ConflictPolicyLabel  string
-	PolicyFail           string
-	PolicyRename         string
-	PolicyOverwrite      string
-	PolicySkip           string
-	CURLInputLabel       string
-	CURLPlaceholder      string
-	FilePathLabel        string
-	FilePathPlaceholder  string
-	BrowseFileButton     string
-	PreviewButton        string
-	ConfirmApplyButton   string
-	UndoLastImportButton string
-	CloseButton          string
-	PreviewSectionTitle  string
-	NoPreviewYet         string
-	ChangesHeading       string
-	IDMappingsHeading    string
-	SecretsVarsHeading   string
-	LossesHeading        string
-	ConflictsHeading     string
-	CanApplyBadge        string
-	BlockedBadge         string
-	ImportAppliedStatus  string
-	ImportRolledBack     string
+	CURLDraftOpen, CURLDraftHint, CURLDraftOpened, CURLDraftBlocked, CURLDraftNotes string
+	ImportBufferBusy                                                                string // %s path
+	ImportMenuLabel                                                                 string
+	ImportCURLMenuLabel                                                             string
+	ExportMenuLabel                                                                 string
+	ExportCURLMenuLabel                                                             string
+	ExportHeaderButton                                                              string
+	ExportBundleMenu                                                                string
+	UndoLastImportMenu                                                              string
+	ImportModalTitle                                                                string
+	ExportModalTitle                                                                string
+	SourceLabel                                                                     string
+	SourceCURL                                                                      string
+	SourcePostman                                                                   string
+	SourcePortableBundle                                                            string
+	TargetFolderLabel                                                               string
+	TargetEnvLabel                                                                  string
+	ConflictPolicyLabel                                                             string
+	PolicyFail                                                                      string
+	PolicyRename                                                                    string
+	PolicyOverwrite                                                                 string
+	PolicySkip                                                                      string
+	CURLInputLabel                                                                  string
+	CURLPlaceholder                                                                 string
+	FilePathLabel                                                                   string
+	FilePathPlaceholder                                                             string
+	BrowseFileButton                                                                string
+	PreviewButton                                                                   string
+	ConfirmApplyButton                                                              string
+	UndoLastImportButton                                                            string
+	CloseButton                                                                     string
+	PreviewSectionTitle                                                             string
+	NoPreviewYet                                                                    string
+	ChangesHeading                                                                  string
+	IDMappingsHeading                                                               string
+	SecretsVarsHeading                                                              string
+	LossesHeading                                                                   string
+	ConflictsHeading                                                                string
+	CanApplyBadge                                                                   string
+	BlockedBadge                                                                    string
+	ImportAppliedStatus                                                             string
+	ImportRolledBack                                                                string
 
 	ExportFormatLabel        string
 	ExportKindCURL           string
@@ -154,6 +155,11 @@ type interopMessages struct {
 }
 
 var interopEN = interopMessages{
+	CURLDraftNotes:       "cURL import notes — hover for unsupported options and credential handling",
+	CURLDraftOpen:        "Open Debug Tab",
+	CURLDraftHint:        "Open an unsaved request without writing project files. Save when ready. Credentials stay local to this tab and use secret references in project files; unsupported options are not executed.",
+	CURLDraftOpened:      "Opened an unsaved cURL request; save it when ready.",
+	CURLDraftBlocked:     "Unsafe shell syntax cannot be imported. Use a single cURL command.",
 	ImportBufferBusy:     "Save or discard edits and stop any active request before changing %s.",
 	ImportMenuLabel:      "Import (cURL / Postman / Bundle)…",
 	ImportCURLMenuLabel:  "Import from cURL…",
@@ -294,6 +300,11 @@ var interopEN = interopMessages{
 }
 
 var interopZH = interopMessages{
+	CURLDraftNotes:       "cURL 导入提示：悬停查看未导入选项与凭据处理说明",
+	CURLDraftOpen:        "打开调试标签",
+	CURLDraftHint:        "直接打开未保存的请求，不写入项目文件；调试满意后再保存。凭据仅供此标签本地调试，项目文件只保存 Secret 引用；不支持的命令选项不会执行。",
+	CURLDraftOpened:      "已打开未保存的 cURL 请求，调试完成后可点击保存。",
+	CURLDraftBlocked:     "无法导入含不安全 Shell 语法的命令，请使用单条 cURL 命令。",
 	ImportBufferBusy:     "请先保存或放弃编辑，并停止正在执行的请求，再变更 %s。",
 	ImportMenuLabel:      "导入 (cURL / Postman / 便携包)…",
 	ImportCURLMenuLabel:  "从 cURL 导入…",

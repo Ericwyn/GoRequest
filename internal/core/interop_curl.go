@@ -245,6 +245,9 @@ func ParseCURLCommand(raw string, opts ImportOptions) (*CURLParsed, error) {
 		slot = sanitizeSecretSlotName(slot, "imported_secret")
 		if rawVal != "" {
 			opts.Redactor.RegisterSecret(rawVal)
+			if opts.CaptureSecret != nil {
+				opts.CaptureSecret(slot, rawVal)
+			}
 		}
 		if !secretSet[slot] {
 			secretSet[slot] = true
