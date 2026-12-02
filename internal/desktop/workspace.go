@@ -48,12 +48,15 @@ func (a *App) workspaceHeader(c *ui.Context, t *ui.Theme, ps *projectState) {
 		a.headerPath(c, t, ps)
 		windowDragSpacer(c, 8)
 		// Environment area: a fixed single-line label (never wraps) + selector,
-		// then the active tab's save control. The save control is drawn only
-		// while the active tab has unsaved changes, so it sits right of the
-		// environment selector and disappears once the save succeeds.
+		// followed by request export. Saving lives beside Send in the editor.
 		ui.Text(c, m.EnvLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine().Width(32).Shrink(0)
 		a.envMenu(c, ps)
-		a.saveControl(c, p, ps.activeTab())
+		if tab := ps.activeTab(); tab != nil && tab.Kind == "request" && tab.Entry != nil && !isWebSocketTab(tab) {
+			im := a.interopMsg()
+			if headerActionButton(c, p, im.ExportHeaderButton, im.ExportCURLMenuLabel, false).Clicked() {
+				a.OpenExportCURLForActiveRequest()
+			}
+		}
 		if !ps.canEditEnv() {
 			ui.Text(c, m.SelectEnvHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine().Shrink(0)
 		}
@@ -307,8 +310,8 @@ func (a *App) requestView(c *ui.Context, t *ui.Theme, tab *Tab) {
 }
 
 // urlGroup is the joined request line (§3): a method selector (108 wide) and a
-// monospace URL input in one rounded group, with the Send button (104×40) as a
-// separate accent control 8 DIPs to its right.
+// monospace URL input in one rounded group, with Send and Save split buttons
+// as separate controls to its right.
 func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 	m := a.msg()
 	p := uikit.PaletteFor(t)
@@ -386,6 +389,7 @@ func (a *App) urlGroup(c *ui.Context, t *ui.Theme, tab *Tab) {
 					a.trySend(tab)
 				}
 			}
+			a.requestSaveControl(c, p, tab)
 		})
 		a.b03URLPreview(c, t, tab)
 	})
@@ -401,19 +405,15 @@ func methodURLDividerColor(p uikit.Palette) ui.Color { return p.Faint }
 // check on the current one.
 func (a *App) methodPicker(c *ui.Context, p uikit.Palette, tab *Tab) { a.b03MethodPicker(c, p, tab) }
 
-// saveControl is the active tab's manual save entry in the workspace header
-// (§8). It appears only while the active tab has unsaved changes — request tabs
-// mark Dirty on edits, document tabs mirror their editor buffer's Modified
-// state — and disappears once the save succeeds. It saves through
-// saveActiveSynced, the same path as ⌘S, so the file-sync engine and the
-// three-version conflict modal stay intact.
+// saveControl is the dirty document's manual save entry in its editor toolbar.
+// Requests use requestSaveControl beside Send instead. Both preserve the
+// shared file-sync and conflict handling path used by the save shortcut.
 func (a *App) saveControl(c *ui.Context, p uikit.Palette, tab *Tab) {
 	if tab == nil || !tab.Dirty {
 		return
 	}
 	m := a.msg()
-	btn := uikit.ActionCursor(ui.Button(c, m.Save)).TextColor(p.Accent).Shrink(0).
-		Label(m.Save + " ⌘S").Tooltip(m.Save + " ⌘S")
+	btn := headerActionButton(c, p, m.Save, m.Save+" ⌘S", true)
 	if btn.Clicked() {
 		a.saveActiveWithFeedback()
 	}

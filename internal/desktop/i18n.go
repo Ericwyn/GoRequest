@@ -209,6 +209,8 @@ type messages struct {
 	NoAuth         string
 	Send           string
 	CancelRequest  string
+	SaveAs         string
+	SaveOptions    string
 	AddRow         string
 	RowNoKey       string // %d, %q
 	DragTip        string
@@ -486,17 +488,19 @@ type messages struct {
 
 // messagesZh is the Simplified Chinese catalog (the default).
 var messagesZh = messages{
-	Cancel:   "取消",
-	Discard:  "放弃",
-	Save:     "保存",
-	Close:    "关闭",
-	Create:   "创建",
-	Settings: "设置",
-	Done:     "完成",
-	Open:     "打开",
-	Error:    "错误",
-	Key:      "键",
-	Value:    "值",
+	Cancel:      "取消",
+	Discard:     "放弃",
+	Save:        "保存",
+	SaveAs:      "另存为…",
+	SaveOptions: "更多保存选项",
+	Close:       "关闭",
+	Create:      "创建",
+	Settings:    "设置",
+	Done:        "完成",
+	Open:        "打开",
+	Error:       "错误",
+	Key:         "键",
+	Value:       "值",
 
 	WelcomeTagline:  "打开一个项目开始。每个项目在自己的窗口中打开。",
 	RecentProjects:  "最近项目",
@@ -881,17 +885,19 @@ var messagesZh = messages{
 
 // messagesEn is the English catalog.
 var messagesEn = messages{
-	Cancel:   "Cancel",
-	Discard:  "Discard",
-	Save:     "Save",
-	Close:    "Close",
-	Create:   "Create",
-	Settings: "Settings",
-	Done:     "Done",
-	Open:     "Open",
-	Error:    "Error",
-	Key:      "Key",
-	Value:    "Value",
+	Cancel:      "Cancel",
+	Discard:     "Discard",
+	Save:        "Save",
+	SaveAs:      "Save As…",
+	SaveOptions: "More save options",
+	Close:       "Close",
+	Create:      "Create",
+	Settings:    "Settings",
+	Done:        "Done",
+	Open:        "Open",
+	Error:       "Error",
+	Key:         "Key",
+	Value:       "Value",
 
 	WelcomeTagline:  "Open a project to start. Each project opens in its own window.",
 	RecentProjects:  "Recent Projects",

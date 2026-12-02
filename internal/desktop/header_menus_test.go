@@ -9,8 +9,8 @@ import (
 )
 
 // headerView renders only the workspace top bar, so these tests observe the
-// header's own controls without the request body's save entry or the document
-// toolbar's Save Doc button. It applies the app theme first, as App.View does,
+// header's own controls without the request or document editor save entry.
+// It applies the app theme first, as App.View does,
 // so the drawn popup uses the same palette-derived theme as the trigger.
 func headerView(a *App, ps *projectState) func(*ui.Context) {
 	return func(c *ui.Context) {
@@ -252,119 +252,21 @@ func TestHeaderMenusFollowLightAndDarkTheme(t *testing.T) {
 	}
 }
 
-// TestHeaderSaveControlVisibilityAndSave checks the relocated save button: it
-// is absent while the active request is clean, present while it is dirty,
-// saves through the synced path, and disappears once the save succeeds.
-func TestHeaderSaveControlVisibilityAndSave(t *testing.T) {
-	a, ps := openTestProject(t, "HeaderPersist")
-	m := a.msg()
-	tabs := openRequestTabs(t, ps, "Alpha", "Beta")
-	alpha, beta := tabs[0], tabs[1]
+// Saving is an editor action, never part of the workspace header.
+func TestHeaderHasNoSaveControl(t *testing.T) {
+	a, ps := openTestProject(t, "Header save placement")
+	tab := openRequestTabs(t, ps, "Dirty")[0]
+	tab.Dirty = true
 	tt := newHeaderTester(a, ps)
 	tt.Frame()
-
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control shown for a clean tab; texts=%v", tt.Texts())
+	if tt.HasText(a.msg().Save) {
+		t.Fatal("request save remains in header")
 	}
-
-	alpha.URL = "https://example.com/dirty"
-	alpha.Dirty = true
-	ps.activateTab(alpha)
+	doc := openDocForTest(t, ps, "docs/guide.md", docGuideSrc)
+	doc.DocEditor.Buffer.Set("edited\n" + docGuideSrc)
+	doc.Dirty = true
 	tt.Frame()
-	if !tt.HasText(m.Save) {
-		t.Fatalf("save control missing for a dirty tab; texts=%v", tt.Texts())
-	}
-	// The save button sits right of the environment selector, in the same row.
-	env, ok := tt.Find("dev")
-	if !ok {
-		t.Fatalf("env selector missing; texts=%v", tt.Texts())
-	}
-	save, ok := tt.Find(m.Save)
-	if !ok {
-		t.Fatalf("save button missing; texts=%v", tt.Texts())
-	}
-	if save.X < env.X+env.W-1 {
-		t.Fatalf("save button is not right of the env selector: env=%+v save=%+v", env, save)
-	}
-	saveMid, envMid := save.Y+save.H/2, env.Y+env.H/2
-	if saveMid < env.Y || saveMid > env.Y+env.H {
-		t.Fatalf("save button left the env row: env=%+v save=%+v", env, save)
-	}
-	if envMid < save.Y || envMid > save.Y+save.H {
-		t.Fatalf("env selector and save button are not in one row: env=%+v save=%+v", env, save)
-	}
-
-	if err := tt.Click(m.Save + " ⌘S"); err != nil {
-		t.Fatalf("click header save: %v", err)
-	}
-	tt.Frame()
-	if alpha.Dirty {
-		t.Fatalf("header save did not clear the dirty flag; status=%q", a.status)
-	}
-	if a.status == "" {
-		t.Fatal("header save did not report a status")
-	}
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control still shown after saving; texts=%v", tt.Texts())
-	}
-
-	// Switching tabs must reflect each tab's own state.
-	ps.activateTab(beta)
-	tt.Frame()
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control shown for a clean second tab; texts=%v", tt.Texts())
-	}
-	beta.URL = "https://example.com/beta"
-	beta.Dirty = true
-	tt.Frame()
-	if !tt.HasText(m.Save) {
-		t.Fatalf("save control missing for a dirty second tab; texts=%v", tt.Texts())
-	}
-	ps.activateTab(alpha)
-	tt.Frame()
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control leaked from the dirty tab to the clean one; texts=%v", tt.Texts())
-	}
-	ps.activateTab(beta)
-	tt.Frame()
-	if !tt.HasText(m.Save) {
-		t.Fatalf("save control missing after switching back to the dirty tab; texts=%v", tt.Texts())
-	}
-}
-
-// TestHeaderSaveControlTracksDocumentDirtyState checks the document save
-// semantics: a document tab mirrors its editor buffer's Modified state into
-// Tab.Dirty, so the header save appears only while the document is modified and
-// saves it through the same synced path.
-func TestHeaderSaveControlTracksDocumentDirtyState(t *testing.T) {
-	a, ps := openTestProject(t, "HeaderPersistDoc")
-	m := a.msg()
-	tab := openDocForTest(t, ps, "docs/guide.md", docGuideSrc)
-	tt := newHeaderTester(a, ps)
-	tt.Frame()
-
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control shown for a clean document; texts=%v", tt.Texts())
-	}
-
-	tab.DocEditor.Buffer.Set("edited\n" + docGuideSrc)
-	tab.Dirty = tab.DocEditor.Buffer.Modified()
-	if !tab.Dirty {
-		t.Fatal("editing the document buffer did not mark it dirty")
-	}
-	tt.Frame()
-	if !tt.HasText(m.Save) {
-		t.Fatalf("save control missing for a modified document; texts=%v", tt.Texts())
-	}
-
-	if err := tt.Click(m.Save + " ⌘S"); err != nil {
-		t.Fatalf("click header save for doc: %v", err)
-	}
-	tt.Frame()
-	if tab.Dirty {
-		t.Fatalf("header save did not clear the document dirty flag; status=%q", a.status)
-	}
-	if tt.HasText(m.Save) {
-		t.Fatalf("save control still shown after saving the document; texts=%v", tt.Texts())
+	if tt.HasText(a.msg().Save) {
+		t.Fatal("document save remains in header")
 	}
 }

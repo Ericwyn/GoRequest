@@ -143,6 +143,7 @@ func (a *App) gqlURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *gqlTabState, m
 			} else if _, clicked := uikit.SendButton(c, p, false, a.msg().Send); clicked {
 				a.gqlTrySend(tab)
 			}
+			a.requestSaveControl(c, p, tab)
 		})
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, m.DocumentHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()

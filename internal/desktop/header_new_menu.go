@@ -40,19 +40,10 @@ func parseHeaderIcon(body string) *ui.SVG {
 // new-request icon instead of a text label. The accessible name stays on the
 // trigger, so the icon-only button is still announced as "New Request".
 func newMenuButton(c *ui.Context, p uikit.Palette, label, tooltip string, build func(*ui.Menu)) ui.Element {
-	e := uikit.ActionCursor(ui.ButtonBase(c)).Height(30).Padding(0, 10).Gap(6).
-		Radius(8).AlignItems(ui.Center).BorderWidth(1).BorderColor(p.Hairline)
+	e := headerActionBase(c, p)
 	textColor, iconColor := p.Text, p.Muted
-	switch {
-	case e.IsDisabled():
+	if e.IsDisabled() {
 		textColor, iconColor = p.Faint, p.Faint
-		e.Background(p.Sidebar)
-	case e.Pressed():
-		e.Background(p.Press)
-	case e.Hovered():
-		e.Background(p.Hover)
-	default:
-		e.Background(p.Sidebar)
 	}
 	e.Label(label)
 	e.Children(func() {
@@ -63,4 +54,34 @@ func newMenuButton(c *ui.Context, p uikit.Palette, label, tooltip string, build 
 		e.Tooltip(tooltip)
 	}
 	return e.PopoverMenuButton(build)
+}
+
+// headerActionBase keeps plain header actions on the same 30-DIP geometry
+// and palette as the environment and new-entry menu triggers.
+func headerActionBase(c *ui.Context, p uikit.Palette) ui.Element {
+	e := uikit.ActionCursor(ui.ButtonBase(c)).Height(30).Padding(0, 10).Gap(6).
+		Radius(8).AlignItems(ui.Center).BorderWidth(1).BorderColor(p.Hairline)
+	switch {
+	case e.IsDisabled():
+		e.Background(p.Sidebar)
+	case e.Pressed():
+		e.Background(p.Press)
+	case e.Hovered():
+		e.Background(p.Hover)
+	default:
+		e.Background(p.Sidebar)
+	}
+	return e
+}
+
+func headerActionButton(c *ui.Context, p uikit.Palette, label, tooltip string, accent bool) ui.Element {
+	e := headerActionBase(c, p).Shrink(0).Label(tooltip).Tooltip(tooltip)
+	color := p.Text
+	if accent {
+		color = p.Accent
+	}
+	e.Children(func() {
+		ui.Text(c, label).FontSize(uikit.UIFontSize(c, 13)).TextColor(color).SingleLine()
+	})
+	return e
 }

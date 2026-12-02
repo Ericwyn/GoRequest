@@ -94,6 +94,8 @@ type App struct {
 	// real dismissal (treated as cancelling the remaining close queue).
 	closeModalOpen bool
 
+	saveAs *requestSaveAs
+
 	newReqOpen      bool
 	newReqName      string
 	newReqFolder    string

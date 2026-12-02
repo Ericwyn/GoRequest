@@ -141,6 +141,7 @@ func (a *App) wsURLRow(c *ui.Context, t *ui.Theme, tab *Tab, st *wsTabState, m *
 					a.wsTabConnect(tab)
 				}
 			}
+			a.requestSaveControl(c, p, tab)
 		})
 		ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, wm.ConnectHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine()

@@ -382,6 +382,7 @@ func (a *App) docHeader(c *ui.Context, t *ui.Theme, p uikit.Palette, root ui.Ele
 			st.diagnostics = docgen.MergeDocDiagnostics(tab.Owner.project.DiagnoseDoc(tab.DocRel, src), docgen.DiagnoseRefs(tab.Owner.project, tab.DocRel, src, nil))
 		}
 		ui.Box(c).Grow(1)
+		a.saveControl(c, p, tab)
 		a.docgenExportButton(c, p, root, tab)
 		uikit.MenuButton(c, dm.Insert, func(mm *ui.Menu) {
 			a.closeDocSlash(st)

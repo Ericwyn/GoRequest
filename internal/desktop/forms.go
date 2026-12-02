@@ -111,6 +111,7 @@ func folderLabel(rel string) string {
 
 // formsModals draws whichever of the dialogs is open.
 func (a *App) formsModals(c *ui.Context, t *ui.Theme) {
+	a.requestSaveAsModal(c, t)
 	a.newRequestModal(c, t)
 	a.newFolderModal(c, t)
 	a.moveModal(c, t)

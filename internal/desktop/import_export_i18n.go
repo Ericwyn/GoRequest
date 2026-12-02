@@ -7,6 +7,7 @@ type interopMessages struct {
 	ImportCURLMenuLabel  string
 	ExportMenuLabel      string
 	ExportCURLMenuLabel  string
+	ExportHeaderButton   string
 	ExportBundleMenu     string
 	UndoLastImportMenu   string
 	ImportModalTitle     string
@@ -157,6 +158,7 @@ var interopEN = interopMessages{
 	ImportMenuLabel:      "Import (cURL / Postman / Bundle)…",
 	ImportCURLMenuLabel:  "Import from cURL…",
 	ExportMenuLabel:      "Export / Portable Bundle…",
+	ExportHeaderButton:   "Export",
 	ExportCURLMenuLabel:  "Copy as Redacted cURL…",
 	ExportBundleMenu:     "Export Portable Bundle…",
 	UndoLastImportMenu:   "Undo Last Import",
@@ -296,6 +298,7 @@ var interopZH = interopMessages{
 	ImportMenuLabel:      "导入 (cURL / Postman / 便携包)…",
 	ImportCURLMenuLabel:  "从 cURL 导入…",
 	ExportMenuLabel:      "导出 / 便携包…",
+	ExportHeaderButton:   "导出",
 	ExportCURLMenuLabel:  "复制为脱敏 cURL…",
 	ExportBundleMenu:     "导出便携包…",
 	UndoLastImportMenu:   "撤销上次导入",

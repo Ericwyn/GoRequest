@@ -428,6 +428,21 @@ func (a *App) RefreshExportPreview() {
 			st.ExportErr = "Select or open an HTTP request to generate a redacted cURL command."
 			return
 		}
+		// Export the editor snapshot without saving or mutating the project.
+		// A selected request may also have a dirty, currently inactive tab.
+		for _, tab := range a.ps.tabs {
+			if tab.Kind == "request" && tab.Entry != nil && tab.Entry.RelPath == entry.RelPath {
+				request, err := requestFromTab(tab)
+				if err != nil {
+					st.ExportErr = err.Error()
+					return
+				}
+				copy := *entry
+				copy.Request = request
+				entry = &copy
+				break
+			}
+		}
 		res, err := core.ExportRedactedCURL(p, entry, st.ExportTargetEnvID, nil)
 		if err != nil {
 			st.ExportErr = err.Error()
