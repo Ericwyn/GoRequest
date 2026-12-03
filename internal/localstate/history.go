@@ -221,11 +221,11 @@ type Policy struct {
 	Unredacted bool
 }
 
-// DefaultPolicy captures redacted metadata snapshots (headers) but never
-// bodies. This is the desktop default and matches "history defaults to a
-// redacted snapshot; sensitive or large bodies may be left out".
+// DefaultPolicy captures redacted request/response snapshots with size-limited
+// bodies. Secrets are redacted before storage; binary and oversized payloads
+// are still omitted unless the caller opts into FullPolicy.
 func DefaultPolicy() Policy {
-	return Policy{Snapshots: true, Bodies: false, MaxBodyBytes: DefaultMaxSnapshotBody}
+	return Policy{Snapshots: true, Bodies: true, MaxBodyBytes: DefaultMaxSnapshotBody}
 }
 
 // FullPolicy captures complete, unredacted request/response snapshots and

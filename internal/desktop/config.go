@@ -82,7 +82,7 @@ type appConfig struct {
 }
 
 // historyPrefs are optional; an absent block keeps the safe defaults (redacted
-// metadata snapshots on, bodies off, full unredacted capture off, 90-day retention).
+// snapshots and size-limited bodies on, full unredacted capture off, 90-day retention).
 type historyPrefs struct {
 	Snapshots *bool `json:"snapshots,omitempty"`
 	Bodies    *bool `json:"bodies,omitempty"`
@@ -243,9 +243,10 @@ func (s *configStore) setHistorySaveSnapshots(v bool) {
 }
 
 // historySaveBodies reports whether redacted, size-limited bodies are included
-// in snapshots. The default is off: history stores metadata, not payloads.
+// in snapshots. An absent preference defaults to on so history can show the
+// request and response; only an explicit false opts out.
 func (s *configStore) historySaveBodies() bool {
-	return s.cfg.History.Bodies != nil && *s.cfg.History.Bodies
+	return s.cfg.History.Bodies == nil || *s.cfg.History.Bodies
 }
 
 func (s *configStore) setHistorySaveBodies(v bool) {

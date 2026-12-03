@@ -492,8 +492,8 @@ func TestBuildRecordRedactsSecretsAndDefaultsToNoBodies(t *testing.T) {
 	if r.Request == nil || r.Response == nil {
 		t.Fatal("default policy should keep redacted metadata snapshots")
 	}
-	if r.Request.Body != "" || r.Request.Omitted != OmitPolicy {
-		t.Fatalf("default policy must not persist bodies: %+v", r.Request)
+	if r.Request.Body == "" || r.Response.Body == "" {
+		t.Fatalf("default policy should persist redacted bodies: %+v", r)
 	}
 	if r.Request.BodySize != int64(len(in.RequestBody)) {
 		t.Fatalf("body size not reported: %+v", r.Request)
@@ -503,7 +503,6 @@ func TestBuildRecordRedactsSecretsAndDefaultsToNoBodies(t *testing.T) {
 	}
 
 	withBodies := DefaultPolicy()
-	withBodies.Bodies = true
 	withBodies.MaxBodyBytes = 1024
 	r2 := BuildRecord(in, withBodies)
 	if r2.Request.Body == "" || r2.Response.Body == "" {

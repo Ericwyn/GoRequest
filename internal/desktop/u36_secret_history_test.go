@@ -27,7 +27,7 @@ func TestConfigFullCapturePersistsAndDefaultsOff(t *testing.T) {
 	if c1.historyFullCapture() {
 		t.Fatal("fresh config must default historyFullCapture to false")
 	}
-	if !c1.historySaveSnapshots() || c1.historySaveBodies() {
+	if !c1.historySaveSnapshots() || !c1.historySaveBodies() {
 		t.Fatalf("unexpected default history prefs: snap=%v bodies=%v", c1.historySaveSnapshots(), c1.historySaveBodies())
 	}
 
@@ -60,6 +60,12 @@ func TestConfigFullCapturePersistsAndDefaultsOff(t *testing.T) {
 	}
 	if !c4.historySaveBodies() || c4.historyRetentionDays() != 30 {
 		t.Fatalf("redacted prefs not preserved after turning fullCapture off: bodies=%v retention=%d", c4.historySaveBodies(), c4.historyRetentionDays())
+	}
+
+	c4.setHistorySaveBodies(false)
+	c5 := newConfigStore(cfgPath)
+	if c5.historySaveBodies() {
+		t.Fatal("an explicit body-capture opt-out must persist")
 	}
 }
 

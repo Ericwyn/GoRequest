@@ -179,8 +179,8 @@ func (a *App) store() *historyStore {
 }
 
 // recordHistory stores a completed send. The URL/headers/bodies are redacted by
-// the shared B05 Redactor before they reach disk, and bodies are omitted unless
-// the user opted in.
+// the shared B05 Redactor before they reach disk; bodies are included by
+// default, subject to the configured policy and size limits.
 func (a *App) recordHistory(tab *Tab, plan *core.Plan, red *core.Redactor, res *core.ExecResult) {
 	if tab == nil || tab.Entry == nil || tab.Entry.Request == nil || plan == nil || res == nil {
 		return
@@ -405,51 +405,80 @@ func (a *App) deleteHistory(r historyRecord) {
 // restoreHistory reopens the recorded request (by id) and fills its URL/method
 // from the record, as an edit the user can then inspect or resend. URLs are
 // stored redacted, so restoring never puts a live secret back in the editor.
-// A row from another project is opened in that project's window when it is open;
-// it is never applied to the focused project.
+// A record from another project is opened in that project's window when it is
+// open; it is never applied to the focused project.
 func (a *App) restoreHistory(r historyRecord) {
+	a.openHistoryRequest(r, false)
+}
+
+// resendHistory reopens the recorded request in the request view and starts a
+// send immediately. It is the detail modal's primary action; the record itself
+// remains the source for the method and URL. It reports whether the request
+// could be reopened and handed to the send path.
+func (a *App) resendHistory(r historyRecord) bool {
+	return a.openHistoryRequest(r, true) != nil
+}
+
+func (a *App) openHistoryRequest(r historyRecord, resend bool) *Tab {
 	if a.ps == nil || a.ps.project == nil {
-		return
+		return nil
 	}
 	if r.ProjectKey != "" && r.ProjectKey != historyKey(a.ps) {
 		target := a.workspaceForKey(r.ProjectKey)
 		if target == nil {
 			a.status = a.msg().HistoryProjectNotOpen
-			return
+			return nil
 		}
-		if e, ok := target.ps.project.Requests[r.RequestID]; ok && e.Request != nil {
-			target.ps.openRequest(e)
-			if tab := target.ps.activeTab(); tab != nil {
-				tab.Method = r.Method
-				tab.URL = r.URL
-				tab.Dirty = true
-			}
-			target.historyView = false
-			target.historyUI.detailOpen = false
-			a.historyView = false
-			a.historyUI.detailOpen = false
-			target.win.Show()
-			target.win.Focus()
-			return
+		tab := target.historyTab(r)
+		if tab == nil {
+			return nil
 		}
-		a.status = a.msg().HistoryRequestGone
-		return
+		target.historyView = false
+		target.historyUI.detailOpen = false
+		a.historyView = false
+		a.historyUI.detailOpen = false
+		target.win.Show()
+		target.win.Focus()
+		if resend {
+			target.trySend(tab)
+		}
+		return tab
 	}
+	tab := a.historyTab(r)
+	if tab == nil {
+		return nil
+	}
+	a.historyView = false
+	a.historyUI.detailOpen = false
+	if resend {
+		a.trySend(tab)
+	}
+	return tab
+}
+
+// historyTab resolves the request a record belongs to and applies the captured
+// method/URL. A record with a nonempty id never falls back to an unrelated
+// active tab; that kept the old behavior from silently overwriting another
+// request when the saved request had been deleted.
+func (a *App) historyTab(r historyRecord) *Tab {
 	if e, ok := a.ps.project.Requests[r.RequestID]; ok && e.Request != nil {
 		a.ps.openRequest(e)
-	} else if a.ps.activeTab() == nil {
-		a.status = a.msg().HistoryRequestGone
-		return
+	} else {
+		tab := a.ps.activeTab()
+		if r.RequestID != "" || tab == nil || tab.Kind != "request" {
+			a.status = a.msg().HistoryRequestGone
+			return nil
+		}
 	}
 	tab := a.ps.activeTab()
-	if tab == nil {
-		return
+	if tab == nil || tab.Kind != "request" {
+		a.status = a.msg().HistoryRequestGone
+		return nil
 	}
 	tab.Method = r.Method
 	tab.URL = r.URL
 	tab.Dirty = true
-	a.historyView = false
-	a.historyUI.detailOpen = false
+	return tab
 }
 
 // workspaceForKey finds an open project window by its history key. It does not
@@ -702,7 +731,8 @@ func (a *App) historyRow(c *ui.Context, t *ui.Theme, p uikit.Palette, m *message
 	// went. This reads the record only; it never re-reads a secret.
 	row.Tooltip(r.URL)
 	if uikit.ActionCursor(row).Clicked() {
-		a.restoreHistory(r)
+		a.historyUI.detail = r
+		a.historyUI.detailOpen = true
 	}
 	row.Children(func() {
 		ui.Text(c, r.Ts.Format("15:04")).FontSize(11).FontFeatures("tnum").TextColor(p.Faint).Width(38).SingleLine()
@@ -818,7 +848,14 @@ func (a *App) historyDetailModal(c *ui.Context, t *ui.Theme) {
 			if strings.TrimSpace(title) == "" {
 				title = r.Method + " " + r.URL
 			}
-			ui.Text(c, m.HistoryDetailTitle).FontSize(16).Bold().TextColor(p.Text)
+			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, m.HistoryDetailTitle).FontSize(16).Bold().TextColor(p.Text).Grow(1)
+				if uikit.ActionCursor(uikit.PrimaryButton(c, m.HistoryResend)).Clicked() {
+					if a.resendHistory(r) {
+						open = false
+					}
+				}
+			})
 			ui.Text(c, title).FontSize(13).TextColor(p.Muted).SingleLine()
 
 			detailRow := func(k, v string) {

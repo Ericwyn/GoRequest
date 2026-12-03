@@ -1,6 +1,8 @@
 package desktop
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -155,19 +157,100 @@ func TestHistoryRowActionsDoNotRestoreOrCrossFire(t *testing.T) {
 	})
 }
 
-func TestHistoryRowClickStillRestoresFullURL(t *testing.T) {
+func TestHistoryRowClickOpensDetailWithoutRestoring(t *testing.T) {
 	a, _, _, full := historyDisplayTestApp(t)
+	tab := a.ps.activeTab()
+	before := tabURL(tab)
 	tt := ui.NewTester(a.View, 1200, 860)
 	tt.Frame()
 	if err := tt.Click("/v1/users?page=2#top"); err != nil {
 		t.Fatal(err)
 	}
-	if a.historyView {
-		t.Fatal("clicking the row should restore and leave the history view")
+	if !a.historyView {
+		t.Fatal("clicking the row should keep the history view visible")
 	}
-	tab := a.ps.activeTab()
-	if tab == nil || tab.URL != full {
-		t.Fatalf("row restore used %q, want %q", tabURL(tab), full)
+	if !a.historyUI.detailOpen {
+		t.Fatal("clicking the row should open the detail modal")
+	}
+	if tab == nil || tab.URL != before {
+		t.Fatalf("opening details changed the request URL: got %q, want %q", tabURL(tab), before)
+	}
+	if !tt.HasText("History Detail") || !tt.HasText(full) {
+		t.Fatalf("detail modal should show the recorded URL %q; texts=%v", full, tt.Texts())
+	}
+}
+
+func TestHistoryDetailResendOpensAndSendsRecordedRequest(t *testing.T) {
+	a, ps, hs := newHistoryTestApp(t)
+	tab := openRequestTabs(t, ps, "Resend target")[0]
+	release := make(chan struct{})
+	released := false
+	defer func() {
+		if !released {
+			close(release)
+		}
+	}()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		case <-r.Context().Done():
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"resent":true}`))
+	}))
+	defer server.Close()
+
+	rec, err := hs.appendRecord(historyKey(ps), historyRecord{
+		Ts:          time.Now(),
+		ProjectKey:  historyKey(ps),
+		ProjectName: "History",
+		RequestID:   tab.Entry.Request.ID,
+		RequestName: tab.Title,
+		Method:      "POST",
+		URL:         server.URL + "/resend?from=history",
+		Status:      200,
+		Outcome:     localstate.OutcomeOK,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.historyView = true
+	a.historyKey = historyKey(ps)
+	a.historyRecords = []historyRecord{rec.Record}
+	a.historyUI = historyUIState{detailOpen: true, detail: rec.Record}
+	qw := &queuedWindow{fakeWindow: &fakeWindow{}, updates: make(chan func(), 16)}
+	a.win = qw
+
+	const width = 560
+	tt := ui.NewTester(a.View, width, 720)
+	tt.Frame()
+	for _, label := range []string{"History Detail", "Resend"} {
+		r, ok := tt.Find(label)
+		if !ok || r.X < 0 || r.X+r.W > width {
+			t.Fatalf("%q is not reachable at %d px: rect=%+v found=%v", label, width, r, ok)
+		}
+	}
+	if !tt.HasText("Resend") {
+		t.Fatalf("history detail is missing the resend action; texts=%v", tt.Texts())
+	}
+	if err := tt.Click("Resend"); err != nil {
+		t.Fatal(err)
+	}
+	if a.historyView || a.historyUI.detailOpen {
+		t.Fatal("resend should close the detail and open the request view")
+	}
+	if tab.Method != "POST" || tab.URL != server.URL+"/resend?from=history" {
+		t.Fatalf("resend did not apply the recorded request: method=%q url=%q", tab.Method, tab.URL)
+	}
+	if !tab.Sending {
+		t.Fatal("resend did not start a send")
+	}
+	close(release)
+	released = true
+	waitForSendDone(t, qw, tab)
+	if tab.Resp == nil || tab.Resp.Status != http.StatusOK {
+		t.Fatalf("resend response missing: %+v", tab.Resp)
 	}
 }
 

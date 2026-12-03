@@ -373,6 +373,7 @@ type messages struct {
 	HistoryPrivacyNote           string
 	HistoryPrivacyFullNote       string
 	HistoryDetailTitle           string
+	HistoryResend                string
 	HistoryDetailSummary         string
 	HistoryDetailResult          string
 	HistoryDetailCapture         string
@@ -775,9 +776,10 @@ var messagesZh = messages{
 	HistoryResultCanceled:        "已取消",
 	HistoryNoMatch:               "没有符合筛选条件的历史",
 	HistoryUnavailable:           "本机没有可用的配置目录，历史已禁用",
-	HistoryPrivacyNote:           "历史只保存在本机；默认仅保存脱敏元数据，正文需在设置中显式开启。",
+	HistoryPrivacyNote:           "历史只保存在本机；默认保存脱敏且限长的请求/响应正文，可在设置中关闭。",
 	HistoryPrivacyFullNote:       "当前为完整未脱敏保存模式：新记录在本机保留原始凭据与正文；旧脱敏记录仍保持脱敏。",
 	HistoryDetailTitle:           "历史详情",
+	HistoryResend:                "重发",
 	HistoryDetailSummary:         "概要",
 	HistoryDetailResult:          "结果",
 	HistoryDetailCapture:         "记录模式",
@@ -1176,9 +1178,10 @@ var messagesEn = messages{
 	HistoryResultCanceled:        "Canceled",
 	HistoryNoMatch:               "No history matches these filters",
 	HistoryUnavailable:           "No local config directory is available, so history is disabled",
-	HistoryPrivacyNote:           "History stays on this device. Only redacted metadata is saved by default; bodies require an explicit opt-in.",
+	HistoryPrivacyNote:           "History stays on this device. Redacted, size-limited request and response bodies are saved by default and can be disabled in Settings.",
 	HistoryPrivacyFullNote:       "Full unredacted capture is active: new records keep raw credentials and bodies locally; older redacted entries remain redacted.",
 	HistoryDetailTitle:           "History Detail",
+	HistoryResend:                "Resend",
 	HistoryDetailSummary:         "Summary",
 	HistoryDetailResult:          "Result",
 	HistoryDetailCapture:         "Capture mode",

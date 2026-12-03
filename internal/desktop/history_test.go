@@ -137,11 +137,11 @@ func TestRecordHistoryRedactsAndLeavesProjectUntouched(t *testing.T) {
 	if r.Request == nil || r.Response == nil {
 		t.Fatal("redacted metadata snapshots should be present by default")
 	}
-	if r.Request.Body != "" || r.Request.Omitted != localstate.OmitPolicy {
-		t.Fatalf("request body must not be stored by default: %+v", r.Request)
+	if r.Request.Body == "" || r.Response.Body == "" {
+		t.Fatalf("request and response bodies should be stored by default: %+v", r)
 	}
-	if r.Response.Body != "" || r.Response.Omitted != localstate.OmitPolicy {
-		t.Fatalf("response body must not be stored by default: %+v", r.Response)
+	if !strings.Contains(r.Request.Body, "***") || !strings.Contains(r.Response.Body, "***") {
+		t.Fatalf("default bodies were not redacted: request=%q response=%q", r.Request.Body, r.Response.Body)
 	}
 	if r.Request.BodySize == 0 || r.Response.BodySize == 0 {
 		t.Fatalf("body sizes should be recorded even when omitted: %+v", r)
@@ -468,11 +468,20 @@ func TestHistoryDetailShowsRedactedSnapshotOnly(t *testing.T) {
 			BodySize: 18,
 			Redacted: true,
 		},
+		Response: &localstate.Snapshot{
+			Headers:  [][2]string{{"Content-Type", "application/json"}},
+			Body:     `{"ok":true,"token":"***"}`,
+			BodySize: 25,
+			Redacted: true,
+		},
 	}}
 	a.historyUI = historyUIState{detailOpen: true, detail: a.historyRecords[0]}
 	tt := ui.NewTester(a.View, 1100, 860)
 	tt.Frame()
-	for _, want := range []string{"History Detail", "Redacted.", "Request snapshot", "Bearer ***"} {
+	for _, want := range []string{
+		"History Detail", "Redacted.", "Request snapshot", "Bearer ***",
+		"Response snapshot", `{"ok":true,"token":"***"}`,
+	} {
 		if !tt.HasText(want) {
 			t.Fatalf("detail modal missing %q; texts=%v", want, tt.Texts())
 		}
