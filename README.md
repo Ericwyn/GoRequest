@@ -175,7 +175,7 @@ sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
 安装时由 apt 解析 GTK 3、Pango、Cairo 等运行依赖；原生界面不依赖 WebKit。
 预发布版本会转换为 Debian 排序格式（如 `1.2.3~beta.1`），应用内仍显示原始版本。
 输出目录默认位于已被 Git 忽略的 `bin/`。环境变量与完整参数见 `sh scripts/build-deb.sh --help`。
-版本号只在 `mygo.json` 中维护，更新方法见[版本号管理](docs/releasing.md#版本号管理)。
+版本号只在 `mygo.json` 中维护，使用 Go 命令更新；方法见[版本号管理](docs/releasing.md#版本号管理)。
 
 </details>
 

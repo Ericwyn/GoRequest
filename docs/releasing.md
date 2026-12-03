@@ -1,7 +1,8 @@
 # 构建与发布
 
 `.github/workflows/release.yml` 仅负责环境、六目标矩阵及 artifact 传递，
-实际构建、打包、完整性检查和发布均调用 `scripts/release.mjs`。
+实际构建、打包、完整性检查和发布均调用 `go run ./cmd/goto-release`。
+发布工具只依赖 Go 标准库；TAR、ZIP 和 SHA-256 均由 Go 完成。
 
 ## 版本号管理
 
@@ -10,18 +11,18 @@ macOS `Info.plist` 或发布脚本里的版本字符串。
 
 ```bash
 # 查看当前版本
-node scripts/version.mjs
+go run ./cmd/goto-release version
 
 # 校验 SemVer 并只更新 mygo.json
-node scripts/version.mjs 0.6.2
-node scripts/version.mjs v0.6.2-beta.1   # 可选 v 前缀，写回时移除
+go run ./cmd/goto-release version 0.6.2
+go run ./cmd/goto-release version v0.6.2-beta.1   # 可选 v 前缀，写回时移除
 
 # 更新后检查所有发布入口仍然一致
-node --test scripts/test-release.mjs
+go test ./internal/release ./cmd/goto-release
 ```
 
-发布脚本会从 `mygo.json` 读取版本：`build-deb.sh` 生成 DEB 文件名和包内版本，
-`release.mjs` 生成六平台产物名，`make-macos-app.sh` 写入开发版
+发布工具会从 `mygo.json` 读取版本：`build-deb.sh` 生成 DEB 文件名和包内版本，
+`goto-release` 生成六平台产物名，`make-macos-app.sh` 写入开发版
 `CFBundleShortVersionString`。正式 Release 的 tag 应与 `v<mygo.json version>` 一致；
 Actions 会校验 tag 与 `mygo.json` 一致并在不一致时拒绝构建。构建命令的
 `--version` 仅作为本地临时覆盖，发布上传仍要求显式 tag。
@@ -29,7 +30,7 @@ Actions 会校验 tag 与 `mygo.json` 一致并在不一致时拒绝构建。构
 升级示例：
 
 ```bash
-node scripts/version.mjs 0.6.2
+go run ./cmd/goto-release version 0.6.2
 git add mygo.json
 git commit -m "chore: bump version to 0.6.2"
 git tag v0.6.2
@@ -53,21 +54,23 @@ Linux 使用无 CGO 的 Go 二进制，但 MyGo 会动态加载 GTK3/Pango/Cairo
 
 ## 本机构建
 
-需要 go.mod 指定的 Go 版本及 Node.js 22+；在仓库根目录运行：
+发布工具只需要 go.mod 指定的 Go 版本；Linux DEB 打包另需 `python3` 和
+`dpkg-dev`。在仓库根目录运行：
 
 ```bash
-node scripts/release.mjs build --platform linux/amd64 --version v1.2.3
-node scripts/release.mjs build --platform linux/arm64 --version v1.2.3
+go run ./cmd/goto-release build --platform linux/amd64 --version v1.2.3
+go run ./cmd/goto-release build --platform linux/arm64 --version v1.2.3
 # 在 macOS 主机上：
-node scripts/release.mjs build --platform darwin/arm64 --version v1.2.3
+go run ./cmd/goto-release build --platform darwin/arm64 --version v1.2.3
 # 在 Windows PowerShell 或 Git Bash 上：
-node scripts/release.mjs build --platform windows/amd64 --version v1.2.3
+go run ./cmd/goto-release build --platform windows/amd64 --version v1.2.3
 ```
 
 输出默认 `bin/release-assets/`，可用 `--output DIR` 指定；无版本参数时使用 `mygo.json` 的单一版本源。
 必须在目标 OS 构建，支持同 OS 的两种 CPU 架构；Action 使用六个对应架构的 runner。
-Linux 需要 `python3`、`dpkg-dev` 和 tar/gzip；macOS 使用系统 codesign/hdiutil/tar；
-Windows 需要 PowerShell 7（`pwsh`），MyGo 在缺少 NSIS 时自动下载其固定版本。
+Linux 需要 `python3` 和 `dpkg-dev`；macOS 使用系统 codesign/hdiutil；
+Windows 的 MyGo 在缺少 NSIS 时自动下载其固定版本。归档由 Go 直接生成，
+不依赖系统 `tar`、`gzip` 或 PowerShell。
 macOS/Windows 的 MyGo CLI 根据 go.mod 中的精确版本自动安装到临时目录，不污染全局工具。
 构建期间临时替换 mygo.json 版本，正常或构建失败都会恢复原文件；不要在同一 checkout 并行构建。
 进程被强制终止或机器掉电时请检查 `git diff -- mygo.json` 后再继续。
@@ -93,9 +96,9 @@ ARM runner 的可用性和计费受仓库可见性、GitHub 账户计划及官�
 校验本地合并后的完整产物：
 
 ```bash
-node scripts/release.mjs verify --version v1.2.3 --output bin/release-assets
+go run ./cmd/goto-release verify --version v1.2.3 --output bin/release-assets
 (cd bin/release-assets && sha256sum -c SHA256SUMS)
-node --test scripts/test-release.mjs
+go test ./internal/release ./cmd/goto-release
 sh scripts/test-build-deb.sh
 ```
 

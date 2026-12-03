@@ -53,12 +53,9 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
       - name: Test release metadata and packaging guards
         run: |
-          node --test scripts/test-release.mjs
+          go test ./internal/release ./cmd/goto-release -count=1
           sh -n scripts/build-deb.sh scripts/test-build-deb.sh scripts/make-macos-app.sh
           sh scripts/test-build-deb.sh
 
@@ -101,9 +98,6 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
       - name: Install Linux packaging tools
         if: matrix.platform == 'linux'
         run: |
@@ -117,7 +111,7 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           args=(build --platform "$TARGET_PLATFORM")
           if [[ -n "$RELEASE_TAG" ]]; then args+=(--version "$RELEASE_TAG"); fi
-          node scripts/release.mjs "${args[@]}"
+          go run ./cmd/goto-release "${args[@]}"
       - name: Store the release assets
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -137,9 +131,9 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.ref || format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          node-version: '24'
+          go-version-file: go.mod
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: release-*
@@ -150,7 +144,7 @@ jobs:
         run: |
           args=(verify)
           if [[ -n "$RELEASE_TAG" ]]; then args+=(--version "$RELEASE_TAG"); fi
-          node scripts/release.mjs "${args[@]}"
+          go run ./cmd/goto-release "${args[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: checksums
@@ -171,9 +165,9 @@ jobs:
         with:
           ref: ${{ format('refs/tags/{0}', github.event.release.tag_name || inputs.tag) }}
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          node-version: '24'
+          go-version-file: go.mod
       - name: Download all six platform builds
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
@@ -184,4 +178,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: node scripts/release.mjs publish --version "$RELEASE_TAG"
+        run: go run ./cmd/goto-release publish --version "$RELEASE_TAG"

@@ -440,3 +440,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的版本号统一功能提交。
 - Done right: 先 `assert.ifError(result.error)`，再断言 status/stdout/stderr；需要子进程的发布测试在沙箱外执行。
 - Seen 1× (2026-12-03).
+
+**项目内维护和发布工具应优先沿用主语言 Go，不能仅为脚本便利引入另一套通用运行时。**
+- 2026-12-03 用户在版本号统一后质疑为何要依赖 Node.js 和 `.mjs`；上一版为了复用既有发布脚本而增加 Node 版本命令，扩大了 CI、本地环境和维护依赖，且并非版本管理本身所需。
+- 修复 commit：本条所在的 Go release tooling 迁移提交。
+- Done right: 版本更新、六平台命名、完整性校验、TAR/ZIP 和发布上传统一由 `cmd/goto-release` 实现；删除 Node 脚本与 `setup-node`，用 `go test` 覆盖 SemVer、配置原子更新、归档和防漂移规则。
+- Seen 1× (2026-12-03).
