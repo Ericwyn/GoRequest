@@ -136,7 +136,7 @@ func TestHeaderSummaryPopupAndEqualValueWidths(t *testing.T) {
 			if i == 0 {
 				x, w = r.X, r.W
 			} else if math.Abs(float64(r.X-x)) > .5 || math.Abs(float64(r.W-w)) > .5 {
-				t.Fatalf("header Value widths differ: %+v expected x=%g width=%g", r, x, w)
+				t.Fatalf("header Value widths differ at zoom %g: %+v expected x=%g width=%g", zoom, r, x, w)
 			}
 		}
 		if err := tt.Click("auto-headers-summary"); err != nil {

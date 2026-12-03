@@ -65,8 +65,13 @@ func TestCURLDraftDebugThenSaveWithoutEarlyWrites(t *testing.T) {
 	if a.Interop().ExportErr != "" || !strings.Contains(a.Interop().ExportPreviewText, server.URL) {
 		t.Fatalf("draft export: %s", a.Interop().ExportErr)
 	}
+	if !strings.Contains(a.Interop().ExportPreviewText, "local-token") {
+		t.Fatal("default cURL export should resolve draft credentials")
+	}
+	a.Interop().ExportCURLRedact = true
+	a.RefreshExportPreview()
 	if strings.Contains(a.Interop().ExportPreviewText, "local-token") {
-		t.Fatal("export leaked credentials")
+		t.Fatal("redacted cURL export leaked credentials")
 	}
 	a.saveActiveWithFeedback()
 	if a.saveAs == nil || !a.saveAs.open || len(ps.project.Requests) != 0 {

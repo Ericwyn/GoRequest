@@ -273,27 +273,42 @@ func (t *Tab) ensureTrailingBlank(kind kvKind) {
 
 // --- view ----------------------------------------------------------------
 
-// KV table density (§6): 36 DIP fields sit in 44 DIP rows, leaving 8 DIP
-// between inputs. The bordered panel around them hugs the content between a floor that keeps a few rows usable
-// and a ceiling past which the panel scrolls instead of growing further. The
-// inset accounts for the panel's hairline border so a full row is never cut.
+// KV table density (§6): the parameter/header table borrows the compact 28 DIP
+// field height instead of the regular 32 DIP form height. Fields sit directly
+// in a 30 DIP row with only a hairline separator, keeping long header lists
+// scannable without the visual weight of a stack of bordered text boxes.
 const (
-	kvRowHeight  float32 = 44
-	kvPanelFloor float32 = 108
+	kvRowHeight  float32 = 30
+	kvPanelFloor float32 = 60
 	kvPanelCeil  float32 = 320
 	kvPanelInset float32 = 2
 )
+
+// kvFieldHeight returns the compact editor height for the current interface
+// font. Large interface fonts grow the row instead of clipping the text.
+func kvFieldHeight(c *ui.Context) float32 {
+	return max(uikit.HeightCompact, uikit.ControlHeight(c)-4)
+}
+
+// kvRowHeightFor keeps the table dense at the default font while preserving a
+// little vertical breathing room around larger text.
+func kvRowHeightFor(c *ui.Context) float32 { return kvFieldHeight(c) + 2 }
 
 // kvPanelHeight is the height of the KV table showing rows rows: it follows the
 // content, clamped to [kvPanelFloor, kvPanelCeil], so a short table leaves no
 // large bordered blank below it and a long one scrolls inside the panel.
 func kvPanelHeight(rows int) float32 {
+	return kvPanelHeightFor(rows, kvRowHeight)
+}
+
+func kvPanelHeightFor(rows int, rowHeight float32) float32 {
 	if rows < 0 {
 		rows = 0
 	}
-	h := float32(rows)*kvRowHeight + kvPanelInset
-	if h < kvPanelFloor {
-		return kvPanelFloor
+	floor := max(kvPanelFloor, 2*rowHeight)
+	h := float32(rows)*rowHeight + kvPanelInset
+	if h < floor {
+		return floor
 	}
 	if h > kvPanelCeil {
 		return kvPanelCeil
@@ -515,13 +530,14 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 		}
 	})
 
-	// Column headers — shown once.
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(0, 8).Children(func() {
+	// Column headers — a light table band, not a second form section.
+	ui.Row(c).Height(26).Gap(8).AlignItems(ui.Center).Padding(0, 8).
+		BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline).Children(func() {
 		ui.Box(c).Width(16).Shrink(0)
 		ui.Text(c, m.Key).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Width(200)
 		ui.Text(c, m.Value).FontSize(uikit.UIFontSize(c, 12)).FontWeight(600).TextColor(p.Muted).Grow(1)
 		ui.Box(c).Width(14).Shrink(0)
-		ui.Box(c).Width(28).Shrink(0)
+		ui.Box(c).Width(24).Shrink(0)
 	})
 
 	curMode = tab.kvViewMode(kind)
@@ -560,7 +576,7 @@ func (a *App) kvForm(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind) {
 	// trailing ghost row to type into. Its height follows the row count (§6)
 	// rather than filling the pane, so no large blank is left behind; past
 	// the ceiling the Scroll inside scrolls.
-	ui.Box(c).Height(kvPanelHeight(len(rows))).FillWidth().Clip().Label("kv-table").Children(func() {
+	ui.Box(c).Height(kvPanelHeightFor(len(rows), kvRowHeightFor(c))).FillWidth().Clip().Label("kv-table").Children(func() {
 		ui.Scroll(c).Grow(1).FillWidth().Children(func() {
 			ui.Column(c).FillWidth().Children(func() {
 				prev := ""
@@ -588,7 +604,11 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 	m := a.msg()
 	p := uikit.PaletteFor(t)
 	blank := row.isBlank()
-	r := ui.Row(c).Key(row.ID).Label("kv-row:"+row.ID).Height(kvRowHeight).Gap(8).AlignItems(ui.Center).FillWidth().Padding(4, 8)
+	r := ui.Row(c).Key(row.ID).Label("kv-row:"+row.ID).Height(kvRowHeightFor(c)).Gap(8).
+		AlignItems(ui.Center).FillWidth().Padding(0, 8)
+	if !blank {
+		r.BorderWidth(0, 0, 1, 0).BorderColor(p.Hairline)
+	}
 	if r.Hovered() {
 		r.Background(p.Hover)
 	}
@@ -597,7 +617,8 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.Dirty = true
 		}
 		keyPh, valPh := kvCellPlaceholders(m, blank)
-		keyEl := ui.Autocomplete(c, &row.Name, suggestionsFor(kind)).Padding(2, 10).Height(kvRowHeight - 8).Width(200).Shrink(0).Placeholder(keyPh).Label("kv-key:" + row.ID)
+		keyEl := styleKVField(ui.Autocomplete(c, &row.Name, suggestionsFor(kind)), c, p).
+			Width(200).Shrink(0).Placeholder(keyPh).Label("kv-key:" + row.ID)
 		if tab.kvFocusID == row.ID && !tab.kvFocusVal {
 			keyEl.Focus()
 			tab.kvFocusID = ""
@@ -614,7 +635,8 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			tab.ensureTrailingBlank(kind)
 		}
 		vals := filterSuggestions(valueSuggestions(row.Name, kind), row.Value)
-		valEl := ui.Autocomplete(c, &row.Value, vals).Padding(2, 10).Height(kvRowHeight - 8).Grow(1).MinWidth(0).Placeholder(valPh).Label("kv-value:" + row.ID)
+		valEl := styleKVField(ui.Autocomplete(c, &row.Value, vals), c, p).
+			Grow(1).MinWidth(0).Placeholder(valPh).Label("kv-value:" + row.ID)
 		if tab.kvFocusID == row.ID && tab.kvFocusVal {
 			valEl.Focus()
 			tab.kvFocusID = ""
@@ -644,8 +666,8 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 			g.Label("kv-drag:" + row.ID).Drag(kvDrag{kind: kind, id: row.ID}).Tooltip(m.DragTip)
 		}
 		if blank {
-			ui.Box(c).Width(28).Shrink(0)
-		} else if uikit.ActionCursor(ui.Button(c, "✕")).Width(28).Height(28).Padding(0).Shrink(0).Label("kv-delete:" + row.ID).Clicked() {
+			ui.Box(c).Width(24).Shrink(0)
+		} else if b := uikit.IconButton(c, p, uikit.IconClose, m.Delete).Label("kv-delete:"+row.ID).Size(24, 24); b.Clicked() {
 			tab.removeRow(kind, row.ID)
 			tab.ensureTrailingBlank(kind)
 			tab.Dirty = true
@@ -656,4 +678,25 @@ func (a *App) kvRow(c *ui.Context, t *ui.Theme, tab *Tab, kind kvKind, row *KVRo
 		tab.moveRowTo(kind, src.id, row.ID)
 		tab.Dirty = true
 	}
+}
+
+// styleKVField makes a key/value editor read as a table cell: transparent at
+// rest, washed on hover, and outlined only while editing. Suggestions and
+// keyboard behavior still come from Autocomplete.
+func styleKVField(el ui.Element, c *ui.Context, p uikit.Palette) ui.Element {
+	background := ui.Transparent
+	switch {
+	case el.Focused():
+		background = p.InputFill
+	case el.Hovered():
+		background = p.Hover
+	}
+	el = el.Height(kvFieldHeight(c)).Padding(0, 8).Radius(4).
+		Background(background).BorderWidth(0)
+	if el.Focused() {
+		el.DrawOver(func(painter *ui.Painter, r ui.Rect) {
+			painter.Stroke(r, p.Focus, 4, 1)
+		})
+	}
+	return el
 }

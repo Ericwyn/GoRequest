@@ -395,18 +395,14 @@ func (a *App) docMenu(mm *ui.Menu, d *core.DocEntry, sel string) {
 
 // --- row actions ----------------------------------------------------------
 
-// newRequestInFolder opens the new-request form targeting folderRel (a
+// newRequestInFolder opens an unsaved HTTP request draft targeting folderRel (a
 // project-relative folder path, "" for the root).
 func (a *App) newRequestInFolder(folderRel string) {
 	ps := a.ps
 	if ps == nil {
 		return
 	}
-	a.formProject = ps
-	a.newReqFolder = folderRel
-	a.newReqName = ""
-	a.formErr = ""
-	a.newReqOpen = true
+	ps.openNewRequestDraft(folderRel, a.msg().NewRequest, core.ProtocolHTTP)
 }
 
 // duplicateRequest copies a request into the same folder under a new stable ID.

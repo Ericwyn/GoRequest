@@ -7,12 +7,16 @@ type interopMessages struct {
 	ImportMenuLabel                                                                 string
 	ImportCURLMenuLabel                                                             string
 	ExportMenuLabel                                                                 string
-	ExportCURLMenuLabel                                                             string
 	ExportHeaderButton                                                              string
+	ExportHeaderTooltip                                                             string
 	ExportBundleMenu                                                                string
 	UndoLastImportMenu                                                              string
 	ImportModalTitle                                                                string
 	ExportModalTitle                                                                string
+	CodeModalTitle                                                                  string
+	CodeLanguageLabel                                                               string
+	CodeScopeCURL                                                                   string
+	CodeFutureHint                                                                  string
 	SourceLabel                                                                     string
 	SourceCURL                                                                      string
 	SourcePostman                                                                   string
@@ -57,9 +61,21 @@ type interopMessages struct {
 	AllowOverwriteLabel      string
 	RefreshPreviewButton     string
 	CopyClipboardButton      string
+	CopySelectionButton      string
+	RedactCURL               string
 	SaveToFileButton         string
 	ExportPreviewHeading     string
 	ExportSecurityNote       string
+	ExportRawCredentialNote  string
+	ExportSelectionHint      string
+	ExportGroupSingle        string
+	ExportGroupBulk          string
+	ExportGroupEnvironment   string
+	ExportScopeCURL          string
+	ExportScopeRequestBundle string
+	ExportScopeFolder        string
+	ExportScopeProject       string
+	ExportScopeEnvironment   string
 	ExportSavedStatus        string
 
 	// Structured preview rendering. These keep the technical facts (IDs, paths,
@@ -163,13 +179,17 @@ var interopEN = interopMessages{
 	ImportBufferBusy:     "Save or discard edits and stop any active request before changing %s.",
 	ImportMenuLabel:      "Import (cURL / Postman / Bundle)…",
 	ImportCURLMenuLabel:  "Import from cURL…",
-	ExportMenuLabel:      "Export / Portable Bundle…",
-	ExportHeaderButton:   "Export",
-	ExportCURLMenuLabel:  "Copy as Redacted cURL…",
+	ExportMenuLabel:      "Export Requests / Collections…",
+	ExportHeaderButton:   "Generate Code",
+	ExportHeaderTooltip:  "Generate code for the current request",
 	ExportBundleMenu:     "Export Portable Bundle…",
 	UndoLastImportMenu:   "Undo Last Import",
 	ImportModalTitle:     "Import & Interoperability Preview",
-	ExportModalTitle:     "Export & Portable Package",
+	ExportModalTitle:     "Export Requests & Collections",
+	CodeModalTitle:       "Generate Code",
+	CodeLanguageLabel:    "Language",
+	CodeScopeCURL:        "Current request only · generates one executable cURL command.",
+	CodeFutureHint:       "cURL is available now; more languages can be added without changing this flow.",
 	SourceLabel:          "Import Source",
 	SourceCURL:           "cURL Command",
 	SourcePostman:        "Postman JSON",
@@ -202,8 +222,8 @@ var interopEN = interopMessages{
 	ImportAppliedStatus:  "Imported %d file change(s)",
 	ImportRolledBack:     "Rolled back last import",
 
-	ExportFormatLabel:        "Export Format & Scope",
-	ExportKindCURL:           "Redacted cURL",
+	ExportFormatLabel:        "Export format",
+	ExportKindCURL:           "cURL",
 	ExportKindPortableReq:    "Request Bundle",
 	ExportKindPortableFolder: "Folder Bundle",
 	ExportKindPortableProj:   "Project Bundle",
@@ -213,10 +233,22 @@ var interopEN = interopMessages{
 	OutputPathPlaceholder:    "/path/to/export.goto-bundle.zip or collection.json",
 	AllowOverwriteLabel:      "Allow Overwrite Existing File",
 	RefreshPreviewButton:     "Refresh Preview",
-	CopyClipboardButton:      "Copy Redacted Output",
+	CopyClipboardButton:      "Copy all",
+	CopySelectionButton:      "Copy selection",
+	RedactCURL:               "Redact",
 	SaveToFileButton:         "Export to File",
-	ExportPreviewHeading:     "Redacted Preview & Manifest Summary",
+	ExportPreviewHeading:     "Preview",
 	ExportSecurityNote:       "Real secrets, cookies, local history, device configs, reports, and host file paths are automatically excluded.",
+	ExportRawCredentialNote:  "This command contains live credentials and environment values. Copy it only in a trusted environment.",
+	ExportSelectionHint:      "Drag to select any part of the command, then copy the selection.",
+	ExportGroupSingle:        "Single request",
+	ExportGroupBulk:          "Collections & projects",
+	ExportGroupEnvironment:   "Environment",
+	ExportScopeCURL:          "Current request · one executable command. Other formats export a collection or package.",
+	ExportScopeRequestBundle: "Current request · a complete request definition.",
+	ExportScopeFolder:        "Selected folder · all requests in this folder.",
+	ExportScopeProject:       "Entire project · all requests in the project.",
+	ExportScopeEnvironment:   "Current environment · its variable set.",
 	ExportSavedStatus:        "Exported to %s",
 
 	RequestLabel:          "Request",
@@ -308,13 +340,17 @@ var interopZH = interopMessages{
 	ImportBufferBusy:     "请先保存或放弃编辑，并停止正在执行的请求，再变更 %s。",
 	ImportMenuLabel:      "导入 (cURL / Postman / 便携包)…",
 	ImportCURLMenuLabel:  "从 cURL 导入…",
-	ExportMenuLabel:      "导出 / 便携包…",
-	ExportHeaderButton:   "导出",
-	ExportCURLMenuLabel:  "复制为脱敏 cURL…",
+	ExportMenuLabel:      "导出请求 / 集合…",
+	ExportHeaderButton:   "生成代码",
+	ExportHeaderTooltip:  "为当前请求生成代码",
 	ExportBundleMenu:     "导出便携包…",
 	UndoLastImportMenu:   "撤销上次导入",
 	ImportModalTitle:     "导入与变更预览",
-	ExportModalTitle:     "导出与原生便携包",
+	ExportModalTitle:     "导出请求与集合",
+	CodeModalTitle:       "生成代码",
+	CodeLanguageLabel:    "语言",
+	CodeScopeCURL:        "仅当前请求 · 生成一条可执行 cURL 命令。",
+	CodeFutureHint:       "当前支持 cURL，后续可扩展更多语言，无需改变此流程。",
 	SourceLabel:          "导入来源",
 	SourceCURL:           "cURL 命令",
 	SourcePostman:        "Postman JSON",
@@ -347,8 +383,8 @@ var interopZH = interopMessages{
 	ImportAppliedStatus:  "已导入 %d 项文件变更",
 	ImportRolledBack:     "已回滚上次导入",
 
-	ExportFormatLabel:        "导出格式与范围",
-	ExportKindCURL:           "脱敏 cURL",
+	ExportFormatLabel:        "导出格式",
+	ExportKindCURL:           "cURL",
 	ExportKindPortableReq:    "单请求便携包",
 	ExportKindPortableFolder: "文件夹便携包",
 	ExportKindPortableProj:   "完整项目便携包",
@@ -358,10 +394,22 @@ var interopZH = interopMessages{
 	OutputPathPlaceholder:    "/path/to/export.goto-bundle.zip 或 collection.json",
 	AllowOverwriteLabel:      "允许覆盖同名文件",
 	RefreshPreviewButton:     "刷新预览",
-	CopyClipboardButton:      "复制脱敏内容",
+	CopyClipboardButton:      "复制全部",
+	CopySelectionButton:      "复制所选",
+	RedactCURL:               "脱敏",
 	SaveToFileButton:         "导出至文件",
-	ExportPreviewHeading:     "脱敏预览与便携包清单摘要",
+	ExportPreviewHeading:     "预览",
 	ExportSecurityNote:       "真实密钥、Cookie、执行历史、设备配置、测试报告及本机绝对路径已自动排除。",
+	ExportRawCredentialNote:  "此命令包含真实凭据和环境变量值，请只在可信环境中复制使用。",
+	ExportSelectionHint:      "可在命令中拖选任意片段，再复制所选内容。",
+	ExportGroupSingle:        "单个请求",
+	ExportGroupBulk:          "集合与项目",
+	ExportGroupEnvironment:   "环境",
+	ExportScopeCURL:          "仅当前请求 · 一条可执行命令；其他格式按集合或项目范围批量导出。",
+	ExportScopeRequestBundle: "仅当前请求 · 保留完整请求定义。",
+	ExportScopeFolder:        "所选文件夹 · 批量导出其中全部请求。",
+	ExportScopeProject:       "整个项目 · 批量导出项目内全部请求。",
+	ExportScopeEnvironment:   "当前环境 · 导出变量集合。",
 	ExportSavedStatus:        "已导出至 %s",
 
 	RequestLabel:          "请求",

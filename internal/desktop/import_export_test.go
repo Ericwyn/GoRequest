@@ -33,6 +33,28 @@ func TestDesktopImportModalCURLOpensUnsavedTab(t *testing.T) {
 	}
 }
 
+func TestDesktopCURLImportUsesMultilineEditor(t *testing.T) {
+	a, _ := openTestProject(t, "Multiline cURL import")
+	a.OpenImportCURLModal()
+	tt := ui.NewTester(a.InteropView, 1280, 860)
+	tt.Frame()
+	input, ok := tt.Find("curl-draft-input")
+	if !ok || input.H < 120 {
+		t.Fatalf("cURL import should use a multiline editor: %+v", input)
+	}
+	command := "curl -X POST https://api.example.com/v1/items \\\n  -H 'X-Test: one' \\\n  -d '{\"name\":\"demo\"}'"
+	a.Interop().CURLInput = command
+	if err := tt.Click("curl-draft-input"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type(command)
+	tt.Frame()
+	if a.Interop().CURLInput != command {
+		t.Fatalf("multiline cURL edit lost content: %q", a.Interop().CURLInput)
+	}
+}
+
 func TestDesktopImportModalPostmanConflictPolicyAndOpenAPITriage(t *testing.T) {
 	a, ps := openTestProject(t, "Desktop Interop Postman")
 	_ = a.InitFileSync()
@@ -134,28 +156,43 @@ func TestDesktopExportModalRedactedCURLPortableBundleAndOverwriteGuard(t *testin
 	a.StageImportPreview()
 	a.ConfirmAndApplyImport()
 	a.Interop().ImportOpen = false
+	a.mgr.secrets = staticSecrets{"bearer_token": "secret_export_tok_555"}
 
-	// Open Export modal in Redacted cURL mode
+	// Open Export modal in the default unredacted cURL mode.
 	a.OpenExportCURLForActiveRequest()
 	tt := ui.NewTester(a.InteropView, 1280, 860)
 	tt.Frame()
 
-	if !tt.HasText("Export & Portable Package") {
+	if !tt.HasText("Export") {
 		t.Fatalf("export modal title missing; texts=%v", tt.Texts())
 	}
-	for _, txt := range tt.Texts() {
-		if strings.Contains(txt, "secret_export_tok_555") {
-			t.Fatalf("raw secret leaked in Export modal preview: %q", txt)
-		}
+	if !strings.Contains(a.Interop().ExportPreviewText, "secret_export_tok_555") {
+		t.Fatalf("default cURL export should show live credentials: %s", a.Interop().ExportPreviewText)
 	}
-	if err := tt.Click("Copy Redacted Output"); err != nil {
-		t.Fatalf("click Copy Redacted Output: %v", err)
+	if err := tt.Click("Copy all"); err != nil {
+		t.Fatalf("click Copy all: %v", err)
 	}
 	tt.Frame()
 
-	// Switch to Project Bundle export and write to a file
-	if err := tt.Click("Project Bundle"); err != nil {
-		t.Fatalf("click Project Bundle: %v", err)
+	if err := tt.Click(a.interopMsg().RedactCURL); err != nil {
+		t.Fatalf("enable cURL redaction: %v", err)
+	}
+	tt.Frame()
+	if strings.Contains(a.Interop().ExportPreviewText, "secret_export_tok_555") {
+		t.Fatalf("raw secret leaked in redacted cURL preview: %s", a.Interop().ExportPreviewText)
+	}
+
+	// Code generation and collection export are separate dialogs. Close the
+	// generator, then open the collection/project export flow.
+	a.Interop().ExportOpen = false
+	a.OpenExportModal(ExportKindPortableProj)
+	tt = ui.NewTester(a.InteropView, 1280, 860)
+	tt.Frame()
+	if !tt.HasText("Project Bundle") {
+		t.Fatalf("project export dialog missing bundle formats: %v", tt.Texts())
+	}
+	if tt.HasText(a.interopMsg().RedactCURL) {
+		t.Fatal("cURL redaction leaked into collection export")
 	}
 	tt.Frame()
 

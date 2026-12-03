@@ -270,7 +270,7 @@ func (a *App) restoreSession() (restored, drafts, missing int) {
 					missing++
 					continue
 				}
-				ps.openRequest(&core.RequestEntry{Request: req})
+				ps.openRequest(&core.RequestEntry{Request: req, CollectionVars: ps.draftCollectionVars(st.DraftFolder)})
 				tab = ps.activeTab()
 				tab.Unsaved, tab.Dirty, tab.DraftFolder = true, true, st.DraftFolder
 				drafts++

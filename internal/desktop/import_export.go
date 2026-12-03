@@ -25,7 +25,7 @@ const (
 
 // Export kind constants for the Export modal segmented switch.
 const (
-	ExportKindRedactedCURL   = 0
+	ExportKindCURL           = 0
 	ExportKindPortableReq    = 1
 	ExportKindPortableFolder = 2
 	ExportKindPortableProj   = 3
@@ -53,10 +53,11 @@ type InteropState struct {
 
 	// Export modal state
 	ExportOpen         bool
-	ExportKind         int // ExportKindRedactedCURL..ExportKindPostmanEnv
+	ExportKind         int // ExportKindCURL..ExportKindPostmanEnv
 	ExportTargetFolder string
 	ExportTargetReqRel string
 	ExportTargetEnvID  string
+	ExportCURLRedact   bool
 	ExportOutputPath   string
 	ExportOverwrite    bool
 	ExportPreviewText  string
@@ -335,13 +336,14 @@ func (a *App) RollbackLastImport() {
 }
 
 // OpenExportModal opens the B08 Export modal for the given export kind and
-// generates the initial redacted preview.
+// generates its initial preview.
 func (a *App) OpenExportModal(kind int) {
 	if a == nil || a.ps == nil || a.ps.project == nil {
 		return
 	}
 	st := a.Interop()
 	st.ExportKind = kind
+	st.ExportCURLRedact = false
 	st.ExportErr = ""
 	st.ExportNotice = ""
 	st.ExportTargetEnvID = a.ps.currentEnv()
@@ -374,10 +376,20 @@ func (a *App) OpenExportModal(kind int) {
 	a.RefreshExportPreview()
 }
 
-// OpenExportCURLForActiveRequest opens the Export modal on the Redacted cURL
-// view for the currently active request tab.
+// OpenExportCURLForActiveRequest opens the Export modal on the runnable cURL
+// view for the currently active request tab, with redaction off by default.
 func (a *App) OpenExportCURLForActiveRequest() {
-	a.OpenExportModal(ExportKindRedactedCURL)
+	a.OpenExportModal(ExportKindCURL)
+}
+
+// OpenExportRedactedCURLForActiveRequest opens the same cURL export with its
+// redaction option enabled for callers that explicitly request a scrubbed
+// command.
+func (a *App) OpenExportRedactedCURLForActiveRequest() {
+	a.OpenExportModal(ExportKindCURL)
+	st := a.Interop()
+	st.ExportCURLRedact = true
+	a.RefreshExportPreview()
 }
 
 // OpenExportForRequest opens the Export modal targeting a specific request ID.
@@ -408,8 +420,8 @@ func (a *App) OpenExportForFolder(folderRel string, kind int) {
 	a.RefreshExportPreview()
 }
 
-// RefreshExportPreview computes the redacted preview for the selected export
-// format and scope without writing to disk.
+// RefreshExportPreview computes the preview for the selected export format and
+// scope without writing to disk.
 func (a *App) RefreshExportPreview() {
 	if a == nil || a.ps == nil || a.ps.project == nil {
 		return
@@ -425,14 +437,15 @@ func (a *App) RefreshExportPreview() {
 	p := a.ps.project
 
 	switch st.ExportKind {
-	case ExportKindRedactedCURL:
+	case ExportKindCURL:
 		entry := a.resolveExportRequestEntry(st.ExportTargetReqRel)
 		if entry == nil {
-			st.ExportErr = "Select or open an HTTP request to generate a redacted cURL command."
+			st.ExportErr = "Select or open an HTTP request to generate a cURL command."
 			return
 		}
 		// Export the editor snapshot without saving or mutating the project.
 		// A selected request may also have a dirty, currently inactive tab.
+		var sourceTab *Tab
 		for _, tab := range a.ps.tabs {
 			if tab.Kind == "request" && tab.Entry != nil && tab.Entry.Request.ID == entry.Request.ID {
 				request, err := requestFromTab(tab)
@@ -443,10 +456,23 @@ func (a *App) RefreshExportPreview() {
 				copy := *entry
 				copy.Request = request
 				entry = &copy
+				sourceTab = tab
 				break
 			}
 		}
-		res, err := core.ExportRedactedCURL(p, entry, st.ExportTargetEnvID, nil)
+		secrets := a.mgrSecrets()
+		if sourceTab != nil {
+			secrets = a.secretsForTab(sourceTab)
+		}
+		var (
+			res *core.CURLExportResult
+			err error
+		)
+		if st.ExportCURLRedact {
+			res, err = core.ExportRedactedCURL(p, entry, st.ExportTargetEnvID, secrets)
+		} else {
+			res, err = core.ExportCURL(p, entry, st.ExportTargetEnvID, secrets)
+		}
 		if err != nil {
 			st.ExportErr = err.Error()
 			return
@@ -556,8 +582,9 @@ func (a *App) resolveExportRequestEntry(relOrID string) *core.RequestEntry {
 	return nil
 }
 
-// CopyExportPreviewToClipboard copies the current redacted export preview text
-// to the system clipboard.
+// CopyExportPreviewToClipboard copies the current export preview text to the
+// system clipboard. For the default cURL format this intentionally includes
+// the resolved credentials the local user selected for export.
 func (a *App) CopyExportPreviewToClipboard(c *ui.Context) {
 	if a == nil {
 		return
@@ -599,7 +626,7 @@ func (a *App) ExecuteExportToFile() {
 
 	p := a.ps.project
 	switch st.ExportKind {
-	case ExportKindRedactedCURL:
+	case ExportKindCURL:
 		a.RefreshExportPreview()
 		if st.ExportErr != "" {
 			return

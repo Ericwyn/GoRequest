@@ -271,8 +271,7 @@ func TestInteropMenusFollowLanguage(t *testing.T) {
 	for _, want := range []string{
 		"导入 (cURL / Postman / 便携包)…",
 		"从 cURL 导入…",
-		"导出 / 便携包…",
-		"复制为脱敏 cURL…",
+		"导出请求 / 集合…",
 		"撤销上次导入",
 	} {
 		assertHasText(t, tt, want)

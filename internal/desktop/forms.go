@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
@@ -13,18 +14,15 @@ import (
 // dirty-tab close dialogs. Each is a real MyGo modal; their state lives on App
 // and is captured per project so a project switch cannot misdirect an action.
 
-// openNewRequest opens the new-request form targeting the currently selected
-// folder (or the root when no folder is selected).
+// openNewRequest opens an unsaved HTTP request draft targeting the currently
+// selected folder (or the root when no folder is selected). Naming and writing
+// happen only on the first explicit save.
 func (a *App) openNewRequest() {
 	ps := a.ps
 	if ps == nil {
 		return
 	}
-	a.formProject = ps
-	a.newReqFolder = ps.selectedFolder()
-	a.newReqName = ""
-	a.formErr = ""
-	a.newReqOpen = true
+	ps.openNewRequestDraft(ps.selectedFolder(), a.msg().NewRequest, core.ProtocolHTTP)
 }
 
 // submitNewRequest validates and creates the request, then opens its tab.

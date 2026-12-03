@@ -109,6 +109,21 @@ func TestCURLImportPreviewApplyRollbackAndSecretScrubbing(t *testing.T) {
 	if !strings.Contains(curlOut.Command, "{{secret.bearer_token}}") {
 		t.Fatalf("expected {{secret.bearer_token}} placeholder in exported curl:\n%s", curlOut.Command)
 	}
+	rawOut, err := ExportCURL(p, entry, "dev", MapSecrets{
+		"bearer_token": "sk_live_super_secret_987654",
+		"x_api_key":    "ak_secret_11223344",
+	})
+	if err != nil {
+		t.Fatalf("ExportCURL: %v", err)
+	}
+	for _, want := range []string{"sk_live_super_secret_987654", "ak_secret_11223344"} {
+		if !strings.Contains(rawOut.Command, want) {
+			t.Fatalf("ExportCURL did not resolve %q:\n%s", want, rawOut.Command)
+		}
+	}
+	if strings.Contains(rawOut.Command, "***") || strings.Contains(rawOut.Command, "{{secret.") {
+		t.Fatalf("unredacted export still contains redaction placeholders:\n%s", rawOut.Command)
+	}
 
 	// Rollback and verify both disk and in-memory state are restored
 	if err := receipt.Rollback(); err != nil {

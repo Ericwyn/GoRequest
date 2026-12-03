@@ -68,9 +68,8 @@ func (a *App) curlDraftImportModal(c *ui.Context, t *ui.Theme, st *InteropState)
 					}
 					ui.Text(c, im.CURLDraftHint).TextColor(t.TextMuted)
 					ui.Text(c, im.CURLInputLabel).TextColor(t.TextMuted)
-					if uikit.TextInput(c, &st.CURLInput).FillWidth().Label("curl-draft-input").Placeholder(im.CURLPlaceholder).Submitted() {
-						a.OpenCURLDraft()
-					}
+					uikit.TextArea(c, &st.CURLInput).FillWidth().Height(150).Font(a.codeFont()).FontSize(12).
+						Label("curl-draft-input").Placeholder(im.CURLPlaceholder)
 					if st.ImportErr != "" {
 						ui.Text(c, a.displayImportError(st.ImportErr)).TextColor(t.Danger)
 					}

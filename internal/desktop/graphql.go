@@ -210,18 +210,14 @@ func (ps *projectState) createGraphQLIn(folderRel, name string) (*core.RequestEn
 	return entry, nil
 }
 
-// openNewGraphQL creates a GraphQL request in the selected folder (or root).
+// openNewGraphQL opens an unsaved GraphQL request draft in the selected folder
+// (or root). The first explicit save chooses its name and writes the file.
 func (a *App) openNewGraphQL() {
 	ps := a.ps
 	if ps == nil {
 		return
 	}
-	entry, err := ps.createGraphQLIn(ps.selectedFolder(), a.gqlMsg().NewGraphQLDefaultName)
-	if err != nil {
-		a.status = err.Error()
-		return
-	}
-	a.status = translate(a.msg().Created, entry.RelPath)
+	ps.openNewRequestDraft(ps.selectedFolder(), a.gqlMsg().NewGraphQLDefaultName, core.ProtocolGraphQL)
 }
 
 // gqlRefreshAnalysis reparses the document only when its text changed. When a

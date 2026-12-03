@@ -43,9 +43,9 @@ func TestFolderTreeCreateAndOpenThroughView(t *testing.T) {
 		t.Fatalf("folder not visible in tree; texts=%v", tt.Texts())
 	}
 
-	// The new-request form targets the selected folder. The header's single
-	// creation entry is the icon-only menu, whose first item is New Request;
-	// choosing it with the keyboard keeps this a real widget interaction.
+	// The header's single creation entry is the icon-only menu, whose first
+	// item is New Request. It opens an unsaved draft immediately in the selected
+	// folder, without a naming dialog or any project write.
 	if err := tt.Click(a.msg().NewRequest); err != nil {
 		t.Fatalf("open new menu: %v", err)
 	}
@@ -53,18 +53,22 @@ func TestFolderTreeCreateAndOpenThroughView(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if !tt.HasText("Target folder: alpha") {
-		t.Fatalf("new request form should show the selected folder; texts=%v", tt.Texts())
+	tab := ps.activeTab()
+	if tab == nil || !tab.Unsaved || tab.DraftFolder != "collections/alpha" {
+		t.Fatalf("new request draft missing: %+v", tab)
 	}
-	a.newReqName = "Ping"
-	if err := tt.Click("Create"); err != nil {
-		t.Fatalf("click Create request: %v", err)
+	if len(ps.project.Requests) != 0 || a.newReqOpen {
+		t.Fatal("new request must stay in memory until an explicit save")
 	}
 	if len(ps.tabs) != 1 {
 		t.Fatalf("new request tab not opened, got %d tabs", len(ps.tabs))
 	}
-	if tab := ps.activeTab(); tab == nil || tab.Entry == nil || tab.Entry.RelPath != "collections/alpha/ping.request.yaml" {
-		t.Fatalf("request created in wrong place: %+v", ps.activeTab())
+	tab.URL = "{{baseUrl}}/ping"
+	a.openRequestSaveAs(tab)
+	a.saveAs.name = "Ping"
+	a.submitRequestSaveAs()
+	if tab.Unsaved || tab.Entry.RelPath != "collections/alpha/ping.request.yaml" {
+		t.Fatalf("request saved in wrong place: %+v", tab)
 	}
 	tt.Frame()
 	if !tt.HasText("Ping") {

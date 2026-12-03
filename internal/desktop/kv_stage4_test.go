@@ -1,8 +1,10 @@
 package desktop
 
 import (
+	"math"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -108,9 +110,9 @@ func TestKVTabFirstCellShiftTabStays(t *testing.T) {
 	}
 }
 
-// TestKVPanelHeightFollowsRows verifies §6 density: the bordered table hugs its
-// rows between a usable floor and a scroll-inducing ceiling instead of filling
-// the pane with bordered blank space.
+// TestKVPanelHeightFollowsRows verifies §6 density: the table hugs its rows
+// between a usable floor and a scroll-inducing ceiling instead of filling the
+// pane with blank space.
 func TestKVPanelHeightFollowsRows(t *testing.T) {
 	cases := []struct {
 		rows int
@@ -118,11 +120,12 @@ func TestKVPanelHeightFollowsRows(t *testing.T) {
 	}{
 		{0, kvPanelFloor},
 		{1, kvPanelFloor},
-		{2, kvPanelFloor},
+		{2, 2*kvRowHeight + kvPanelInset},
 		{3, 3*kvRowHeight + kvPanelInset},
 		{6, 6*kvRowHeight + kvPanelInset},
-		{8, kvPanelCeil},
-		{9, kvPanelCeil},
+		{8, 8*kvRowHeight + kvPanelInset},
+		{9, 9*kvRowHeight + kvPanelInset},
+		{11, kvPanelCeil},
 		{100, kvPanelCeil},
 	}
 	for _, c := range cases {
@@ -135,7 +138,50 @@ func TestKVPanelHeightFollowsRows(t *testing.T) {
 	if kvPanelHeight(4) <= kvPanelHeight(3) {
 		t.Errorf("panel height must grow with rows: 4 rows=%v, 3 rows=%v", kvPanelHeight(4), kvPanelHeight(3))
 	}
-	if kvPanelHeight(8) > kvPanelCeil {
-		t.Errorf("panel height %v exceeds the ceiling %v", kvPanelHeight(8), kvPanelCeil)
+	if kvPanelHeight(12) > kvPanelCeil {
+		t.Errorf("panel height %v exceeds the ceiling %v", kvPanelHeight(12), kvPanelCeil)
+	}
+}
+
+// TestKVCompactTableRowsGeometry locks the high-density parameter/header form
+// requested for parity with Apifox: a 28 DIP editor in a 30 DIP row at the
+// default interface font, with both fields sharing one visual table line.
+func TestKVCompactTableRowsGeometry(t *testing.T) {
+	for _, zoom := range []float32{1, 1.3, 2} {
+		a, tab := headerLayoutFixture(t)
+		tt := ui.NewTester(func(c *ui.Context) {
+			c.SetZoom(zoom)
+			ui.Column(c).Padding(8).Gap(4).Fill().Children(func() {
+				a.kvForm(c, c.Theme(), tab, kvHeader)
+			})
+		}, 1200, 500)
+		tt.Advance(time.Second)
+
+		for _, row := range tab.HeaderRows {
+			rowRect, ok := tt.Find("kv-row:" + row.ID)
+			if !ok {
+				t.Fatalf("row %s missing at zoom %g", row.ID, zoom)
+			}
+			key, keyOK := tt.Find("kv-key:" + row.ID)
+			value, valueOK := tt.Find("kv-value:" + row.ID)
+			if !keyOK || !valueOK {
+				t.Fatalf("row %s editors missing at zoom %g", row.ID, zoom)
+			}
+			if math.Abs(float64(rowRect.H-kvRowHeight*zoom)) > .5 {
+				t.Fatalf("row height = %g, want compact %g at zoom %g", rowRect.H, kvRowHeight*zoom, zoom)
+			}
+			if math.Abs(float64(key.H-(kvRowHeight-2)*zoom)) > .5 || math.Abs(float64(value.H-key.H)) > .5 {
+				t.Fatalf("field heights differ from compact row: key=%+v value=%+v zoom=%g", key, value, zoom)
+			}
+			if key.X >= value.X || key.X+key.W > value.X {
+				t.Fatalf("key/value overlap: key=%+v value=%+v", key, value)
+			}
+			if !row.isBlank() {
+				remove, ok := tt.Find("kv-delete:" + row.ID)
+				if !ok || math.Abs(float64(remove.W-24*zoom)) > .5 || math.Abs(float64(remove.H-24*zoom)) > .5 {
+					t.Fatalf("delete control should be a compact 24 DIP icon target: %+v zoom=%g", remove, zoom)
+				}
+			}
+		}
 	}
 }

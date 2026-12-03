@@ -31,7 +31,7 @@ func TestHeaderActionHeightsMatch(t *testing.T) {
 					if !ok {
 						t.Fatal("environment trigger missing")
 					}
-					for _, label := range []string{a.interopMsg().ExportCURLMenuLabel, a.msg().NewRequest} {
+					for _, label := range []string{a.interopMsg().ExportHeaderTooltip, a.msg().NewRequest} {
 						b, ok := tt.Find(label)
 						if !ok {
 							t.Fatalf("missing header action %q", label)
@@ -65,23 +65,27 @@ func TestHeaderExportOpensCURLFromUnsavedEditor(t *testing.T) {
 	tab.Dirty = true
 	tt := newHeaderTester(a, ps)
 	tt.Frame()
-	if err := tt.Click(a.interopMsg().ExportCURLMenuLabel); err != nil {
+	if err := tt.Click(a.interopMsg().ExportHeaderButton); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	st := a.Interop()
-	if !st.ExportOpen || st.ExportKind != ExportKindRedactedCURL || st.ExportErr != "" {
+	if !st.ExportOpen || st.ExportKind != ExportKindCURL || st.ExportErr != "" {
 		t.Fatalf("export did not open: %+v", st)
+	}
+	if st.ExportCURLRedact {
+		t.Fatal("cURL redaction must start unchecked")
 	}
 	for _, want := range []string{"curl", "POST", "https://api.example.com/unsaved", "page=42", "X-Export: draft"} {
 		if !strings.Contains(st.ExportPreviewText, want) {
 			t.Fatalf("missing %q: %s", want, st.ExportPreviewText)
 		}
 	}
-	for _, secret := range []string{"private-export-token", "disabled=hidden"} {
-		if strings.Contains(st.ExportPreviewText, secret) {
-			t.Fatalf("unexpected %q in export", secret)
-		}
+	if !strings.Contains(st.ExportPreviewText, "private-export-token") {
+		t.Fatalf("default cURL export should be unredacted: %s", st.ExportPreviewText)
+	}
+	if strings.Contains(st.ExportPreviewText, "disabled=hidden") {
+		t.Fatal("disabled query row leaked into export")
 	}
 	if !tab.Dirty || tab.Entry.Request.HTTP.URL != originalURL {
 		t.Fatal("export saved or mutated the request")
@@ -92,6 +96,124 @@ func TestHeaderExportOpensCURLFromUnsavedEditor(t *testing.T) {
 	for _, label := range []string{a.interopMsg().CopyClipboardButton, a.interopMsg().SaveToFileButton} {
 		if !modal.HasText(label) {
 			t.Fatalf("export dialog missing %q", label)
+		}
+	}
+
+	// The read-only code preview supports text selection, and selecting a range
+	// exposes a dedicated copy-selection action instead of forcing a full copy.
+	modal.Click("export-preview-text")
+	modal.Key(ui.Cmd, ui.KeyA)
+	modal.Frame()
+	if !modal.HasText(a.interopMsg().CopySelectionButton) {
+		t.Fatalf("copy-selection action missing; texts=%v", modal.Texts())
+	}
+	if err := modal.Click(a.interopMsg().CopySelectionButton); err != nil {
+		t.Fatal(err)
+	}
+	modal.Frame()
+	if st.ExportNotice == "" {
+		t.Fatal("copy-selection action did not confirm the copy")
+	}
+	if err := modal.Click(a.interopMsg().RedactCURL); err != nil {
+		t.Fatal(err)
+	}
+	modal.Frame()
+	if !st.ExportCURLRedact || strings.Contains(st.ExportPreviewText, "private-export-token") {
+		t.Fatalf("redaction toggle did not scrub cURL: redact=%v text=%s", st.ExportCURLRedact, st.ExportPreviewText)
+	}
+}
+
+func TestHeaderExportButtonSitsBeforeEnvironment(t *testing.T) {
+	a, ps := openTestProject(t, "Header order")
+	openRequestTabs(t, ps, "Order request")
+	tt := newHeaderTester(a, ps)
+	tt.Frame()
+	export, ok := tt.Find(a.interopMsg().ExportHeaderButton)
+	if !ok {
+		t.Fatal("export action missing")
+	}
+	env, ok := tt.Find("dev")
+	if !ok {
+		t.Fatal("environment trigger missing")
+	}
+	if export.X+export.W > env.X {
+		t.Fatalf("export should precede environment: export=%+v env=%+v", export, env)
+	}
+}
+
+func TestCodeGenerationIsSeparateFromCollectionExport(t *testing.T) {
+	a, ps := openTestProject(t, "Code generation")
+	openRequestTabs(t, ps, "Generate this request")
+
+	tt := newHeaderTester(a, ps)
+	tt.Frame()
+	if !tt.HasText(a.interopMsg().ExportHeaderButton) {
+		t.Fatalf("generate-code entry missing: %v", tt.Texts())
+	}
+	if err := tt.Click(a.interopMsg().ExportHeaderButton); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	code := ui.NewTester(a.InteropView, 1280, 860)
+	code.Frame()
+	if a.Interop().ExportKind != ExportKindCURL {
+		t.Fatalf("code generation opened wrong mode: %d", a.Interop().ExportKind)
+	}
+	if !code.HasText(a.interopMsg().CodeModalTitle) {
+		t.Fatalf("code generation title missing: %v", code.Texts())
+	}
+	for _, packageLabel := range []string{a.interopMsg().ExportKindPostmanCol, a.interopMsg().ExportKindPortableProj} {
+		if code.HasText(packageLabel) {
+			t.Fatalf("package format %q leaked into code generation", packageLabel)
+		}
+	}
+	if !code.HasText("export-preview-text") {
+		t.Fatalf("code preview missing: %v", code.Texts())
+	}
+
+	a.Interop().ExportOpen = false
+	a.OpenExportModal(ExportKindPortableProj)
+	pkg := ui.NewTester(a.InteropView, 1280, 860)
+	pkg.Frame()
+	if !pkg.HasText(a.interopMsg().ExportModalTitle) {
+		t.Fatalf("collection export title missing: %v", pkg.Texts())
+	}
+	for _, codeLabel := range []string{a.interopMsg().RedactCURL, a.interopMsg().CodeLanguageLabel} {
+		if pkg.HasText(codeLabel) {
+			t.Fatalf("code-generation control %q leaked into collection export", codeLabel)
+		}
+	}
+	for _, packageLabel := range []string{a.interopMsg().ExportGroupSingle, a.interopMsg().ExportGroupBulk, a.interopMsg().ExportKindPortableProj} {
+		if !pkg.HasText(packageLabel) {
+			t.Fatalf("collection export missing %q: %v", packageLabel, pkg.Texts())
+		}
+	}
+}
+
+func TestExportModalStaysUsableAtLargeFontAndCompactWindow(t *testing.T) {
+	for _, zoom := range []float32{1, 2} {
+		for _, size := range []int{14, 20} {
+			a, ps := openTestProject(t, "Export layout")
+			a.mgr.cfg.cfg.InterfaceScale = zoom
+			a.mgr.cfg.cfg.InterfaceFontSize = size
+			openRequestTabs(t, ps, "Export layout")
+			a.OpenExportCURLForActiveRequest()
+			tt := ui.NewTester(a.InteropView, int(900*zoom), int(640*zoom))
+			tt.Advance(time.Second)
+			windowW, windowH := float32(900*zoom), float32(640*zoom)
+			for _, label := range []string{a.interopMsg().CopyClipboardButton, a.interopMsg().SaveToFileButton, a.interopMsg().CloseButton, "export-preview-text"} {
+				r, ok := tt.Find(label)
+				if !ok || r.W <= 0 || r.H <= 0 || r.X < 0 || r.Y < 0 || r.X+r.W > windowW || r.Y+r.H > windowH {
+					t.Fatalf("%q inaccessible at font=%d zoom=%g: %+v", label, size, zoom, r)
+				}
+			}
+			if err := tt.Click(a.interopMsg().CloseButton); err != nil {
+				t.Fatal(err)
+			}
+			tt.Frame()
+			if a.Interop().ExportOpen {
+				t.Fatalf("close did not work at font=%d zoom=%g", size, zoom)
+			}
 		}
 	}
 }
@@ -126,10 +248,19 @@ func TestHeaderExportPreviews(t *testing.T) {
 		tt := ui.NewTester(a.View, 1290, 780)
 		tt.Advance(time.Second)
 		writeRGBA(t, tt.Image(), out, fmt.Sprintf("header-export-dark%v.png", dark))
-		if err := tt.Click(a.interopMsg().ExportCURLMenuLabel); err != nil {
+		if err := tt.Click(a.interopMsg().ExportHeaderButton); err != nil {
 			t.Fatal(err)
 		}
 		tt.Advance(time.Second)
 		writeRGBA(t, tt.Image(), out, fmt.Sprintf("curl-export-dark%v.png", dark))
+		a.Interop().ExportOpen = false
+		a.OpenExportModal(ExportKindPortableProj)
+		tt.Frame()
+		writeRGBA(t, tt.Image(), out, fmt.Sprintf("collection-export-dark%v.png", dark))
+		a.Interop().ExportOpen = false
+		a.OpenImportCURLModal()
+		a.Interop().CURLInput = "curl -X POST https://api.example.com/v1/items \\\n  -H 'Authorization: Bearer example' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"demo\"}'"
+		tt.Frame()
+		writeRGBA(t, tt.Image(), out, fmt.Sprintf("curl-import-dark%v.png", dark))
 	}
 }

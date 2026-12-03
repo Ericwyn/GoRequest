@@ -514,6 +514,9 @@ func TestWebSocketWorkspaceEntryFromNewMenuAndTree(t *testing.T) {
 	if tab == nil || !isWebSocketTab(tab) {
 		t.Fatal("the new menu must open a WebSocket tab")
 	}
+	if !tab.Unsaved || len(ps.project.Requests) != 0 {
+		t.Fatal("a new WebSocket request must remain an unsaved draft")
+	}
 	for _, want := range []string{"WS", "Connect", "Headers", "Auth", "Settings", "Messages"} {
 		if !tt.HasText(want) {
 			t.Fatalf("WebSocket workspace missing %q: %v", want, tt.Texts())
@@ -530,13 +533,19 @@ func TestWebSocketWorkspaceEntryFromNewMenuAndTree(t *testing.T) {
 		t.Fatalf("settings pane missing WebSocket options: %v", tt.Texts())
 	}
 
-	// Close the tab, then reopen it from the project tree.
+	// Save the draft explicitly, then close and reopen it from the project tree.
+	a.openRequestSaveAs(tab)
+	a.saveAs.name = "Socket"
+	a.submitRequestSaveAs()
+	if tab.Unsaved || len(ps.project.Requests) != 1 {
+		t.Fatal("saving a WebSocket draft must create the project request")
+	}
 	a.startClose(ps, []*Tab{tab})
 	tt.Frame()
 	if len(ps.tabs) != 0 {
 		t.Fatalf("tab not closed: %d", len(ps.tabs))
 	}
-	if err := tt.Click("WebSocket"); err != nil {
+	if err := tt.Click(tab.Entry.Request.Name); err != nil {
 		t.Fatalf("reopen from tree: %v", err)
 	}
 	tt.Frame()

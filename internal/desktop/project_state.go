@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"crypto/rand"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -297,6 +298,83 @@ func (ps *projectState) createRequestIn(folderRel, name string) (*core.RequestEn
 	ps.openRequest(entry)
 	ps.sel = "req:" + entry.Request.ID
 	return entry, nil
+}
+
+// openNewRequestDraft opens a request that exists only in the workspace until
+// the user explicitly saves it. HTTP, WebSocket and GraphQL share this path so
+// every "new request" action can be debugged immediately without choosing a
+// name or writing a project file first.
+func (ps *projectState) openNewRequestDraft(folderRel, name, protocol string) *Tab {
+	if ps == nil || ps.project == nil {
+		return nil
+	}
+	if strings.TrimSpace(name) == "" {
+		name = "New Request"
+	}
+	req := &core.Request{
+		SchemaVersion: core.SupportedSchemaVersion,
+		ID:            "draft-" + rand.Text(),
+		Name:          strings.TrimSpace(name),
+		Protocol:      protocol,
+		HTTP:          &core.HTTPDef{Method: "GET", URL: "{{baseUrl}}"},
+	}
+	switch protocol {
+	case core.ProtocolWebSocket:
+		req.HTTP = &core.HTTPDef{Method: core.WebSocketMethod, URL: "{{wsUrl}}"}
+		req.WS = &core.WSDef{}
+	case core.ProtocolGraphQL:
+		req.HTTP = &core.HTTPDef{Method: "POST", URL: "{{baseUrl}}"}
+		req.GraphQL = &core.GraphQLDef{Document: "query {\n  __typename\n}"}
+	}
+	entry := &core.RequestEntry{Request: req, CollectionVars: ps.draftCollectionVars(folderRel)}
+	ps.openRequest(entry)
+	tab := ps.activeTab()
+	if tab == nil {
+		return nil
+	}
+	tab.Unsaved = true
+	tab.DraftFolder = folderRel
+	tab.Dirty = true
+	tab.Baseline = ""
+	tab.focusURL = true
+	ps.sel = ""
+	return tab
+}
+
+// draftCollectionVars resolves folder-inherited variables for a request that
+// has not been assigned a file path yet. Project and environment variables are
+// merged later by Project.ResolveVars.
+func (ps *projectState) draftCollectionVars(folderRel string) map[string]string {
+	if ps == nil || ps.project == nil {
+		return nil
+	}
+	target := filepath.ToSlash(strings.TrimSpace(folderRel))
+	if target == "" {
+		return nil
+	}
+	if target != "" && !strings.HasPrefix(target, "collections/") && target != "collections" {
+		target = "collections/" + target
+	}
+	var layers []map[string]string
+	var walk func([]*core.CollectionEntry) bool
+	walk = func(nodes []*core.CollectionEntry) bool {
+		for _, n := range nodes {
+			if n == nil || (target != "" && !isUnder(target, n.RelPath)) {
+				continue
+			}
+			layers = append(layers, n.Vars)
+			if target == "" || n.RelPath == target || walk(n.Children) {
+				return true
+			}
+			layers = layers[:len(layers)-1]
+		}
+		return false
+	}
+	walk(ps.project.Collections)
+	if len(layers) == 0 {
+		return nil
+	}
+	return core.MergeVars(layers...)
 }
 
 // createWebSocketIn creates a protocol: websocket request in folderRel ("" for

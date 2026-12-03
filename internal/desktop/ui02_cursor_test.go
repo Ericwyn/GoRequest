@@ -44,15 +44,13 @@ func TestUI02WorkspaceCursorTargetsAndRename(t *testing.T) {
 	ui02DesktopHover(t, tt, a.msg().Rename, ui.CursorText)
 	ps.renaming = ""
 	tt.Frame()
-	// Existing modal actions and read-only title retain distinct feedback.
+	// New requests enter the workspace immediately as drafts; the save action
+	// remains available without a blocking naming dialog.
 	a.openNewRequest()
 	tt.Frame()
-	ui02DesktopHover(t, tt, a.msg().Create, ui.CursorPointer)
-	if err := tt.Click(a.msg().Cancel); err != nil {
-		t.Fatal(err)
-	}
-	if a.newReqOpen {
-		t.Fatal("Cancel did not dismiss new request form")
+	newTab := a.ps.activeTab()
+	if newTab == nil || !newTab.Unsaved || a.newReqOpen {
+		t.Fatalf("new request should open as an unsaved draft: tab=%+v modal=%v", newTab, a.newReqOpen)
 	}
 }
 

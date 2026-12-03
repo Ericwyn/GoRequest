@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/Ericwyn/goto/internal/core"
 	"github.com/Ericwyn/goto/internal/desktop/uikit"
 )
 
@@ -48,16 +49,18 @@ func (a *App) workspaceHeader(c *ui.Context, t *ui.Theme, ps *projectState) {
 		uikit.MenuButton(c, ps.name(), func(mm *ui.Menu) { a.buildProjectMenu(c, mm, ps) }).Shrink(0)
 		a.headerPath(c, t, ps)
 		windowDragSpacer(c, 8)
-		// Environment area: a fixed single-line label (never wraps) + selector,
-		// followed by request export. Saving lives beside Send in the editor.
-		ui.Text(c, m.EnvLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine().Width(32).Shrink(0)
-		a.envMenu(c, ps)
+		// Export precedes the environment selector so it reads as a project
+		// action rather than a trailing control wedged beside the new menu.
 		if tab := ps.activeTab(); tab != nil && tab.Kind == "request" && tab.Entry != nil && !isWebSocketTab(tab) {
 			im := a.interopMsg()
-			if headerActionButton(c, p, im.ExportHeaderButton, im.ExportCURLMenuLabel, false).Clicked() {
+			if headerActionButton(c, p, im.ExportHeaderButton, im.ExportHeaderTooltip, false).Clicked() {
 				a.OpenExportCURLForActiveRequest()
 			}
 		}
+		// Environment area: a fixed single-line label (never wraps) + selector.
+		// Saving lives beside Send in the editor.
+		ui.Text(c, m.EnvLabel).FontSize(uikit.UIFontSize(c, 12)).TextColor(p.Muted).SingleLine().Width(32).Shrink(0)
+		a.envMenu(c, ps)
 		if !ps.canEditEnv() {
 			ui.Text(c, m.SelectEnvHint).FontSize(uikit.UIFontSize(c, 11)).TextColor(p.Faint).SingleLine().Shrink(0)
 		}
@@ -143,12 +146,7 @@ func (a *App) openNewWebSocket() {
 	if ps == nil {
 		return
 	}
-	entry, err := ps.createWebSocketIn(ps.selectedFolder(), a.wsWorkspaceMsg().NewWebSocketDefaultName)
-	if err != nil {
-		a.status = err.Error()
-		return
-	}
-	a.status = translate(a.msg().Created, entry.RelPath)
+	ps.openNewRequestDraft(ps.selectedFolder(), a.wsWorkspaceMsg().NewWebSocketDefaultName, core.ProtocolWebSocket)
 }
 
 // envMenu draws the environment selector. Its menu previews the current

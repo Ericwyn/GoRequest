@@ -127,7 +127,10 @@ func TestTabRenameTextFitsAndKVRowsHaveSpace(t *testing.T) {
 							if i > 0 {
 								prev, _ := tt.Find("kv-value:" + rows[i-1].ID)
 								gap := value.Y - prev.Y - prev.H
-								if gap < 6*zoom-.5 {
+								// The compact table intentionally uses a 2 DIP
+								// breathing gap plus its row hairline instead of
+								// separate 32 DIP form fields.
+								if gap < zoom-.5 {
 									t.Fatalf("row inputs touch: gap=%g zoom=%g", gap, zoom)
 								}
 								if value.X != prev.X || value.W != prev.W {

@@ -39,8 +39,7 @@ func TestU21U22U23ProjectMenuGenericImportSourceSwitchAndRepeatedCURLChinese(t *
 	allChineseMenuLabels := append(projectMenuChineseLabels(),
 		"导入 (cURL / Postman / 便携包)…",
 		"从 cURL 导入…",
-		"导出 / 便携包…",
-		"复制为脱敏 cURL…",
+		"导出请求 / 集合…",
 	)
 	for _, want := range allChineseMenuLabels {
 		assertHasText(t, tt, want)

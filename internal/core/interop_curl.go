@@ -25,8 +25,8 @@ type CURLParsed struct {
 	Blocked        bool
 }
 
-// CURLExportResult holds a redacted curl command ready for preview or clipboard
-// copy, along with redaction and compatibility notes.
+// CURLExportResult holds a curl command ready for preview or clipboard copy,
+// along with redaction and compatibility notes.
 type CURLExportResult struct {
 	Command        string     `json:"command" yaml:"command"`
 	RedactedCount  int        `json:"redactedCount" yaml:"redactedCount"`
@@ -599,9 +599,20 @@ func ParseCURLCommand(raw string, opts ImportOptions) (*CURLParsed, error) {
 	return out, nil
 }
 
+// ExportCURL builds a runnable POSIX-quoted curl command with variables and
+// secrets resolved. It is intentionally unredacted and should only be shown to
+// the local user who owns those credentials.
+func ExportCURL(p *Project, entry *RequestEntry, envID string, secrets SecretProvider) (*CURLExportResult, error) {
+	return exportCURL(p, entry, envID, secrets, false)
+}
+
 // ExportRedactedCURL builds a POSIX-quoted curl command for entry with all
 // secrets and sensitive fields scrubbed via Redactor (`***` or `{{secret.name}}`).
 func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets SecretProvider) (*CURLExportResult, error) {
+	return exportCURL(p, entry, envID, secrets, true)
+}
+
+func exportCURL(p *Project, entry *RequestEntry, envID string, secrets SecretProvider, redact bool) (*CURLExportResult, error) {
 	if entry == nil || entry.Request == nil || entry.Request.HTTP == nil {
 		return nil, errors.New("HTTP request entry is required")
 	}
@@ -634,9 +645,23 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 	}
 
 	redactedCount := 0
-	resolveSafe := func(raw string, keyHint string) string {
+	var notes []LossItem
+	resolveValue := func(raw string, keyHint string) string {
 		if raw == "" {
 			return ""
+		}
+		if !redact {
+			out, err := NewResolver(envVars, secrets).Resolve(raw)
+			if err != nil {
+				notes = append(notes, LossItem{
+					Code:     "curl-export-unresolved-value",
+					Severity: LossWarning,
+					Field:    keyHint,
+					Message:  err.Error(),
+				})
+				return raw
+			}
+			return out
 		}
 		if isSensitiveKeyName(keyHint) && !strings.Contains(raw, "{{") {
 			red.RegisterSecret(raw)
@@ -671,21 +696,20 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 		return scrubbed
 	}
 
-	var notes []LossItem
 	var localSlots []string
 	method := strings.ToUpper(strings.TrimSpace(httpDef.Method))
 	if method == "" {
 		method = "GET"
 	}
 
-	fullURL := resolveSafe(httpDef.URL, "url")
+	fullURL := resolveValue(httpDef.URL, "url")
 	var queryParts []string
 	for _, q := range httpDef.Query {
 		if !q.IsEnabled() || strings.TrimSpace(q.Name) == "" {
 			continue
 		}
-		qk := url.QueryEscape(resolveSafe(q.Name, ""))
-		qv := url.QueryEscape(resolveSafe(q.Value, q.Name))
+		qk := url.QueryEscape(resolveValue(q.Name, ""))
+		qv := url.QueryEscape(resolveValue(q.Value, q.Name))
 		queryParts = append(queryParts, qk+"="+qv)
 	}
 	if len(queryParts) > 0 {
@@ -714,31 +738,31 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 		switch strings.ToLower(strings.TrimSpace(effectiveScheme.Type)) {
 		case "bearer":
 			tok := effectiveScheme.Token
-			if tok == "" || !strings.Contains(tok, "{{secret.") {
+			if redact && (tok == "" || !strings.Contains(tok, "{{secret.")) {
 				redactedCount++
 				tok = redactedMask
 			} else {
-				tok = resolveSafe(tok, "authorization")
+				tok = resolveValue(tok, "authorization")
 			}
 			lines = append(lines, fmt.Sprintf("  -H %s", posixQuote("Authorization: Bearer "+tok)))
 		case "basic":
-			user := resolveSafe(effectiveScheme.Username, "username")
+			user := resolveValue(effectiveScheme.Username, "username")
 			pass := effectiveScheme.Password
-			if pass == "" || !strings.Contains(pass, "{{secret.") {
+			if redact && (pass == "" || !strings.Contains(pass, "{{secret.")) {
 				redactedCount++
 				pass = redactedMask
 			} else {
-				pass = resolveSafe(pass, "password")
+				pass = resolveValue(pass, "password")
 			}
 			lines = append(lines, fmt.Sprintf("  -u %s", posixQuote(user+":"+pass)))
 		case "apikey", "api-key":
 			inLoc := NormalizeAPIKeyLocation(effectiveScheme.In)
 			val := effectiveScheme.Value
-			if val == "" || !strings.Contains(val, "{{secret.") {
+			if redact && (val == "" || !strings.Contains(val, "{{secret.")) {
 				redactedCount++
 				val = redactedMask
 			} else {
-				val = resolveSafe(val, effectiveScheme.Name)
+				val = resolveValue(val, effectiveScheme.Name)
 			}
 			if inLoc == "query" {
 				notes = append(notes, LossItem{
@@ -757,7 +781,7 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 		if !h.IsEnabled() || strings.TrimSpace(h.Name) == "" {
 			continue
 		}
-		hv := resolveSafe(h.Value, h.Name)
+		hv := resolveValue(h.Value, h.Name)
 		lines = append(lines, fmt.Sprintf("  -H %s", posixQuote(h.Name+": "+hv)))
 	}
 
@@ -770,14 +794,14 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 					var obj any
 					if err := tb.JSONNode.Decode(&obj); err == nil {
 						if b, err := json.Marshal(obj); err == nil {
-							bodyText := resolveSafe(string(b), "")
+							bodyText := resolveValue(string(b), "")
 							lines = append(lines, fmt.Sprintf("  --data-raw %s", posixQuote(bodyText)))
 						}
 					}
 				}
 			case BodyText, BodyXML:
 				if tb.Text != "" {
-					bodyText := resolveSafe(tb.Text, "")
+					bodyText := resolveValue(tb.Text, "")
 					lines = append(lines, fmt.Sprintf("  --data-raw %s", posixQuote(bodyText)))
 				}
 			case BodyURLEncoded:
@@ -785,7 +809,7 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 					if !f.IsEnabled() || strings.TrimSpace(f.Name) == "" {
 						continue
 					}
-					fv := resolveSafe(f.Value, f.Name)
+					fv := resolveValue(f.Value, f.Name)
 					lines = append(lines, fmt.Sprintf("  --data-urlencode %s", posixQuote(f.Name+"="+fv)))
 				}
 			case BodyFormData:
@@ -795,7 +819,11 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 					}
 					if mp.EffectiveKind() == "file" {
 						fileRef := mp.File
-						if mp.LocalFile != "" {
+						if !redact && mp.LocalFile != "" {
+							fileRef = mp.LocalFile
+						} else if !redact && mp.File != "" {
+							fileRef = mp.File
+						} else if mp.LocalFile != "" {
 							localSlots = append(localSlots, mp.LocalFile)
 							fileRef = "<local:" + mp.LocalFile + ">"
 							notes = append(notes, LossItem{
@@ -820,13 +848,17 @@ func ExportRedactedCURL(p *Project, entry *RequestEntry, envID string, secrets S
 						}
 						lines = append(lines, fmt.Sprintf("  -F %s", posixQuote(part)))
 					} else {
-						mv := resolveSafe(mp.Value, mp.Name)
+						mv := resolveValue(mp.Value, mp.Name)
 						lines = append(lines, fmt.Sprintf("  -F %s", posixQuote(mp.Name+"="+mv)))
 					}
 				}
 			case BodyBinary:
 				fileRef := tb.File
-				if tb.LocalFile != "" {
+				if !redact && tb.LocalFile != "" {
+					fileRef = tb.LocalFile
+				} else if !redact && tb.File != "" {
+					fileRef = tb.File
+				} else if tb.LocalFile != "" {
 					localSlots = append(localSlots, tb.LocalFile)
 					fileRef = "<local:" + tb.LocalFile + ">"
 					notes = append(notes, LossItem{
