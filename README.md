@@ -163,8 +163,8 @@ go build -o bin/goto-desktop ./cmd/goto-desktop
 
 ```bash
 sh scripts/build-deb.sh
-# 默认：bin/goto-desktop_0.6.0_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
-sudo apt install ./bin/goto-desktop_0.6.0_amd64.deb
+# 默认：bin/goto-desktop_0.6.1_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
+sudo apt install ./bin/goto-desktop_0.6.1_amd64.deb
 
 # 可选：指定版本、架构和输出目录
 sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
