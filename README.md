@@ -163,8 +163,8 @@ go build -o bin/goto-desktop ./cmd/goto-desktop
 
 ```bash
 sh scripts/build-deb.sh
-# 默认：bin/goto-desktop_0.6.1_amd64.deb（版本读取 mygo.json，架构跟随构建主机）
-sudo apt install ./bin/goto-desktop_0.6.1_amd64.deb
+# 默认输出 bin/goto-desktop_<mygo.json 版本>_<构建主机架构>.deb
+# 构建末尾会打印可直接复制的 Install 命令。
 
 # 可选：指定版本、架构和输出目录
 sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
@@ -175,6 +175,7 @@ sh scripts/build-deb.sh --version v1.2.3-beta.1 --arch arm64 --output ./bin/deb
 安装时由 apt 解析 GTK 3、Pango、Cairo 等运行依赖；原生界面不依赖 WebKit。
 预发布版本会转换为 Debian 排序格式（如 `1.2.3~beta.1`），应用内仍显示原始版本。
 输出目录默认位于已被 Git 忽略的 `bin/`。环境变量与完整参数见 `sh scripts/build-deb.sh --help`。
+版本号只在 `mygo.json` 中维护，更新方法见[版本号管理](docs/releasing.md#版本号管理)。
 
 </details>
 

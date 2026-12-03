@@ -434,3 +434,9 @@ Seen 只统计有证据的独立发生事件；补文档、同一事件的重复
 - 修复 commit：本条所在的历史详情与重发功能提交。
 - Done right: 用 `tt.Find` 只检查“历史详情”标题和“重发”按钮的 X/宽度均在窗口内，再实际点击并验证发送完成。
 - Seen 1× (2026-12-03).
+
+**子进程测试必须断言 `spawnSync.error`，不能只信退出码和空输出。**
+- 2026-12-03 版本号统一功能的未提交初版测试在沙箱内启动 Node 子进程时得到 `EPERM`，但 `spawnSync` 的 `status` 仍为 0、stdout 为空；仅检查 status/stdout 会误判测试环境故障。
+- 修复 commit：本条所在的版本号统一功能提交。
+- Done right: 先 `assert.ifError(result.error)`，再断言 status/stdout/stderr；需要子进程的发布测试在沙箱外执行。
+- Seen 1× (2026-12-03).

@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { assetNames, targets, versionOf } from './lib/release.mjs';
+import { assetNames, projectVersion, targets, versionOf, writeProjectVersion } from './lib/release.mjs';
 const cli = fileURLToPath(new URL('./release.mjs', import.meta.url));
+const versionCli = fileURLToPath(new URL('./version.mjs', import.meta.url));
+const projectConfig = fileURLToPath(new URL('../mygo.json', import.meta.url));
 test('strict SemVer, including Debian ordering and build identifiers', () => {
   for (const value of ['1.2.3', 'v1.2.3-beta.1', 'v1.2.3-beta-test+build-hyphen']) assert.equal(versionOf(value), value.replace(/^v/, ''));
   for (const value of ['1.2', '01.2.3', '1.2.3-01', '1.2.3-', '1.2.3\n', '1.2.3/evil', '1.2.3;id', '--help']) assert.throws(() => versionOf(value));
@@ -38,4 +40,50 @@ test('complete release, deterministic hashes, missing/extra/empty guards', () =>
     assert.notEqual(invoke('verify', ['--unknown', 'x']).status, 0);
     assert.notEqual(invoke('build', ['--platform', 'linux/386']).status, 0);
   } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+test('project version is validated and updated in one source', () => {
+  const config = JSON.parse(readFileSync(projectConfig, 'utf8'));
+  assert.equal(projectVersion(config), versionOf(config.version));
+
+  const dir = mkdtempSync(join(tmpdir(), 'goto-version-test-'));
+  const path = join(dir, 'mygo.json');
+  try {
+    writeFileSync(path, JSON.stringify({ name: 'GoTo', version: '0.1.0', out: 'bin/release' }, null, 2) + '\n');
+    assert.deepEqual(writeProjectVersion(path, 'v0.2.0-beta.1'), { previous: '0.1.0', version: '0.2.0-beta.1' });
+    assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { name: 'GoTo', version: '0.2.0-beta.1', out: 'bin/release' });
+    assert.throws(() => writeProjectVersion(path, '01.2.3'));
+    assert.equal(JSON.parse(readFileSync(path, 'utf8')).version, '0.2.0-beta.1');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('release-facing metadata does not hardcode another version', () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const macApp = read('./make-macos-app.sh');
+  const readme = read('../README.md');
+  assert.match(macApp, /mygo\.json/);
+  assert.match(macApp, /CFBundleShortVersionString<\/key>\s*<string>\$\{VERSION\}<\/string>/);
+  assert.doesNotMatch(macApp, /CFBundleShortVersionString<\/key>\s*<string>\d+\.\d+\.\d+/);
+  assert.doesNotMatch(readme, /goto-desktop_\d+\.\d+\.\d+_[a-z0-9]+\.deb/);
+});
+
+test('version CLI prints and protects the single source', () => {
+  const before = readFileSync(projectConfig, 'utf8');
+  const current = spawnSync(process.execPath, [versionCli], { encoding: 'utf8' });
+  assert.ifError(current.error);
+  assert.equal(current.status, 0, current.stderr);
+  assert.equal(current.stdout.trim(), projectVersion(JSON.parse(before)));
+  const invalid = spawnSync(process.execPath, [versionCli, '01.2.3'], { encoding: 'utf8' });
+  assert.ifError(invalid.error);
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /Expected SemVer/);
+  assert.equal(readFileSync(projectConfig, 'utf8'), before);
+
+  const mismatch = spawnSync(process.execPath, [cli, 'verify', '--output', tmpdir()], {
+    encoding: 'utf8',
+    env: { ...process.env, RELEASE_TAG: 'v9.9.9' },
+  });
+  assert.ifError(mismatch.error);
+  assert.notEqual(mismatch.status, 0);
+  assert.match(mismatch.stderr, /does not match mygo\.json version/);
 });

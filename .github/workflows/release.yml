@@ -59,7 +59,7 @@ jobs:
       - name: Test release metadata and packaging guards
         run: |
           node --test scripts/test-release.mjs
-          sh -n scripts/build-deb.sh scripts/test-build-deb.sh
+          sh -n scripts/build-deb.sh scripts/test-build-deb.sh scripts/make-macos-app.sh
           sh scripts/test-build-deb.sh
 
   build:

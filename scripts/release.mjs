@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { assetNames, checksums, targets, versionOf } from './lib/release.mjs';
+import { assetNames, checksums, projectVersion, targets, versionOf } from './lib/release.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 function run(command, args, env = {}) {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
@@ -25,7 +25,8 @@ const help = `Usage:
 Targets: ${targets.join(', ')}
 Build on the target OS (either supported architecture). macOS/Windows use the
 MyGo CLI pinned in go.mod; Linux calls build-deb.sh (Go, python3, dpkg-dev).
-Version defaults to mygo.json. Build never installs or publishes the application.
+Version defaults to mygo.json; change it only with node scripts/version.mjs VERSION.
+Build never installs or publishes the application.
 verify requires the complete 12-file release and writes SHA256SUMS.
 publish verifies again, then uploads to an EXISTING GitHub release; set GH_REPO
 and GH_TOKEN. Pass the exact release tag as --version. No release is created.
@@ -43,7 +44,12 @@ async function main() {
   const configPath = join(root, 'mygo.json');
   const original = readFileSync(configPath);
   const config = JSON.parse(original);
-  const tag = options['--version'] || config.version;
+  const project = projectVersion(config);
+  const releaseTag = process.env.RELEASE_TAG?.trim();
+  if (releaseTag && versionOf(releaseTag) !== project) {
+    throw new Error(`Release tag ${releaseTag} does not match mygo.json version ${project}`);
+  }
+  const tag = options['--version'] || project;
   const version = versionOf(tag);
   const output = resolve(root, options['--output'] || 'bin/release-assets');
   if (command !== 'build') {

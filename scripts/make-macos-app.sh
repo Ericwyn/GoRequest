@@ -19,6 +19,17 @@ OUT=${1:-"$ROOT/bin"}
 APP="$OUT/GoTo.app"
 ICNS="$ROOT/assets/brand/goto.icns"
 
+# mygo.json is the only version source. Read it with macOS's stock plutil so
+# this development bundle cannot drift from the release metadata.
+VERSION=$(plutil -extract version raw -o - "$ROOT/mygo.json")
+case "$VERSION" in
+  v*) VERSION=${VERSION#v} ;;
+esac
+if ! printf '%s\n' "$VERSION" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?([+][0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+  echo "invalid version in mygo.json: $VERSION" >&2
+  exit 1
+fi
+
 if [ ! -f "$ICNS" ]; then
   echo "missing $ICNS; run: sh scripts/make-macos-icon.sh" >&2
   exit 1
@@ -26,9 +37,7 @@ fi
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-# Resolve a display name / version from the repo, with fixed fallbacks. No
-# network, no generated design: only the packaging metadata.
-cat > "$APP/Contents/Info.plist" <<'PLIST'
+cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -39,7 +48,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key>         <string>goto-desktop</string>
   <key>CFBundlePackageType</key>        <string>APPL</string>
   <key>CFBundleIconFile</key>           <string>goto.icns</string>
-  <key>CFBundleShortVersionString</key> <string>0.6.1</string>
+  <key>CFBundleShortVersionString</key> <string>${VERSION}</string>
   <key>CFBundleVersion</key>            <string>1</string>
   <key>LSMinimumSystemVersion</key>     <string>11.0</string>
   <key>NSHighResolutionCapable</key>   <true/>

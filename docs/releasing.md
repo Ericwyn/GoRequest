@@ -3,6 +3,38 @@
 `.github/workflows/release.yml` 仅负责环境、六目标矩阵及 artifact 传递，
 实际构建、打包、完整性检查和发布均调用 `scripts/release.mjs`。
 
+## 版本号管理
+
+`mygo.json` 的 `version` 字段是唯一版本源。不要同时修改 README 中的示例文件名、
+macOS `Info.plist` 或发布脚本里的版本字符串。
+
+```bash
+# 查看当前版本
+node scripts/version.mjs
+
+# 校验 SemVer 并只更新 mygo.json
+node scripts/version.mjs 0.6.2
+node scripts/version.mjs v0.6.2-beta.1   # 可选 v 前缀，写回时移除
+
+# 更新后检查所有发布入口仍然一致
+node --test scripts/test-release.mjs
+```
+
+发布脚本会从 `mygo.json` 读取版本：`build-deb.sh` 生成 DEB 文件名和包内版本，
+`release.mjs` 生成六平台产物名，`make-macos-app.sh` 写入开发版
+`CFBundleShortVersionString`。正式 Release 的 tag 应与 `v<mygo.json version>` 一致；
+Actions 会校验 tag 与 `mygo.json` 一致并在不一致时拒绝构建。构建命令的
+`--version` 仅作为本地临时覆盖，发布上传仍要求显式 tag。
+
+升级示例：
+
+```bash
+node scripts/version.mjs 0.6.2
+git add mygo.json
+git commit -m "chore: bump version to 0.6.2"
+git tag v0.6.2
+```
+
 ## 发布产物
 
 每个平台同时支持 amd64（Intel/AMD x64）和 arm64（Apple Silicon / Windows ARM / Linux ARM）。
@@ -32,14 +64,14 @@ node scripts/release.mjs build --platform darwin/arm64 --version v1.2.3
 node scripts/release.mjs build --platform windows/amd64 --version v1.2.3
 ```
 
-输出默认 `bin/release-assets/`，可用 `--output DIR` 指定；无版本参数时使用 `mygo.json`。
+输出默认 `bin/release-assets/`，可用 `--output DIR` 指定；无版本参数时使用 `mygo.json` 的单一版本源。
 必须在目标 OS 构建，支持同 OS 的两种 CPU 架构；Action 使用六个对应架构的 runner。
 Linux 需要 `python3`、`dpkg-dev` 和 tar/gzip；macOS 使用系统 codesign/hdiutil/tar；
 Windows 需要 PowerShell 7（`pwsh`），MyGo 在缺少 NSIS 时自动下载其固定版本。
 macOS/Windows 的 MyGo CLI 根据 go.mod 中的精确版本自动安装到临时目录，不污染全局工具。
 构建期间临时替换 mygo.json 版本，正常或构建失败都会恢复原文件；不要在同一 checkout 并行构建。
 进程被强制终止或机器掉电时请检查 `git diff -- mygo.json` 后再继续。
-`scripts/make-macos-app.sh` 仍只用于开发，不是发布入口。
+`scripts/make-macos-app.sh` 仍只用于开发，不是发布入口；它同样从 `mygo.json` 读取版本。
 
 macOS 目前只有 ad-hoc 签名，**没有 Developer ID 公证**；Windows 尚未配置 Authenticode 签名。
 因此不能把这些附件称为已通过平台信任认证，首次启动可能被系统拦截。
